@@ -1,0 +1,44 @@
+import os
+
+import pytest
+from alembic import command
+from alembic.config import Config
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
+
+from app.config import Settings
+from app.db import make_engine
+from app.main import create_app
+from app.models import MasteryState
+from app.seed import DEMO_ACCOUNTS, seed_demo
+
+ORIGIN = "http://127.0.0.1:3100"
+
+
+@pytest.fixture(scope="session")
+def settings():
+    url = os.environ.get("LEARNMATE_TEST_DATABASE_URL")
+    if not url or not url.endswith("/learnmate_test"):
+        pytest.fail("Set LEARNMATE_TEST_DATABASE_URL to the isolated learnmate_test database")
+    return Settings(database_url=url, demo_enabled=True, web_origin=ORIGIN)
+
+
+@pytest.fixture(scope="session")
+def engine(settings):
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("LEARNMATE_DATABASE_URL", settings.database_url)
+        command.upgrade(Config("alembic.ini"), "head")
+    engine = make_engine(settings)
+    with Session(engine) as session, session.begin():
+        seed_demo(session)
+        seed_demo(session)
+        session.merge(MasteryState(user_id=DEMO_ACCOUNTS["student-a"][0], concept_id="tokenize", score=30))
+        session.merge(MasteryState(user_id=DEMO_ACCOUNTS["student-b"][0], concept_id="evaluation", score=90))
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture
+def client(settings, engine):
+    with TestClient(create_app(settings), base_url=ORIGIN) as client:
+        yield client

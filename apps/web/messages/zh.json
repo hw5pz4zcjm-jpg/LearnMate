@@ -1,0 +1,22 @@
+{
+  "subtitle": "NLP 个性化学习工作台",
+  "home": "首页",
+  "studentDashboard": "学生工作台",
+  "teacherDashboard": "教师工作台",
+  "choose": "选择本地演示身份",
+  "intro": "用中英文学习自然语言处理，查看你的学习进度。",
+  "studentA": "学生 A",
+  "studentB": "学生 B",
+  "teacher": "教师",
+  "identity": "当前身份：",
+  "signOut": "退出登录",
+  "status": "服务状态",
+  "unavailable": "服务暂不可用，请稍后重试。",
+  "retry": "重试",
+  "forbidden": "当前身份没有访问权限。",
+  "empty": "暂无学习进度。",
+  "progress": "概念掌握度",
+  "teacherIntro": "你已通过教师身份验证。",
+  "mode": "DEMO · 本地演示",
+  "language": "界面语言"
+}

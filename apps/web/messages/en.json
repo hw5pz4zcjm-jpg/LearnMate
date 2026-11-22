@@ -1,0 +1,22 @@
+{
+  "subtitle": "Personalized NLP learning workspace",
+  "home": "Home",
+  "studentDashboard": "Student workspace",
+  "teacherDashboard": "Teacher workspace",
+  "choose": "Choose a local demo account",
+  "intro": "Explore natural language processing in English or Chinese and view your learning progress.",
+  "studentA": "Student A",
+  "studentB": "Student B",
+  "teacher": "Teacher",
+  "identity": "Signed in as: ",
+  "signOut": "Sign out",
+  "status": "Service status",
+  "unavailable": "Service unavailable. Try again shortly.",
+  "retry": "Retry",
+  "forbidden": "This account cannot access the page.",
+  "empty": "No learning progress yet.",
+  "progress": "Concept mastery",
+  "teacherIntro": "You are signed in as a teacher.",
+  "mode": "DEMO · Local demo",
+  "language": "Interface language"
+}

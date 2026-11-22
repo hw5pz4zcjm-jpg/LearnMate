@@ -1,0 +1,65 @@
+from contextlib import asynccontextmanager
+from typing import Literal
+
+from fastapi import FastAPI, Request, Response
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+from sqlalchemy import text
+from sqlalchemy.exc import OperationalError, SQLAlchemyError
+
+from app.config import Settings
+from app.db import make_engine
+from app.identity import router
+
+VERSION = "0.1.0"
+
+
+class Health(BaseModel):
+    version: str
+    database: Literal["ready", "unavailable", "migration_required"]
+    model: Literal["DEMO"] = "DEMO"
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or Settings()
+    engine = make_engine(settings)
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        try:
+            yield
+        finally:
+            engine.dispose()
+
+    app = FastAPI(title="LearnMate", version=VERSION, lifespan=lifespan)
+    app.state.settings = settings
+    app.state.engine = engine
+
+    @app.exception_handler(OperationalError)
+    async def database_unavailable(_request: Request, _exc: OperationalError):
+        return JSONResponse(status_code=503, content={"detail": "Database unavailable"})
+
+    @app.get("/api/health", responses={503: {"model": Health}})
+    def health(response: Response) -> Health:
+        try:
+            with engine.connect() as connection:
+                migrated = connection.scalar(text("""
+                    SELECT to_regclass('public.alembic_version') IS NOT NULL
+                       AND to_regclass('public.users') IS NOT NULL
+                       AND to_regclass('public.auth_sessions') IS NOT NULL
+                       AND to_regclass('public.mastery_states') IS NOT NULL
+                       AND EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'vector')
+                """))
+        except SQLAlchemyError:
+            response.status_code = 503
+            return Health(version=VERSION, database="unavailable")
+        if not migrated:
+            response.status_code = 503
+            return Health(version=VERSION, database="migration_required")
+        return Health(version=VERSION, database="ready")
+
+    app.include_router(router)
+    return app
+
+
+app = create_app()
