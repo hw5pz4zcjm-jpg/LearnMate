@@ -1,0 +1,1061 @@
+{
+  "version": "nlp-demo-v1",
+  "questions": [
+    {
+      "id": "token-ids",
+      "topic": "preprocessing",
+      "concept_id": "token-ids",
+      "difficulty": "foundation",
+      "evidence_id": "8ead2fbc4da7fd35981b9004",
+      "prompt": {
+        "en": "Why assign an integer ID to each vocabulary item?",
+        "zh": "为什么给词表中的每个词元分配整数 ID？"
+      },
+      "reviews": [],
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "To identify it in model inputs",
+            "zh": "在模型输入中标识该词元"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "To record its sentence position",
+            "zh": "记录该词元的句子位置"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "To mark whether its prediction was correct",
+            "zh": "标记该词元的预测是否正确"
+          }
+        }
+      ],
+      "correct_option": "a",
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L50-L50"
+    },
+    {
+      "id": "unknown-token",
+      "topic": "preprocessing",
+      "concept_id": "vocabulary",
+      "difficulty": "foundation",
+      "evidence_id": "15a66e6f938a1fb20b75b97a",
+      "prompt": {
+        "en": "A whole-word tokenizer sees a word outside its vocabulary. What can it emit?",
+        "zh": "整词分词器遇到词表外单词时，可以输出什么？"
+      },
+      "reviews": [],
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "A validation label",
+            "zh": "验证标签"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "An unknown token",
+            "zh": "未知词元"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "A training loss",
+            "zh": "训练损失"
+          }
+        }
+      ],
+      "correct_option": "b",
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L54-L54"
+    },
+    {
+      "id": "character-vocabulary",
+      "topic": "preprocessing",
+      "concept_id": "character-tokenization",
+      "difficulty": "foundation",
+      "evidence_id": "a5f2b8abdc6a410dd3dc7bf9",
+      "prompt": {
+        "en": "What can character tokenization reduce compared with whole-word tokenization?",
+        "zh": "与整词分词相比，字符分词可以减少什么？"
+      },
+      "reviews": [],
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Every sentence's token count",
+            "zh": "每句话的词元数"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "The number of dataset splits",
+            "zh": "数据集的划分数量"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Vocabulary size",
+            "zh": "词表大小"
+          }
+        }
+      ],
+      "correct_option": "c",
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L64-L65"
+    },
+    {
+      "id": "character-cost",
+      "topic": "preprocessing",
+      "concept_id": "character-tokenization",
+      "difficulty": "standard",
+      "evidence_id": "49b9042493995a51152349da",
+      "prompt": {
+        "en": "What can happen to sequence length when you switch from word tokens to character tokens?",
+        "zh": "从词级词元切换到字符级词元时，序列长度可能怎样变化？"
+      },
+      "reviews": [],
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "It increases because one word becomes several tokens",
+            "zh": "可能变长，因为一个词变成多个词元"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "It always equals one",
+            "zh": "总是等于 1"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "It becomes independent of text length",
+            "zh": "不再受文本长度影响"
+          }
+        }
+      ],
+      "correct_option": "a",
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L76-L76"
+    },
+    {
+      "id": "rare-subwords",
+      "topic": "preprocessing",
+      "concept_id": "subwords",
+      "difficulty": "foundation",
+      "evidence_id": "95f4e07a3dece1e74b14688c",
+      "prompt": {
+        "en": "How does a subword tokenizer typically represent a rare long word?",
+        "zh": "子词分词器通常如何表示罕见的长单词？"
+      },
+      "reviews": [],
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Give the whole word a new persistent ID during inference",
+            "zh": "推理时临时为整词新增永久 ID"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Use smaller pieces present in the vocabulary",
+            "zh": "使用词表中已有的较小片段"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Replace the word with its position",
+            "zh": "用单词位置替换整词"
+          }
+        }
+      ],
+      "correct_option": "b",
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L84-L84"
+    },
+    {
+      "id": "common-subwords",
+      "topic": "preprocessing",
+      "concept_id": "subwords",
+      "difficulty": "foundation",
+      "evidence_id": "95f4e07a3dece1e74b14688c",
+      "prompt": {
+        "en": "What can happen to a very frequent word in subword tokenization?",
+        "zh": "在子词分词中，十分常见的词可能如何处理？"
+      },
+      "reviews": [],
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Its characters must each become separate tokens",
+            "zh": "其中每个字符都必须单独成为词元"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "It is removed from the vocabulary",
+            "zh": "从词表中删去"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "It may remain a single token",
+            "zh": "可以保留为一个词元"
+          }
+        }
+      ],
+      "correct_option": "c",
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L84-L84"
+    },
+    {
+      "id": "token-output",
+      "topic": "preprocessing",
+      "concept_id": "token-ids",
+      "difficulty": "foundation",
+      "evidence_id": "75f6b19967bd28c554ad33a8",
+      "prompt": {
+        "en": "What does the tokenizer's tokenize method return before IDs are assigned?",
+        "zh": "分配 ID 之前，分词器的 tokenize 方法返回什么？"
+      },
+      "reviews": [],
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "A list of token strings",
+            "zh": "词元字符串列表"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "A matrix of probabilities",
+            "zh": "概率矩阵"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "A set of class labels",
+            "zh": "类别标签集合"
+          }
+        }
+      ],
+      "correct_option": "a",
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L176-L176"
+    },
+    {
+      "id": "decode-direction",
+      "topic": "preprocessing",
+      "concept_id": "decoding",
+      "difficulty": "foundation",
+      "evidence_id": "eafe29c651ce173345ecdfc3",
+      "prompt": {
+        "en": "Which conversion best describes decoding token IDs?",
+        "zh": "哪项转换最符合对词元 ID 解码？"
+      },
+      "reviews": [],
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Text to vocabulary indices",
+            "zh": "从文本转换为词表索引"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Vocabulary indices to text",
+            "zh": "从词表索引转换为文本"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Labels to logits",
+            "zh": "从标签转换为原始分数"
+          }
+        }
+      ],
+      "correct_option": "b",
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L205-L205"
+    },
+    {
+      "id": "subword-explain",
+      "topic": "preprocessing",
+      "concept_id": "subwords",
+      "difficulty": "standard",
+      "evidence_id": "95f4e07a3dece1e74b14688c",
+      "prompt": {
+        "en": "Explain how subword tokenization handles frequent and rare words.",
+        "zh": "说明子词分词如何处理高频词和罕见词。"
+      },
+      "reviews": [],
+      "kind": "short_answer",
+      "rubric": [
+        {
+          "en": "Frequent words can remain whole.",
+          "zh": "高频词可以保持完整。"
+        },
+        {
+          "en": "Rare words can be split into vocabulary pieces.",
+          "zh": "罕见词可拆分为词表中的片段。"
+        }
+      ],
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L84-L84"
+    },
+    {
+      "id": "character-explain",
+      "topic": "preprocessing",
+      "concept_id": "character-tokenization",
+      "difficulty": "advanced",
+      "evidence_id": "49b9042493995a51152349da",
+      "prompt": {
+        "en": "Why can character tokens make a sentence longer than word tokens do? Give an example.",
+        "zh": "为什么字符词元可能让句子的词元序列比词级更长？请举例。"
+      },
+      "reviews": [],
+      "kind": "short_answer",
+      "rubric": [
+        {
+          "en": "One word becomes multiple character tokens.",
+          "zh": "一个词可变成多个字符词元。"
+        },
+        {
+          "en": "The example shows a concrete word and more than one resulting character token.",
+          "zh": "举出一个具体的词，并展示其被拆分为多个字符词元。"
+        }
+      ],
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L76-L76"
+    },
+    {
+      "id": "mrpc-label",
+      "topic": "classification",
+      "concept_id": "paired-classification",
+      "difficulty": "foundation",
+      "evidence_id": "5f2628bb6ea08c779fa38813",
+      "prompt": {
+        "en": "In MRPC, what does the label describe?",
+        "zh": "在 MRPC 中，标签描述什么？"
+      },
+      "reviews": [],
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Which sentence is longer",
+            "zh": "哪个句子更长"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Whether two sentences have the same meaning",
+            "zh": "两个句子意思是否相同"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "The number of unknown words",
+            "zh": "未知词的数量"
+          }
+        }
+      ],
+      "correct_option": "b",
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L38-L38"
+    },
+    {
+      "id": "glue-benchmark",
+      "topic": "classification",
+      "concept_id": "dataset-splits",
+      "difficulty": "foundation",
+      "evidence_id": "d0c75ab33f630021463b92f3",
+      "prompt": {
+        "en": "Which description fits GLUE in the course example?",
+        "zh": "课程示例中，哪项描述符合 GLUE？"
+      },
+      "reviews": [],
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "An optimizer for a single model",
+            "zh": "单一模型的优化器"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "A vocabulary for case-sensitive tokenization",
+            "zh": "区分大小写的分词词表"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "A benchmark covering multiple text classification tasks",
+            "zh": "覆盖多种文本分类任务的基准"
+          }
+        }
+      ],
+      "correct_option": "c",
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L44-L44"
+    },
+    {
+      "id": "dataset-splits",
+      "topic": "classification",
+      "concept_id": "dataset-splits",
+      "difficulty": "foundation",
+      "evidence_id": "2261d2d6959b14519d7d24b9",
+      "prompt": {
+        "en": "Which splits are present in the loaded MRPC dataset?",
+        "zh": "加载出的 MRPC 数据集包含哪些划分？"
+      },
+      "reviews": [],
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Training, validation and test",
+            "zh": "训练、验证和测试"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Training and a vocabulary only",
+            "zh": "只有训练集和词表"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Two sets grouped by sentence length",
+            "zh": "只有按句长分组的两个集合"
+          }
+        }
+      ],
+      "correct_option": "a",
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L75-L75"
+    },
+    {
+      "id": "mrpc-not-equivalent",
+      "topic": "classification",
+      "concept_id": "class-labels",
+      "difficulty": "foundation",
+      "evidence_id": "0a04fa36c72792ee6f5259f0",
+      "prompt": {
+        "en": "What does MRPC label 0 encode?",
+        "zh": "MRPC 标签 0 表示什么？"
+      },
+      "reviews": [],
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Equivalent",
+            "zh": "语义等价"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Not equivalent",
+            "zh": "语义不等价"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Label missing",
+            "zh": "标签缺失"
+          }
+        }
+      ],
+      "correct_option": "b",
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L107-L107"
+    },
+    {
+      "id": "label-meaning",
+      "topic": "classification",
+      "concept_id": "class-labels",
+      "difficulty": "standard",
+      "evidence_id": "1799c759452b42387a9531d6",
+      "prompt": {
+        "en": "How can you check which meaning an integer label has?",
+        "zh": "如何核对某个整数标签代表的类别？"
+      },
+      "reviews": [],
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Read the batch padding length",
+            "zh": "读取批次填充长度"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Look up the tokenizer padding token",
+            "zh": "查询分词器的填充词元"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Inspect the dataset label feature metadata",
+            "zh": "查看数据集标签特征的元数据"
+          }
+        }
+      ],
+      "correct_option": "c",
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L94-L94"
+    },
+    {
+      "id": "pair-input",
+      "topic": "classification",
+      "concept_id": "paired-classification",
+      "difficulty": "foundation",
+      "evidence_id": "1853ab69f486a0a197c2d06d",
+      "prompt": {
+        "en": "How should the two MRPC sentences be prepared for this classifier?",
+        "zh": "这个分类器中的两条 MRPC 句子应如何准备？"
+      },
+      "reviews": [],
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Process them together as a pair",
+            "zh": "将它们作为一对处理"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Discard the second sentence",
+            "zh": "丢弃第二条句子"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Convert the class label into the second sentence",
+            "zh": "将类别标签当作第二条句子"
+          }
+        }
+      ],
+      "correct_option": "a",
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L130-L130"
+    },
+    {
+      "id": "type-id",
+      "topic": "classification",
+      "concept_id": "paired-classification",
+      "difficulty": "standard",
+      "evidence_id": "7a117f0bae18c0eff70a2538",
+      "prompt": {
+        "en": "What do token type IDs indicate in the BERT pair example?",
+        "zh": "在 BERT 句对示例中，词元类型 ID 表示什么？"
+      },
+      "reviews": [],
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "The word's vocabulary rank",
+            "zh": "单词在词表中的排名"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Which input sentence a token belongs to",
+            "zh": "词元属于输入中的哪条句子"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Whether the pair label is 0",
+            "zh": "句对标签是否为 0"
+          }
+        }
+      ],
+      "correct_option": "b",
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L145-L145"
+    },
+    {
+      "id": "dynamic-padding",
+      "topic": "classification",
+      "concept_id": "batches",
+      "difficulty": "standard",
+      "evidence_id": "45891a3f7bcb60a44bffac2e",
+      "prompt": {
+        "en": "With dynamic padding, what length is used for a batch?",
+        "zh": "使用动态填充时，一个批次填充到什么长度？"
+      },
+      "reviews": [],
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "The shortest example in that batch",
+            "zh": "该批次中最短的样本"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "The number of labels in the dataset",
+            "zh": "数据集的标签数量"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "The longest example in that batch",
+            "zh": "该批次中最长的样本"
+          }
+        }
+      ],
+      "correct_option": "c",
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L236-L236"
+    },
+    {
+      "id": "pair-preprocess",
+      "topic": "classification",
+      "concept_id": "paired-classification",
+      "difficulty": "standard",
+      "evidence_id": "1853ab69f486a0a197c2d06d",
+      "prompt": {
+        "en": "Why should paraphrase sentences be passed to the tokenizer as a pair?",
+        "zh": "为什么判断释义关系的两条句子需要成对传给分词器？"
+      },
+      "reviews": [],
+      "kind": "short_answer",
+      "rubric": [
+        {
+          "en": "The task predicts a relationship between the two sentences.",
+          "zh": "任务预测的是两个句子之间的关系。"
+        },
+        {
+          "en": "The tokenizer prepares the combined sentence-pair input the model expects.",
+          "zh": "分词器会生成模型所需的组合句对输入。"
+        }
+      ],
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L130-L130"
+    },
+    {
+      "id": "padding-explain",
+      "topic": "classification",
+      "concept_id": "batches",
+      "difficulty": "advanced",
+      "evidence_id": "6ff29033acf11220460e4fe9",
+      "prompt": {
+        "en": "Explain why padding by batch can avoid extra work versus padding every example to the dataset maximum.",
+        "zh": "解释为何按批次填充比全部填充到数据集最大长度更省计算。"
+      },
+      "reviews": [],
+      "kind": "short_answer",
+      "rubric": [
+        {
+          "en": "The required padding follows the longest example in each batch.",
+          "zh": "填充以各自批次的最长样本为准。"
+        },
+        {
+          "en": "Batches with shorter examples process fewer padding tokens.",
+          "zh": "较短样本组成的批次会处理更少的填充词元。"
+        }
+      ],
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L201-L201"
+    },
+    {
+      "id": "training-loss",
+      "topic": "evaluation",
+      "concept_id": "metrics",
+      "difficulty": "foundation",
+      "evidence_id": "7a7b754631efa10ede5da3f3",
+      "prompt": {
+        "en": "A training run reports only training loss. What is still missing for assessing held-out performance?",
+        "zh": "训练只报告训练损失。要判断留出集表现，还缺什么？"
+      },
+      "reviews": [],
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "The tokenizer's vocabulary size",
+            "zh": "分词器的词表大小"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "A larger maximum text length",
+            "zh": "更大的最大文本长度"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Evaluation on held-out examples",
+            "zh": "在留出样本上的评估"
+          }
+        }
+      ],
+      "correct_option": "c",
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L89-L89"
+    },
+    {
+      "id": "eval-frequency",
+      "topic": "evaluation",
+      "concept_id": "evaluation-schedule",
+      "difficulty": "foundation",
+      "evidence_id": "c1c78ee72f8b659c7a682c1d",
+      "prompt": {
+        "en": "Which setting determines whether evaluation happens by steps or epochs?",
+        "zh": "哪个参数决定按步还是按轮评估？"
+      },
+      "reviews": [],
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "eval_strategy",
+            "zh": "eval_strategy"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "max_length",
+            "zh": "max_length"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "token_type_ids",
+            "zh": "token_type_ids"
+          }
+        }
+      ],
+      "correct_option": "a",
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L91-L92"
+    },
+    {
+      "id": "compute-inputs",
+      "topic": "evaluation",
+      "concept_id": "metrics",
+      "difficulty": "foundation",
+      "evidence_id": "79fc982ff95952bdadc7f897",
+      "prompt": {
+        "en": "What data reaches the example compute_metrics function?",
+        "zh": "示例的 compute_metrics 函数接收什么数据？"
+      },
+      "reviews": [],
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "The model weights and learning rate",
+            "zh": "模型权重和学习率"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Model predictions and reference label IDs",
+            "zh": "模型预测和参考标签 ID"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Source text and tokenizer vocabulary alone",
+            "zh": "仅原始文本和词表"
+          }
+        }
+      ],
+      "correct_option": "b",
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L97-L97"
+    },
+    {
+      "id": "compute-output",
+      "topic": "evaluation",
+      "concept_id": "metrics",
+      "difficulty": "foundation",
+      "evidence_id": "79fc982ff95952bdadc7f897",
+      "prompt": {
+        "en": "What should the compute_metrics function return?",
+        "zh": "compute_metrics 函数应返回什么？"
+      },
+      "reviews": [],
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "A list of token strings",
+            "zh": "词元字符串列表"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "The optimized model parameters",
+            "zh": "优化后的模型参数"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "A mapping from metric names to numeric values",
+            "zh": "从指标名到数值的映射"
+          }
+        }
+      ],
+      "correct_option": "c",
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L97-L97"
+    },
+    {
+      "id": "predict-payload",
+      "topic": "evaluation",
+      "concept_id": "evaluation-trace",
+      "difficulty": "standard",
+      "evidence_id": "0b5ec0d44879a53a604203fa",
+      "prompt": {
+        "en": "Which fields are present in the Trainer prediction output described in the course?",
+        "zh": "课程所述 Trainer 预测输出包含哪些字段？"
+      },
+      "reviews": [],
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Predictions, label IDs and metrics",
+            "zh": "预测、标签 ID 和指标"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Vocabulary entries, a seed and optimizer state",
+            "zh": "词表条目、随机种子和优化器状态"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Source text, checkpoint name and batch size",
+            "zh": "文本、检查点名和批次大小"
+          }
+        }
+      ],
+      "correct_option": "a",
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L108-L108"
+    },
+    {
+      "id": "logit-to-label",
+      "topic": "evaluation",
+      "concept_id": "logits",
+      "difficulty": "foundation",
+      "evidence_id": "e2daeff041cd504cac512c94",
+      "prompt": {
+        "en": "For a row of class logits, how do you obtain the predicted class ID?",
+        "zh": "给定某一行类别 logits，如何得到预测类别 ID？"
+      },
+      "reviews": [],
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Take the total of the class logits",
+            "zh": "把各类别分数求和"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Take the index of the largest class logit",
+            "zh": "取最大类别分数的索引"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Use the index of the example in the dataset",
+            "zh": "使用样本在数据集中的索引"
+          }
+        }
+      ],
+      "correct_option": "b",
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L110-L110"
+    },
+    {
+      "id": "mrpc-metrics",
+      "topic": "evaluation",
+      "concept_id": "metrics",
+      "difficulty": "foundation",
+      "evidence_id": "3c5348d321cff00777a2798e",
+      "prompt": {
+        "en": "Which two metrics did the course report for MRPC validation?",
+        "zh": "课程对 MRPC 验证集报告了哪两个指标？"
+      },
+      "reviews": [],
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Training loss and vocabulary size",
+            "zh": "训练损失和词表大小"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Latency and token count",
+            "zh": "响应延迟和词元数"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Accuracy and F1",
+            "zh": "准确率与 F1"
+          }
+        }
+      ],
+      "correct_option": "c",
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L134-L134"
+    },
+    {
+      "id": "run-variation",
+      "topic": "evaluation",
+      "concept_id": "reproducibility",
+      "difficulty": "standard",
+      "evidence_id": "3c5348d321cff00777a2798e",
+      "prompt": {
+        "en": "Why might two trainees obtain slightly different metrics from the example?",
+        "zh": "同一个示例中，不同训练可能产生略有差异的指标，原因之一是什么？"
+      },
+      "reviews": [],
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "The model head can be randomly initialized",
+            "zh": "模型头可能随机初始化"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "The validation labels are replaced with predictions",
+            "zh": "验证标签被替换成预测"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Accuracy is calculated from file sizes",
+            "zh": "准确率通过文件大小计算"
+          }
+        }
+      ],
+      "correct_option": "a",
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L134-L134"
+    },
+    {
+      "id": "compare-labels",
+      "topic": "evaluation",
+      "concept_id": "metrics",
+      "difficulty": "standard",
+      "evidence_id": "d82ed3fd41e3edf930f3e85b",
+      "prompt": {
+        "en": "Once model outputs are class IDs, how would you use them to compute a validation metric?",
+        "zh": "模型输出转换成类别 ID 后，怎样用它们计算验证指标？"
+      },
+      "reviews": [],
+      "kind": "short_answer",
+      "rubric": [
+        {
+          "en": "Keep predicted IDs aligned to examples in the validation split.",
+          "zh": "保持预测 ID 与验证集中对应样本对齐。"
+        },
+        {
+          "en": "Compare predictions with the ground-truth label IDs to compute a named metric.",
+          "zh": "将预测与真实标签 ID 比较，计算所指定的指标。"
+        }
+      ],
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L118-L118"
+    },
+    {
+      "id": "logits-example",
+      "topic": "evaluation",
+      "concept_id": "logits",
+      "difficulty": "advanced",
+      "evidence_id": "e2daeff041cd504cac512c94",
+      "prompt": {
+        "en": "A classifier returns logits [-2.0, 0.1, 0.7]. With zero-based IDs, which class does it predict, and why?",
+        "zh": "分类器返回 logits [-2.0, 0.1, 0.7]。类别 ID 从零开始，预测哪一类，为什么？"
+      },
+      "reviews": [],
+      "kind": "short_answer",
+      "rubric": [
+        {
+          "en": "The predicted ID is 2.",
+          "zh": "预测 ID 为 2。"
+        },
+        {
+          "en": "The score 0.7 is the largest and is at index 2.",
+          "zh": "0.7 为最大分数，其索引为 2。"
+        }
+      ],
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L110-L110"
+    }
+  ]
+}

@@ -15,7 +15,7 @@ export async function Shell({ user, children }: { user: Identity | null; childre
         <nav aria-label={messages.home} className="flex flex-wrap gap-x-4 gap-y-2 text-sm md:grid">
           <Link href="/">{messages.home}</Link>
           {user?.role === "student" && <Link href="/dashboard">{messages.studentDashboard}</Link>}
-          {user?.role === "teacher" && <Link href="/teacher">{messages.teacherDashboard}</Link>}
+          {user?.role === "teacher" && <><Link href="/teacher">{messages.teacherDashboard}</Link><Link href="/teacher/materials">{messages.materials}</Link><Link href="/teacher/questions">{messages.questions}</Link></>}
         </nav>
         <LocaleControl locale={locale} messages={messages} />
       </aside>

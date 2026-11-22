@@ -106,6 +106,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/topics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Topics */
+        get: operations["topics_api_topics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/topics/{topic}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Evidence */
+        get: operations["evidence_api_topics__topic__evidence_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teacher/materials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Materials */
+        get: operations["materials_api_teacher_materials_get"];
+        put?: never;
+        /** Upload Material */
+        post: operations["upload_material_api_teacher_materials_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teacher/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Questions */
+        get: operations["questions_api_teacher_questions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/topics/{topic}/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Student Questions */
+        get: operations["student_questions_api_topics__topic__questions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/materials/{material_id}/source": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Uploaded Source */
+        get: operations["uploaded_source_api_materials__material_id__source_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -117,6 +220,25 @@ export interface components {
              * @enum {string}
              */
             handle: "student-a" | "student-b" | "teacher";
+        };
+        /** Evidence */
+        Evidence: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Heading */
+            heading: string;
+            /** Body */
+            body: string;
+            /** Source Url */
+            source_url: string;
+            /** Line Start */
+            line_start: number;
+            /** Line End */
+            line_end: number;
+            /** Locale */
+            locale: string;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -156,12 +278,44 @@ export interface components {
             /** Locale */
             locale: string;
         };
+        /** ImportStatus */
+        ImportStatus: {
+            /** Material Id */
+            material_id: string;
+            /**
+             * Status
+             * @default indexed
+             * @constant
+             */
+            status: "indexed";
+            /** Evidence Count */
+            evidence_count: number;
+        };
         /** Mastery */
         Mastery: {
             /** Concept Id */
             concept_id: string;
             /** Score */
             score: number;
+        };
+        /** MaterialSummary */
+        MaterialSummary: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Topic */
+            topic: string;
+            /** Locale */
+            locale: string;
+            /** Source Url */
+            source_url: string;
+            /** Revision */
+            revision: string;
+            /** License */
+            license: string;
+            /** Evidence Count */
+            evidence_count: number;
         };
         /** Progress */
         Progress: {
@@ -171,6 +325,59 @@ export interface components {
             attempts: {
                 [key: string]: unknown;
             }[];
+        };
+        /** StudentOption */
+        StudentOption: {
+            /** Id */
+            id: string;
+            /** Text */
+            text: string;
+        };
+        /** StudentQuestion */
+        StudentQuestion: {
+            /** Id */
+            id: string;
+            /** Version */
+            version: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "mcq" | "short_answer";
+            /** Prompt */
+            prompt: string;
+            /** Options */
+            options: components["schemas"]["StudentOption"][];
+        };
+        /** TeacherQuestion */
+        TeacherQuestion: {
+            /** Id */
+            id: string;
+            /** Version */
+            version: string;
+            /** Title */
+            title: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "mcq" | "short_answer";
+            /**
+             * Difficulty
+             * @enum {string}
+             */
+            difficulty: "foundation" | "standard" | "advanced";
+            /** Evidence Id */
+            evidence_id: string;
+            /** Source Url */
+            source_url: string;
+        };
+        /** TopicStatus */
+        TopicStatus: {
+            /** Id */
+            id: string;
+            /** Evidence Count */
+            evidence_count: number;
         };
         /** ValidationError */
         ValidationError: {
@@ -330,6 +537,222 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Progress"];
+                };
+            };
+        };
+    };
+    topics_api_topics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopicStatus"][];
+                };
+            };
+        };
+    };
+    evidence_api_topics__topic__evidence_get: {
+        parameters: {
+            query: {
+                q: string;
+                locale?: "en" | "zh";
+            };
+            header?: never;
+            path: {
+                topic: "preprocessing" | "classification" | "evaluation";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Evidence"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    materials_api_teacher_materials_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialSummary"][];
+                };
+            };
+        };
+    };
+    upload_material_api_teacher_materials_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Filename */
+                    filename: string;
+                    /** Title */
+                    title: string;
+                    /**
+                     * Topic
+                     * @enum {string}
+                     */
+                    topic: "preprocessing" | "classification" | "evaluation";
+                    /**
+                     * Locale
+                     * @enum {string}
+                     */
+                    locale: "en" | "zh";
+                    /** Content */
+                    content: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportStatus"];
+                };
+            };
+        };
+    };
+    questions_api_teacher_questions_get: {
+        parameters: {
+            query?: {
+                locale?: "en" | "zh";
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherQuestion"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    student_questions_api_topics__topic__questions_get: {
+        parameters: {
+            query?: {
+                locale?: "en" | "zh";
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                topic: "preprocessing" | "classification" | "evaluation";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentQuestion"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    uploaded_source_api_materials__material_id__source_get: {
+        parameters: {
+            query?: {
+                start?: number;
+                end?: number | null;
+            };
+            header?: never;
+            path: {
+                material_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

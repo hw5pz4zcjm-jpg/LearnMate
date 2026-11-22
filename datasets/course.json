@@ -1,0 +1,44 @@
+{
+  "repository": "huggingface/course",
+  "revision": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+  "license": "Apache-2.0",
+  "license_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+  "files": [
+    {
+      "topic": "preprocessing",
+      "locale": "en",
+      "path": "chapters/en/chapter2/4.mdx",
+      "sha256": "f8cd746a4e6da527c9a24fc9082857e7d813d032ece84e7c1b43d9849bde2b82"
+    },
+    {
+      "topic": "classification",
+      "locale": "en",
+      "path": "chapters/en/chapter3/2.mdx",
+      "sha256": "1fe2326dbb5a6e997f92048caa227be78619e12f567b6392a2b109a91e40e6a8"
+    },
+    {
+      "topic": "evaluation",
+      "locale": "en",
+      "path": "chapters/en/chapter3/3.mdx",
+      "sha256": "b3650e24ef8218a031234beaf3c8e7ed9870a1a73a44b73cc31c76466212ffd0"
+    },
+    {
+      "topic": "preprocessing",
+      "locale": "zh",
+      "path": "chapters/zh-CN/chapter2/4.mdx",
+      "sha256": "e8852d34644a4e4f5c35bc56cc3d66db08bd34eccdf14da64fec5fb3f4a471d3"
+    },
+    {
+      "topic": "classification",
+      "locale": "zh",
+      "path": "chapters/zh-CN/chapter3/2.mdx",
+      "sha256": "e099e450750311ff05489b3f01232c3dcc4404882b1d6bb77e026543fe1ac40d"
+    },
+    {
+      "topic": "evaluation",
+      "locale": "zh",
+      "path": "chapters/zh-CN/chapter3/3.mdx",
+      "sha256": "91906b55cfff813c232085870cabd3c1f48f331895de4fd51c02a6040ff82975"
+    }
+  ]
+}

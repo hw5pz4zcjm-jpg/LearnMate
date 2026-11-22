@@ -15,6 +15,7 @@ npm.cmd --prefix apps/web ci
 docker compose up -d --wait
 uv run --directory services/api --locked alembic upgrade head
 uv run --directory services/api --locked python -m app.seed
+uv run --directory services/api --locked python -m app.course
 ```
 
 在两个终端中分别启动 API 和 Web。在浏览器打开 http://127.0.0.1:3100。API 文档位于 http://127.0.0.1:8000/docs。
@@ -45,3 +46,15 @@ npm.cmd --prefix apps/web run build
 ```
 
 FastAPI 的 OpenAPI 定义有变化时，启动 API 后运行 `npm.cmd --prefix apps/web run generate:api` 更新 TypeScript 定义。
+
+## 课程检索和题库审核
+
+学生从工作台进入文本预处理、文本分类或模型评估，即可检索课程并跳到引用行。教师可以浏览已索引资料，并导入文本或 Markdown 文件（JSON 请求最大 128 KiB）。资料默认对本地课程用户可查。
+
+在 `datasets/question-bank.draft.json` 中核对每道题的中英文、答案或 rubric、主题和 `citation_url`。请将审核结果另存至 `.data/reviewed-bank.json`，只保留已通过的题。为每道题记录实际审核人、审核日期和决定 `approved`，使用字段 `reviewer`、`reviewed_on`（YYYY-MM-DD）、`decision`。以真实第二名审核人的记录落实抽样复核。满足至少 30 道已审核题后，从仓库根目录运行：
+
+```powershell
+uv run --directory services/api --locked python -m app.question_bank ../../.data/reviewed-bank.json
+```
+
+版本发布后冻结。修订题目应使用新的版本标识，保持旧版本可追溯。

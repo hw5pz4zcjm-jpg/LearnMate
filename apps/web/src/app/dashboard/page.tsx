@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Shell, StatusPanel } from "@/components/shell";
 import { getApi, type Identity, type Progress } from "@/lib/api";
 import { getLocale, getMessages } from "@/lib/i18n";
+import { topics } from "@/lib/topics";
 
 export default async function Dashboard() {
   const [user, progress] = await Promise.all([
@@ -14,6 +16,15 @@ export default async function Dashboard() {
   return (
     <Shell user={user.data}>
       <h1 className="text-3xl font-semibold tracking-tight">{messages.studentDashboard}</h1>
+      {user.data?.role === "student" && (
+        <nav className="grid gap-3 sm:grid-cols-3">
+          {topics.map((topic) => (
+            <Link key={topic} href={"/learn/" + topic} className="rounded-lg border border-border p-4 font-medium">
+              {messages[topic]}
+            </Link>
+          ))}
+        </nav>
+      )}
       {progress.status === 403 ? <StatusPanel message={messages.forbidden} />
         : !progress.data ? <StatusPanel message={messages.unavailable} retry={messages.retry} href="/dashboard" />
         : <section className="grid gap-3 rounded-lg border border-border p-5">

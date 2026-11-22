@@ -8,6 +8,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import OperationalError, SQLAlchemyError
 
 from app.config import Settings
+from app.content import router as content_router
 from app.db import make_engine
 from app.identity import router
 
@@ -59,6 +60,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return Health(version=VERSION, database="ready")
 
     app.include_router(router)
+    app.include_router(content_router)
     return app
 
 
