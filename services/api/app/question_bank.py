@@ -105,6 +105,8 @@ def import_bank(db: Session, bank: Bank, *, minimum: int = 30) -> int:
     payload = json.dumps(bank.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
     digest = sha256(payload.encode()).hexdigest()
     params = {"version": bank.version, "digest": digest}
+    # Serialize publication through commit so the latest published bank stays current.
+    db.execute(text("LOCK TABLE question_banks IN SHARE ROW EXCLUSIVE MODE"))
     created = db.execute(text("""
         INSERT INTO question_banks (version, sha256) VALUES (:version, :digest)
         ON CONFLICT DO NOTHING RETURNING version

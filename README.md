@@ -57,4 +57,4 @@ FastAPI 的 OpenAPI 定义有变化时，启动 API 后运行 `npm.cmd --prefix 
 uv run --directory services/api --locked python -m app.question_bank ../../.data/reviewed-bank.json
 ```
 
-版本发布后冻结。修订题目应使用新的版本标识，保持旧版本可追溯。
+版本发布后冻结。修订题目应使用新的版本标识，学生会看到最近发布的版本，教师可以查阅历史版本。

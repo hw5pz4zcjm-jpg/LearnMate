@@ -1,5 +1,5 @@
 import json
-from hashlib import sha256
+from uuid import uuid4
 
 import pytest
 from pydantic import ValidationError
@@ -69,16 +69,21 @@ def test_reviewed_bank_contract_and_access(client, engine, indexed):
     with pytest.raises(ValidationError):
         Question.model_validate({**fixture, "reviews": []})
     question = Question.model_validate(fixture)
-    version = "fixture-" + sha256(question.model_dump_json().encode()).hexdigest()[:12]
+    tag = f"fixture-{uuid4().hex[:12]}"
+    version = f"{tag}-v9"
+    next_version = f"{tag}-v10"
     bank = Bank(version=version, questions=[question])
     with Session(engine) as db, db.begin():
         with pytest.raises(ValueError, match="30 reviewed"):
             import_bank(db, bank)
-        assert import_bank(db, bank, minimum=1) in (0, 1)
+        assert import_bank(db, bank, minimum=1) == 1
         assert import_bank(db, bank, minimum=1) == 0
         changed = Question.model_validate({**fixture, "correct_option": "b"})
         with pytest.raises(ValueError, match="different digest"):
             import_bank(db, Bank(version=version, questions=[changed]), minimum=1)
+        assert import_bank(db, Bank(version=next_version, questions=[changed]), minimum=1) == 1
+    with Session(engine) as db, db.begin():
+        assert import_bank(db, bank, minimum=1) == 0
 
     assert grade_mcq(question, "a") is True
     assert grade_mcq(question, "b") is False
@@ -98,9 +103,11 @@ def test_reviewed_bank_contract_and_access(client, engine, indexed):
     assert client.get("/api/teacher/questions").status_code == 403
     public = client.get("/api/topics/preprocessing/questions").json()[0]
     assert set(public) == {"id", "version", "kind", "prompt", "options"}
+    assert public["version"] == next_version
     assert login("teacher").status_code == 200
     assert len([m for m in client.get("/api/teacher/materials").json() if m["license"] == "Apache-2.0"]) == 6
-    assert any(item["version"] == version for item in client.get("/api/teacher/questions").json())
+    history = client.get("/api/teacher/questions").json()
+    assert [item["version"] for item in history[:2]] == [next_version, version]
 
 
 def test_teacher_upload_limits_and_source(client, indexed):

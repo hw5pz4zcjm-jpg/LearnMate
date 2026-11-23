@@ -77,8 +77,10 @@ def questions(
         SELECT q.version, q.id, q.evidence_id, q.payload,
                CASE WHEN m.raw_content IS NULL THEN m.source_url || '#L' || c.line_start || '-L' || c.line_end
                     ELSE m.source_url || '?start=' || c.line_start || '&end=' || c.line_end END AS source_url
-        FROM questions q JOIN chunks c ON q.evidence_id = c.id JOIN materials m ON c.material_id = m.id
-        ORDER BY q.version DESC, q.id LIMIT :limit OFFSET :offset
+        FROM questions q
+        JOIN question_banks b ON b.version = q.version
+        JOIN chunks c ON q.evidence_id = c.id JOIN materials m ON c.material_id = m.id
+        ORDER BY b.publication_order DESC, q.id LIMIT :limit OFFSET :offset
     """), {"limit": limit, "offset": offset}).mappings()
     return [
         TeacherQuestion(
@@ -98,7 +100,9 @@ def student_questions(
     require_role(user, "student")
     rows = db.execute(text("""
         SELECT q.version, q.payload FROM questions q
-        WHERE q.topic = :topic AND q.version = (SELECT version FROM question_banks ORDER BY version DESC LIMIT 1)
+        WHERE q.topic = :topic AND q.version = (
+            SELECT version FROM question_banks ORDER BY publication_order DESC LIMIT 1
+        )
         ORDER BY q.id LIMIT :limit
     """), {"topic": topic, "limit": limit}).mappings()
     return [student_question(Question.model_validate(row["payload"]), row["version"], locale) for row in rows]
