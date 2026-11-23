@@ -85,3 +85,21 @@ $env:LEARNMATE_MODEL_REVISION = '9217f5db79a29953eb74d5343926648285ec7e67'
 ```
 
 开发验证使用 [Qwen2.5-0.5B-Instruct Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) 和 [llama.cpp b12651](https://github.com/ggml-org/llama.cpp/releases/tag/b12651)，两者均放在 D 盘项目缓存。实验保存真实模型配置、逐样本提示、训练来源 ID 和输出约束。
+
+## 快速演示与备份
+
+在仓库根目录，用 Windows x64 和 PowerShell 7 运行：
+
+```powershell
+pwsh -NoProfile -File ./scripts/Start-LearnMate.ps1
+```
+
+该命令安装锁定依赖、初始化数据库与公开资料，并在 http://127.0.0.1:3100 打开本地服务。已经安装依赖时可加 `-SkipInstall`。加 `-LocalModel` 会在项目缓存下载或复用已校验的 CPU 模型和推理服务（合计约 517 MB 下载）。
+
+学生演示路径为「学生 A → 主题 → 开始练习 → 学习历史」。教师路径为「教师 → 模型对照实验」，选择六类小样本、A/B/C 和本地模型后运行，结果页可导出。学习测试题与审核题库各自独立。
+
+```powershell
+pwsh -NoProfile -File ./scripts/Backup-LearnMate.ps1
+```
+
+备份保存于 `backups`，包含本机学习记录与实验数据。使用 PostgreSQL 17 的 `pg_restore --list` 检查备份内容，恢复时先用新建的独立数据库测试。验收命令与真实结果见 [本地验收记录](docs/RELEASE_CHECK.md)。
