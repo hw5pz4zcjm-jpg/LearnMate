@@ -1,36 +1,48 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AccountControls, LocaleControl } from "@/components/account-controls";
+import { WorkspaceNav, type WorkspaceLink } from "@/components/workspace-nav";
 import type { Identity } from "@/lib/api";
 import { getLocale, getMessages } from "@/lib/i18n";
 
-export async function Shell({ user, children }: { user: Identity | null; children: ReactNode }) {
+export async function Shell({ user, section, children }: { user: Identity | null; section?: string; children: ReactNode }) {
   const locale = await getLocale();
   const messages = getMessages(locale);
+  const links: WorkspaceLink[] = [{ href: "/", label: messages.home, icon: "home" }];
+  if (user?.role === "student") links.push({ href: "/dashboard", label: messages.studentDashboard, icon: "grid" });
+  if (user?.role === "teacher") links.push(
+    { href: "/teacher", label: messages.teacherDashboard, icon: "grid" },
+    { href: "/teacher/materials", label: messages.materials, icon: "book" },
+    { href: "/teacher/questions", label: messages.questions, icon: "layers" },
+  );
 
   return (
-    <div className="mx-auto grid min-h-screen max-w-6xl md:grid-cols-[15rem_minmax(0,1fr)]">
-      <aside className="grid content-start gap-4 border-b border-border p-5 md:border-r md:border-b-0 md:p-7">
-        <Link href="/" className="text-xl font-semibold tracking-tight">LearnMate</Link>
-        <nav aria-label={messages.home} className="flex flex-wrap gap-x-4 gap-y-2 text-sm md:grid">
-          <Link href="/">{messages.home}</Link>
-          {user?.role === "student" && <Link href="/dashboard">{messages.studentDashboard}</Link>}
-          {user?.role === "teacher" && <><Link href="/teacher">{messages.teacherDashboard}</Link><Link href="/teacher/materials">{messages.materials}</Link><Link href="/teacher/questions">{messages.questions}</Link></>}
-        </nav>
-        <LocaleControl locale={locale} messages={messages} />
+    <div className="workspace">
+      <aside className="workspace-sidebar">
+        <Link href="/" className="workspace-brand">
+          <span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>
+          <span>LearnMate</span>
+        </Link>
+        <WorkspaceNav label={messages.navigation} items={links} />
+        <div className="workspace-locale"><LocaleControl locale={locale} messages={messages} /></div>
       </aside>
-      <main className="grid min-w-0 content-start gap-7 px-5 py-8 md:px-12 md:py-12">
-        <p className="text-xs font-medium tracking-wide text-muted-foreground">{messages.mode}</p>
-        {children}
-        <div className="border-t border-border pt-5"><AccountControls messages={messages} current={user} /></div>
-      </main>
+      <div className="workspace-main">
+        <div className="workspace-bar">
+          <span className="workspace-context">{section ?? messages.home}</span>
+          <span className="mode-pill"><span aria-hidden="true" />{messages.mode}</span>
+        </div>
+        <main className="workspace-content">
+          {children}
+          <div className="account-panel"><AccountControls messages={messages} current={user} /></div>
+        </main>
+      </div>
     </div>
   );
 }
 
 export function StatusPanel({ message, retry, href }: { message: string; retry?: string; href?: string }) {
   return (
-    <div role="alert" className="rounded-lg border border-border p-4">
+    <div role="alert" className="surface status-panel">
       <p>{message}</p>
       {retry && href && <Link className="mt-2 inline-block underline" href={href}>{retry}</Link>}
     </div>

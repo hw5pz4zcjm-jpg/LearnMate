@@ -47,5 +47,36 @@
   "uploading": "Indexing…",
   "uploadSuccess": "Material indexed.",
   "invalidUpload": "Choose a text or Markdown file under 128 KiB.",
-  "uploadFailed": "Import failed. Check that the file contains indexable text and try again."
+  "uploadFailed": "Import failed. Check that the file contains indexable text and try again.",
+  "navigation": "Workspace navigation",
+  "courseTopics": "Course topics",
+  "studentIntro": "Choose a course topic, explore the original material, and check your progress.",
+  "searching": "Searching…",
+  "evidenceResults": "Source results",
+  "topicDetails": {
+    "preprocessing": {
+      "description": "See how tokenization, vocabularies, and encoding turn raw text into model inputs.",
+      "examples": [
+        "Subword",
+        "Vocabulary",
+        "Encoding"
+      ]
+    },
+    "classification": {
+      "description": "Prepare sentences and sentence pairs, then see how labels and batches support classification.",
+      "examples": [
+        "MRPC",
+        "Dynamic padding",
+        "Labels"
+      ]
+    },
+    "evaluation": {
+      "description": "Turn model outputs into predictions and measure performance with validation data, accuracy, and F1.",
+      "examples": [
+        "Accuracy",
+        "F1",
+        "Validation"
+      ]
+    }
+  }
 }

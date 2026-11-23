@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Shell, StatusPanel } from "@/components/shell";
+import { WorkspaceHero } from "@/components/workspace-hero";
+import { WorkspaceIcon } from "@/components/workspace-icon";
 import { getApi, type Identity, type Progress } from "@/lib/api";
 import { getLocale, getMessages } from "@/lib/i18n";
 import { topics } from "@/lib/topics";
@@ -14,26 +16,35 @@ export default async function Dashboard() {
   const messages = getMessages(await getLocale());
 
   return (
-    <Shell user={user.data}>
-      <h1 className="text-3xl font-semibold tracking-tight">{messages.studentDashboard}</h1>
+    <Shell user={user.data} section={messages.studentDashboard}>
+      <WorkspaceHero title={messages.studentDashboard} description={messages.studentIntro} icon="grid" />
       {user.data?.role === "student" && (
-        <nav className="grid gap-3 sm:grid-cols-3">
-          {topics.map((topic) => (
-            <Link key={topic} href={"/learn/" + topic} className="rounded-lg border border-border p-4 font-medium">
-              {messages[topic]}
-            </Link>
-          ))}
-        </nav>
+        <section className="grid gap-4 enter">
+          <h2 className="section-heading">{messages.courseTopics}</h2>
+          <nav className="topic-grid" aria-label={messages.courseTopics}>
+            {topics.map((topic) => (
+              <Link key={topic} href={"/learn/" + topic} className="surface topic-card" aria-label={messages[topic]}>
+                <span className="tile-icon"><WorkspaceIcon name={topic} size={22} /></span>
+                <span className="topic-arrow"><WorkspaceIcon name="arrow" size={19} /></span>
+                <h3>{messages[topic]}</h3>
+                <p>{messages.topicDetails[topic].description}</p>
+              </Link>
+            ))}
+          </nav>
+        </section>
       )}
       {progress.status === 403 ? <StatusPanel message={messages.forbidden} />
         : !progress.data ? <StatusPanel message={messages.unavailable} retry={messages.retry} href="/dashboard" />
-        : <section className="grid gap-3 rounded-lg border border-border p-5">
-            <h2 className="font-semibold">{messages.progress}</h2>
+        : <section className="surface progress-panel enter">
+            <h2 className="section-heading"><WorkspaceIcon name="evaluation" />{messages.progress}</h2>
             {!progress.data.mastery.length ? <p>{messages.empty}</p> : (
-              <ul className="grid gap-2 text-sm">
+              <ul className="grid gap-3 text-sm">
                 {progress.data.mastery.map((item) => (
-                  <li className="flex flex-wrap justify-between gap-2" key={item.concept_id}>
-                    <span>{item.concept_id}</span><span>{item.score}%</span>
+                  <li key={item.concept_id}>
+                    <div className="flex flex-wrap justify-between gap-2">
+                      <span>{item.concept_id}</span><span>{item.score}%</span>
+                    </div>
+                    <progress value={item.score} max={100} aria-label={item.concept_id} />
                   </li>
                 ))}
               </ul>

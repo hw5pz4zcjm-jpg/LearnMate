@@ -14,15 +14,15 @@ export default async function Materials() {
   ]);
   if (user.status === 401) redirect("/");
   return (
-    <Shell user={user.data}>
-      <h1 className="text-3xl font-semibold tracking-tight">{messages.materials}</h1>
+    <Shell user={user.data} section={messages.materials}>
+      <h1 className="text-4xl font-semibold tracking-tight enter">{messages.materials}</h1>
       {user.data?.role === "teacher" && <MaterialUpload locale={locale} messages={messages} />}
       {result.status === 403 ? <StatusPanel message={messages.forbidden} />
         : result.data === null ? <StatusPanel message={messages.unavailable} />
         : !result.data.length ? <p>{messages.noEvidence}</p>
-        : <ul className="grid gap-3">
+        : <ul className="grid gap-3 enter">
             {result.data.map((item) => (
-              <li key={item.id} className="rounded-lg border border-border p-4">
+              <li key={item.id} className="surface p-5">
                 <a href={item.source_url} target="_blank" rel="noreferrer" className="font-semibold underline">
                   {item.title}
                 </a>

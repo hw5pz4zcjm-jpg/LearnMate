@@ -20,7 +20,7 @@ export function LocaleControl({ locale, messages }: { locale: Locale; messages: 
   }
 
   return (
-    <div role="group" aria-label={messages.language} className="flex flex-wrap gap-2">
+    <div role="group" aria-label={messages.language} className="locale-control flex flex-wrap gap-1">
       <Button aria-pressed={locale === "zh"} onClick={() => chooseLocale("zh")}>中文</Button>
       <Button aria-pressed={locale === "en"} onClick={() => chooseLocale("en")}>English</Button>
     </div>
@@ -67,7 +67,7 @@ export function AccountControls({ messages, current }: { messages: Messages; cur
       <h2 className="text-sm font-semibold">{messages.choose}</h2>
       <div className="flex flex-wrap gap-2">
         {(Object.keys(accountLabels) as DemoAccount[]).map((handle) => (
-          <Button key={handle} disabled={pending} onClick={() => changeAccount(handle)}>
+          <Button key={handle} aria-pressed={current?.handle === handle} disabled={pending} onClick={() => changeAccount(handle)}>
             {messages[accountLabels[handle]]}
           </Button>
         ))}

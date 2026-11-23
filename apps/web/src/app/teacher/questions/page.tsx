@@ -19,14 +19,14 @@ export default async function Questions({ searchParams }: { searchParams: Promis
   ]);
   if (user.status === 401) redirect("/");
   return (
-    <Shell user={user.data}>
-      <h1 className="text-3xl font-semibold tracking-tight">{messages.questions}</h1>
+    <Shell user={user.data} section={messages.questions}>
+      <h1 className="text-4xl font-semibold tracking-tight enter">{messages.questions}</h1>
       {result.status === 403 ? <StatusPanel message={messages.forbidden} />
         : result.data === null ? <StatusPanel message={messages.unavailable} />
         : !result.data.length ? <p>{page === 1 ? messages.noReviewedQuestions : messages.noResults}</p>
-        : <ul className="grid gap-3">
+        : <ul className="grid gap-3 enter">
             {result.data.map((item) => (
-              <li key={item.version + "/" + item.id} className="rounded-lg border border-border p-4">
+              <li key={item.version + "/" + item.id} className="surface p-5">
                 <p className="font-semibold">{item.title}</p>
                 <p className="my-2 text-sm text-muted-foreground">
                   {item.version} · {messages[item.kind]} · {messages[item.difficulty]} · {messages.reviewed}

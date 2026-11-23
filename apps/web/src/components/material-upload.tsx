@@ -52,7 +52,7 @@ export function MaterialUpload({ locale, messages }: { locale: Locale; messages:
   }
 
   return (
-    <form onSubmit={upload} className="grid gap-3 rounded-lg border border-border p-4">
+    <form onSubmit={upload} className="surface grid gap-3 p-5 enter">
       <h2 className="font-semibold">{messages.uploadMaterial}</h2>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="grid gap-1 text-sm">{messages.materialTitle}

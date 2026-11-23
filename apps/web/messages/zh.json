@@ -47,5 +47,36 @@
   "uploading": "正在索引…",
   "uploadSuccess": "资料已索引。",
   "invalidUpload": "请选择小于 128 KiB 的纯文本或 Markdown 文件。",
-  "uploadFailed": "导入失败。请检查文件包含可索引的文本，再试一次。"
+  "uploadFailed": "导入失败。请检查文件包含可索引的文本，再试一次。",
+  "navigation": "工作区导航",
+  "courseTopics": "课程主题",
+  "studentIntro": "选择课程主题，查阅原文并查看你的学习进度。",
+  "searching": "检索中…",
+  "evidenceResults": "原文检索结果",
+  "topicDetails": {
+    "preprocessing": {
+      "description": "了解分词、词表和编码怎样把原始文本转成模型可以处理的输入。",
+      "examples": [
+        "子词",
+        "词表",
+        "编码"
+      ]
+    },
+    "classification": {
+      "description": "从句子和句对构造输入，理解标签与批次怎样用于文本分类。",
+      "examples": [
+        "MRPC",
+        "动态填充",
+        "标签"
+      ]
+    },
+    "evaluation": {
+      "description": "从模型输出得到预测，使用验证集、准确率与 F1 衡量分类表现。",
+      "examples": [
+        "准确率",
+        "F1",
+        "评估"
+      ]
+    }
+  }
 }
