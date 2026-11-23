@@ -10,3 +10,9 @@
 ## NLP 题库
 
 question-bank.draft.json 含 30 道带固定出处的双语候选题。审核记录当前为空，候选题尚未导入正式题库。pytest 的小型夹具仅写入独立测试库。正式题库使用实际审核记录导入固定版本。
+
+## BANKING77 公开意图分类
+
+- 来源为 PolyAI 的 [task-specific-datasets](https://github.com/PolyAI-LDN/task-specific-datasets/tree/57ec275d8078af65b7731c2a98be812d844a6d6b/banking_data)，原始数据许可为 CC-BY-4.0。归属 PolyAI 和发表作者。数据清单见 `banking77.json`，保留源文件及许可证 SHA-256。
+- 已保留 77 个类别，10,003 条训练行和 3,080 条测试行。B/C 检索只使用训练行，排除与任意测试行精确规范化相同的训练行。A/B/C 共用相同测试索引。
+- 默认实验围绕六个意图以种子 42 选样。公开语料和测试标签与学生题库独立。数据不提供教学诊断或简答评分真值。

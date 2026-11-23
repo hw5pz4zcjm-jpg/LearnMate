@@ -6,10 +6,12 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.exc import OperationalError, SQLAlchemyError
+from sqlalchemy.orm import Session
 
 from app.config import Settings
 from app.content import router as content_router
 from app.db import make_engine
+from app.evaluation_routes import router as evaluation_router
 from app.identity import router
 from app.model_gateway import ModelMode
 from app.practice import router as practice_router
@@ -30,6 +32,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
         try:
+            try:
+                with Session(engine) as db, db.begin():
+                    db.execute(text("""
+                        UPDATE experiment_runs SET status = 'failed', error = 'Interrupted by service restart'
+                        WHERE status IN ('queued', 'running')
+                    """))
+            except SQLAlchemyError:
+                pass  # Startup remains available for health checks before migration or DB recovery.
             yield
         finally:
             engine.dispose()
@@ -53,6 +63,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                        AND to_regclass('public.mastery_states') IS NOT NULL
                        AND to_regclass('public.learning_sessions') IS NOT NULL
                        AND to_regclass('public.attempts') IS NOT NULL
+                       AND to_regclass('public.experiment_runs') IS NOT NULL
                        AND EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'vector')
                 """))
         except SQLAlchemyError:
@@ -66,6 +77,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(router)
     app.include_router(content_router)
     app.include_router(practice_router)
+    app.include_router(evaluation_router)
     return app
 
 

@@ -116,5 +116,38 @@
     "similar": "做一道相似的题",
     "advance": "挑战更高难度",
     "clarify": "补充并再次回答"
+  },
+  "evaluationTitle": "模型对照实验",
+  "evaluationIntro": "在同一组公开测试样本上比较直接分类、检索增强和有界 Agent。",
+  "trainingRows": "条训练样本",
+  "testRows": "条测试样本",
+  "dataset": "数据集版本",
+  "evaluationMode": "对照方式",
+  "compareAll": "A / B / C 同时比较",
+  "samplesPerIntent": "每个意图的测试样本数（六类）",
+  "demoEvaluation": "只演示流程",
+  "runEvaluation": "开始实验",
+  "evaluationError": "实验未能完整运行，请检查模型或稍后重试。",
+  "noEvaluationDataset": "暂无可运行的公开评估数据。",
+  "recentEvaluations": "最近实验",
+  "runResults": "实验结果",
+  "demoNoMetrics": "DEMO 仅检查流程，准确率为 N/A。",
+  "validPredictions": "有效预测",
+  "unavailableMetrics": "BANKING77 只有分类标签。简答评分、教学错因和下一步动作指标为 N/A。",
+  "predictionDetails": "逐条预测",
+  "predicted": "预测",
+  "gold": "参考标签",
+  "morePredictions": "显示全部预测",
+  "variants": {
+    "A": "直接分类",
+    "B": "检索增强",
+    "C": "有界 Agent"
+  },
+  "runStatuses": {
+    "queued": "等待运行",
+    "running": "正在运行",
+    "completed": "已完成",
+    "partial": "部分完成",
+    "failed": "运行失败"
   }
 }

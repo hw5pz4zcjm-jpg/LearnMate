@@ -295,6 +295,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/teacher/evaluations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Overview */
+        get: operations["overview_api_teacher_evaluations_get"];
+        put?: never;
+        /** Start Run */
+        post: operations["start_run_api_teacher_evaluations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teacher/evaluations/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Evaluation */
+        get: operations["evaluation_api_teacher_evaluations__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teacher/evaluations/{run_id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export */
+        get: operations["export_api_teacher_evaluations__run_id__export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -356,6 +408,27 @@ export interface components {
             /** Met */
             met: boolean;
         };
+        /** Dataset */
+        Dataset: {
+            /** Name */
+            name: string;
+            /** Version */
+            version: string;
+            /** Revision */
+            revision: string;
+            /** License */
+            license: string;
+            /** Source Url */
+            source_url: string;
+            /** Digest */
+            digest: string;
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Labels */
+            labels: string[];
+        };
         /** DemoLogin */
         DemoLogin: {
             /**
@@ -363,6 +436,27 @@ export interface components {
              * @enum {string}
              */
             handle: "student-a" | "student-b" | "teacher";
+        };
+        /** EvaluationRequest */
+        EvaluationRequest: {
+            /** Dataset Version */
+            dataset_version: string;
+            /**
+             * Mode
+             * @default ABC
+             * @enum {string}
+             */
+            mode: "A" | "B" | "C" | "ABC";
+            /**
+             * Per Label
+             * @default 1
+             */
+            per_label: number;
+            /**
+             * Demo
+             * @default false
+             */
+            demo: boolean;
         };
         /** Evidence */
         Evidence: {
@@ -502,6 +596,35 @@ export interface components {
             /** Evidence Count */
             evidence_count: number;
         };
+        /** Metric */
+        Metric: {
+            /**
+             * Variant
+             * @enum {string}
+             */
+            variant: "A" | "B" | "C";
+            /** Total */
+            total: number;
+            /** Processed */
+            processed: number;
+            /** Valid */
+            valid: number;
+            /** Correct */
+            correct: number | null;
+            /** Accuracy */
+            accuracy: number | null;
+        };
+        /** Overview */
+        Overview: {
+            /** Datasets */
+            datasets: components["schemas"]["Dataset"][];
+            /** Runs */
+            runs: components["schemas"]["RunSummary"][];
+            /** Model */
+            model: string;
+            /** Real Model Configured */
+            real_model_configured: boolean;
+        };
         /** PracticeHint */
         PracticeHint: {
             /** Hints */
@@ -557,6 +680,132 @@ export interface components {
             score: number;
             /** Is Test */
             is_test: boolean;
+        };
+        /** Record */
+        Record: {
+            /**
+             * Variant
+             * @enum {string}
+             */
+            variant: "A" | "B" | "C";
+            /** Item Number */
+            item_number: number;
+            /** Text */
+            text: string;
+            /** Gold */
+            gold: string;
+            /** Prediction */
+            prediction: string | null;
+            /** Prompt Sha256 */
+            prompt_sha256: string;
+            /** Prompt */
+            prompt: {
+                [key: string]: string;
+            }[];
+            /** Training Ids */
+            training_ids: number[];
+            /** Trace */
+            trace: string[];
+        };
+        /** RunConfig */
+        RunConfig: {
+            /**
+             * Model Mode
+             * @enum {string}
+             */
+            model_mode: "DEMO" | "LOCAL" | "API";
+            /** Model */
+            model: string;
+            /** Model Revision */
+            model_revision: string;
+            /** Temperature */
+            temperature: number;
+            /** Output Limit */
+            output_limit: number;
+            /** Seed */
+            seed: number;
+            /** Variants */
+            variants: ("A" | "B" | "C")[];
+            /**
+             * Output Constraint
+             * @default json-object
+             */
+            output_constraint: string;
+            /** Per Label */
+            per_label: number;
+        };
+        /** RunCreated */
+        RunCreated: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+        };
+        /** RunDetail */
+        RunDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Version */
+            version: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "completed" | "partial" | "failed";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Sample Count */
+            sample_count: number;
+            config: components["schemas"]["RunConfig"];
+            /** Error */
+            error: string | null;
+            dataset: components["schemas"]["Dataset"];
+            /** Sample Ids */
+            sample_ids: number[];
+            /** Metrics */
+            metrics: components["schemas"]["Metric"][];
+            /** Records */
+            records: components["schemas"]["Record"][];
+            /** Short Answer Mae */
+            short_answer_mae?: null;
+            /** Short Answer Qwk */
+            short_answer_qwk?: null;
+            /** Diagnosis Macro F1 */
+            diagnosis_macro_f1?: null;
+            /** Action Accuracy */
+            action_accuracy?: null;
+        };
+        /** RunSummary */
+        RunSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Version */
+            version: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "completed" | "partial" | "failed";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Sample Count */
+            sample_count: number;
+            config: components["schemas"]["RunConfig"];
+            /** Error */
+            error: string | null;
         };
         /** StartPractice */
         StartPractice: {
@@ -1202,6 +1451,123 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HistoryItem"][];
+                };
+            };
+        };
+    };
+    overview_api_teacher_evaluations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Overview"];
+                };
+            };
+        };
+    };
+    start_run_api_teacher_evaluations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvaluationRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunCreated"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    evaluation_api_teacher_evaluations__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_api_teacher_evaluations__run_id__export_get: {
+        parameters: {
+            query?: {
+                format?: "csv" | "json";
+            };
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

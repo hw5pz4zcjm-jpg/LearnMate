@@ -20,7 +20,7 @@ def settings():
     url = os.environ.get("LEARNMATE_TEST_DATABASE_URL")
     if not url or not url.endswith("/learnmate_test"):
         pytest.fail("Set LEARNMATE_TEST_DATABASE_URL to the isolated learnmate_test database")
-    return Settings(database_url=url, demo_enabled=True, web_origin=ORIGIN)
+    return Settings(database_url=url, demo_enabled=True, web_origin=ORIGIN, test_practice_enabled=False, model_mode="DEMO")
 
 
 @pytest.fixture(scope="session")

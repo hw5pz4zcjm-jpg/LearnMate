@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     session_minutes: int = 480
     test_practice_enabled: bool = False
     model_mode: Literal["DEMO", "LOCAL", "API"] = "DEMO"
+    model_protocol: Literal["ollama", "openai-compatible"] = "ollama"
+    model_revision: str = ""
+    allow_api_evaluation: bool = False
     model_url: str = ""
     model_name: str = ""
     model_key: SecretStr | None = None

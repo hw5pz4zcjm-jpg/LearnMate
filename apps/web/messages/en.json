@@ -116,5 +116,38 @@
     "similar": "Try a similar question",
     "advance": "Try a harder question",
     "clarify": "Clarify and answer again"
+  },
+  "evaluationTitle": "Model comparison",
+  "evaluationIntro": "Compare direct prediction, retrieval, and a bounded agent on the same public test samples.",
+  "trainingRows": "training examples",
+  "testRows": "test examples",
+  "dataset": "Dataset version",
+  "evaluationMode": "Comparison mode",
+  "compareAll": "Compare A / B / C",
+  "samplesPerIntent": "Test examples per intent (six intents)",
+  "demoEvaluation": "Demo pipeline only",
+  "runEvaluation": "Run evaluation",
+  "evaluationError": "The evaluation could not finish. Check the model or try again.",
+  "noEvaluationDataset": "No public evaluation dataset is available.",
+  "recentEvaluations": "Recent runs",
+  "runResults": "Evaluation results",
+  "demoNoMetrics": "DEMO checks the pipeline. Accuracy is N/A.",
+  "validPredictions": "Valid predictions",
+  "unavailableMetrics": "BANKING77 provides classification labels. Short-answer, teaching-error, and next-action metrics are N/A.",
+  "predictionDetails": "Individual predictions",
+  "predicted": "Prediction",
+  "gold": "Reference",
+  "morePredictions": "Show all predictions",
+  "variants": {
+    "A": "Direct model",
+    "B": "Retrieval",
+    "C": "Bounded agent"
+  },
+  "runStatuses": {
+    "queued": "Queued",
+    "running": "Running",
+    "completed": "Completed",
+    "partial": "Partial",
+    "failed": "Failed"
   }
 }

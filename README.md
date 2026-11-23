@@ -64,3 +64,24 @@ uv run --directory services/api --locked python -m app.question_bank ../../.data
 现有本地配置可在项目根目录的 `.env` 加入 `LEARNMATE_TEST_PRACTICE_ENABLED=true`，运行迁移后重启 API。从学生工作台选择主题，再点击「开始练习」。练习页显示题目来源，支持提示、提交、查看反馈、继续下一题和学习历史。预制测试题独立于正式题库，明确显示「测试题 · DEMO」。
 
 默认 `LEARNMATE_MODEL_MODE=DEMO`，短答按离线 rubric 规则评分。配置本机 Ollama 时，可设模式为 `LOCAL`，再指定 `LEARNMATE_MODEL_URL=http://127.0.0.1:11434` 与已安装的 `LEARNMATE_MODEL_NAME`。此配置用于正式题库短答，测试题保持离线。API 模式另需服务地址、模型、服务端密钥及实际使用授权。模型不可用时最多尝试两次后标注离线降级。
+
+## 教师 A/B/C 对照
+
+先运行迁移，再导入公开评估数据。第一次运行会从 PolyAI 下载固定版本并校验哈希。教师在「模型对照实验」选择模式和每类样本数，运行后可下载 CSV 或 JSON。DEMO 实验仅展示流程，准确率为 N/A。
+
+```powershell
+uv run --directory services/api --locked alembic upgrade head
+uv run --directory services/api --locked python -m app.evaluation_data
+```
+
+真实本地对照可以使用 Windows 版 llama.cpp。将服务绑定到回环地址后，在启动 FastAPI 的终端设定：
+
+```powershell
+$env:LEARNMATE_MODEL_MODE = 'LOCAL'
+$env:LEARNMATE_MODEL_PROTOCOL = 'openai-compatible'
+$env:LEARNMATE_MODEL_URL = 'http://127.0.0.1:8085/v1'
+$env:LEARNMATE_MODEL_NAME = 'learnmate-qwen'
+$env:LEARNMATE_MODEL_REVISION = '9217f5db79a29953eb74d5343926648285ec7e67'
+```
+
+开发验证使用 [Qwen2.5-0.5B-Instruct Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) 和 [llama.cpp b12651](https://github.com/ggml-org/llama.cpp/releases/tag/b12651)，两者均放在 D 盘项目缓存。实验保存真实模型配置、逐样本提示、训练来源 ID 和输出约束。

@@ -39,6 +39,42 @@
       "locale": "zh",
       "path": "chapters/zh-CN/chapter3/3.mdx",
       "sha256": "91906b55cfff813c232085870cabd3c1f48f331895de4fd51c02a6040ff82975"
+    },
+    {
+      "topic": "preprocessing",
+      "locale": "en",
+      "path": "chapters/en/chapter6/5.mdx",
+      "sha256": "b602b7ee272c0b70723ebe8eaa29423d62c866882389eb7921e75dd26ee94acb"
+    },
+    {
+      "topic": "preprocessing",
+      "locale": "zh",
+      "path": "chapters/zh-CN/chapter6/5.mdx",
+      "sha256": "d463bbf973c1c116c744c44858af80c7edfe1aefcf5127e09c07d3e0aeff467d"
+    },
+    {
+      "topic": "classification",
+      "locale": "en",
+      "path": "chapters/en/chapter7/2.mdx",
+      "sha256": "62ddd19ae625598dd0e46ce589b2849a6973e70cdcca880a4dd74b62f809de67"
+    },
+    {
+      "topic": "classification",
+      "locale": "zh",
+      "path": "chapters/zh-CN/chapter7/2.mdx",
+      "sha256": "bc5cdaa0f15db0d7b4d1b16010aa290d29832b4e925b612f7c5214b49592f704"
+    },
+    {
+      "topic": "evaluation",
+      "locale": "en",
+      "path": "chapters/en/chapter3/4.mdx",
+      "sha256": "e312671461dd95ae381bf6a66b65c71d212bce4125c4b9d1ba258928a4277abf"
+    },
+    {
+      "topic": "evaluation",
+      "locale": "zh",
+      "path": "chapters/zh-CN/chapter3/4.mdx",
+      "sha256": "31458d7bf0094f89737f8cc5837df32a960e4752e16cdc91e3a91f7e726d2bdc"
     }
   ]
 }

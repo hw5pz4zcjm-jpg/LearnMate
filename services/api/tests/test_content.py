@@ -105,7 +105,7 @@ def test_reviewed_bank_contract_and_access(client, engine, indexed):
     assert set(public) == {"id", "version", "kind", "difficulty", "prompt", "options"}
     assert public["version"] == next_version
     assert login("teacher").status_code == 200
-    assert len([m for m in client.get("/api/teacher/materials").json() if m["license"] == "Apache-2.0"]) == 6
+    assert len([m for m in client.get("/api/teacher/materials").json() if m["license"] == "Apache-2.0"]) == len(indexed["files"])
     history = client.get("/api/teacher/questions").json()
     assert [item["version"] for item in history[:2]] == [next_version, version]
 

@@ -17,6 +17,7 @@ export async function Shell({ user, section, children }: { user: Identity | null
     { href: "/teacher", label: messages.teacherDashboard, icon: "grid" },
     { href: "/teacher/materials", label: messages.materials, icon: "book" },
     { href: "/teacher/questions", label: messages.questions, icon: "layers" },
+    { href: "/teacher/evaluation", label: messages.evaluationTitle, icon: "evaluation" },
   );
 
   return (
