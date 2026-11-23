@@ -32,18 +32,17 @@ class Review(BaseModel):
     reviewed_on: Annotated[str, StringConstraints(pattern=r"^\d{4}-\d{2}-\d{2}$")]
 
 
-class Question(BaseModel):
+class PracticeQuestion(BaseModel):
     id: Slug
     topic: Topic
     concept_id: Slug
     difficulty: Literal["foundation", "standard", "advanced"]
     kind: Literal["mcq", "short_answer"]
     prompt: LocalizedText
-    evidence_id: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{24}$")]
+    evidence_id: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{24}$")] | None = None
     options: list[Option] = Field(default_factory=list, max_length=8)
     correct_option: Slug | None = None
     rubric: list[LocalizedText] = Field(default_factory=list, max_length=12)
-    reviews: list[Review] = Field(min_length=1, max_length=8)
 
     @model_validator(mode="after")
     def valid_answer_key(self):
@@ -56,12 +55,19 @@ class Question(BaseModel):
         return self
 
 
+class Question(PracticeQuestion):
+    evidence_id: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{24}$")]
+    reviews: list[Review] = Field(min_length=1, max_length=8)
+
+
 class Bank(BaseModel):
     version: Slug
     questions: list[Question] = Field(min_length=1, max_length=250)
 
     @model_validator(mode="after")
     def validate_reviews(self):
+        if self.version.startswith("local-test-"):
+            raise ValueError("The local-test version prefix is reserved for practice fixtures")
         ids = {item.id for item in self.questions}
         if len(ids) != len(self.questions):
             raise ValueError("Question IDs must be unique per version")
@@ -79,21 +85,23 @@ class StudentQuestion(BaseModel):
     id: str
     version: str
     kind: Literal["mcq", "short_answer"]
+    difficulty: Literal["foundation", "standard", "advanced"]
     prompt: str
     options: list[StudentOption]
 
 
-def student_question(question: Question, version: str, locale: Locale) -> StudentQuestion:
+def student_question(question: PracticeQuestion, version: str, locale: Locale) -> StudentQuestion:
     return StudentQuestion(
         id=question.id,
         version=version,
         kind=question.kind,
+        difficulty=question.difficulty,
         prompt=getattr(question.prompt, locale),
         options=[StudentOption(id=o.id, text=getattr(o.text, locale)) for o in question.options],
     )
 
 
-def grade_mcq(question: Question, option_id: str) -> bool:
+def grade_mcq(question: PracticeQuestion, option_id: str) -> bool:
     if question.kind != "mcq" or not any(option.id == option_id for option in question.options):
         raise ValueError("Invalid option for this MCQ")
     return option_id == question.correct_option

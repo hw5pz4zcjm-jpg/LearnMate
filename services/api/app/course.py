@@ -160,6 +160,17 @@ def import_course(db: Session, manifest: dict, cache: Path) -> int:
     return count
 
 
+def exact_evidence(db: Session, evidence_id: str) -> Evidence | None:
+    row = db.execute(text("""
+        SELECT c.id, m.title, c.heading, c.body, c.line_start, c.line_end, m.locale,
+               CASE WHEN m.raw_content IS NULL THEN m.source_url || '#L' || c.line_start || '-L' || c.line_end
+                    ELSE m.source_url || '?start=' || c.line_start || '&end=' || c.line_end END AS source_url
+        FROM chunks c JOIN materials m ON c.material_id = m.id
+        WHERE c.id = :id
+    """), {"id": evidence_id}).mappings().first()
+    return Evidence.model_validate(row) if row else None
+
+
 def retrieve(db: Session, topic: str, locale: str, query: str, limit: int = 5) -> list[Evidence]:
     query_terms = terms(query)
     if not query_terms:

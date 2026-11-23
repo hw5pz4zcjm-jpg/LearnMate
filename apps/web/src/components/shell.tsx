@@ -9,7 +9,10 @@ export async function Shell({ user, section, children }: { user: Identity | null
   const locale = await getLocale();
   const messages = getMessages(locale);
   const links: WorkspaceLink[] = [{ href: "/", label: messages.home, icon: "home" }];
-  if (user?.role === "student") links.push({ href: "/dashboard", label: messages.studentDashboard, icon: "grid" });
+  if (user?.role === "student") links.push(
+    { href: "/dashboard", label: messages.studentDashboard, icon: "grid" },
+    { href: "/history", label: messages.history, icon: "book" },
+  );
   if (user?.role === "teacher") links.push(
     { href: "/teacher", label: messages.teacherDashboard, icon: "grid" },
     { href: "/teacher/materials", label: messages.materials, icon: "book" },

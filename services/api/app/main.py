@@ -11,6 +11,8 @@ from app.config import Settings
 from app.content import router as content_router
 from app.db import make_engine
 from app.identity import router
+from app.model_gateway import ModelMode
+from app.practice import router as practice_router
 
 VERSION = "0.1.0"
 
@@ -18,7 +20,7 @@ VERSION = "0.1.0"
 class Health(BaseModel):
     version: str
     database: Literal["ready", "unavailable", "migration_required"]
-    model: Literal["DEMO"] = "DEMO"
+    model: ModelMode = "DEMO"
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -49,18 +51,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                        AND to_regclass('public.users') IS NOT NULL
                        AND to_regclass('public.auth_sessions') IS NOT NULL
                        AND to_regclass('public.mastery_states') IS NOT NULL
+                       AND to_regclass('public.learning_sessions') IS NOT NULL
+                       AND to_regclass('public.attempts') IS NOT NULL
                        AND EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'vector')
                 """))
         except SQLAlchemyError:
             response.status_code = 503
-            return Health(version=VERSION, database="unavailable")
+            return Health(version=VERSION, model=settings.model_mode, database="unavailable")
         if not migrated:
             response.status_code = 503
-            return Health(version=VERSION, database="migration_required")
-        return Health(version=VERSION, database="ready")
+            return Health(version=VERSION, model=settings.model_mode, database="migration_required")
+        return Health(version=VERSION, model=settings.model_mode, database="ready")
 
     app.include_router(router)
     app.include_router(content_router)
+    app.include_router(practice_router)
     return app
 
 

@@ -8,10 +8,11 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel
-from sqlalchemy import select, update
+from sqlalchemy import select, text, update
 from sqlalchemy.orm import Session
 
 from app.models import AuthSession, MasteryState, User
+from app.practice_fixtures import TEST_VERSION
 from app.seed import DEMO_ACCOUNTS
 
 COOKIE = "learnmate_session"
@@ -34,9 +35,17 @@ class Mastery(BaseModel):
     score: int
 
 
+class ProgressAttempt(BaseModel):
+    id: UUID
+    session_id: UUID
+    question_id: str
+    score: int
+    is_test: bool
+
+
 class Progress(BaseModel):
     mastery: list[Mastery]
-    attempts: list[dict]
+    attempts: list[ProgressAttempt]
 
 
 def db_session(request: Request) -> Iterator[Session]:
@@ -142,12 +151,21 @@ def teacher_me(user: CurrentUser):
 
 
 @router.get("/students/me/progress", response_model=Progress)
-def student_progress(db: Database, user: CurrentUser):
+def student_progress(db: Database, user: CurrentUser, request: Request):
     require_role(user, "student")
-    states = db.scalars(
-        select(MasteryState).where(MasteryState.user_id == user.id).order_by(MasteryState.concept_id)
-    )
+    allow_tests = request.app.state.settings.test_practice_available
+    query = select(MasteryState).where(MasteryState.user_id == user.id)
+    if not allow_tests:
+        query = query.where(~MasteryState.concept_id.startswith("test:"))
+    states = db.scalars(query.order_by(MasteryState.concept_id))
+    attempts = db.execute(text("""
+        SELECT a.id, a.session_id, a.question_id, (a.result->>'score')::int AS score,
+               s.bank_version = :test_version AS is_test
+        FROM attempts a JOIN learning_sessions s ON s.id = a.session_id
+        WHERE a.user_id = :user AND (:allow_tests OR s.bank_version != :test_version)
+        ORDER BY a.created_at DESC, a.id DESC LIMIT 20
+    """), {"user": user.id, "allow_tests": allow_tests, "test_version": TEST_VERSION}).mappings()
     return Progress(
         mastery=[Mastery(concept_id=state.concept_id, score=state.score) for state in states],
-        attempts=[],
+        attempts=[ProgressAttempt.model_validate(attempt) for attempt in attempts],
     )

@@ -58,3 +58,9 @@ uv run --directory services/api --locked python -m app.question_bank ../../.data
 ```
 
 版本发布后冻结。修订题目应使用新的版本标识，学生会看到最近发布的版本，教师可以查阅历史版本。
+
+## 本地练习与模型模式
+
+现有本地配置可在项目根目录的 `.env` 加入 `LEARNMATE_TEST_PRACTICE_ENABLED=true`，运行迁移后重启 API。从学生工作台选择主题，再点击「开始练习」。练习页显示题目来源，支持提示、提交、查看反馈、继续下一题和学习历史。预制测试题独立于正式题库，明确显示「测试题 · DEMO」。
+
+默认 `LEARNMATE_MODEL_MODE=DEMO`，短答按离线 rubric 规则评分。配置本机 Ollama 时，可设模式为 `LOCAL`，再指定 `LEARNMATE_MODEL_URL=http://127.0.0.1:11434` 与已安装的 `LEARNMATE_MODEL_NAME`。此配置用于正式题库短答，测试题保持离线。API 模式另需服务地址、模型、服务端密钥及实际使用授权。模型不可用时最多尝试两次后标注离线降级。

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import type { Practice } from "@/components/practice-panel";
 import { Shell, StatusPanel } from "@/components/shell";
 import { WorkspaceHero } from "@/components/workspace-hero";
 import { WorkspaceIcon } from "@/components/workspace-icon";
@@ -8,9 +9,10 @@ import { getLocale, getMessages } from "@/lib/i18n";
 import { topics } from "@/lib/topics";
 
 export default async function Dashboard() {
-  const [user, progress] = await Promise.all([
+  const [user, progress, sessions] = await Promise.all([
     getApi<Identity>("/api/auth/me"),
     getApi<Progress>("/api/students/me/progress"),
+    getApi<Practice[]>("/api/sessions"),
   ]);
   if (user.status === 401) redirect("/");
   const messages = getMessages(await getLocale());
@@ -31,6 +33,16 @@ export default async function Dashboard() {
               </Link>
             ))}
           </nav>
+        </section>
+      )}
+      {sessions.data && sessions.data.length > 0 && (
+        <section className="surface grid gap-3 p-5 enter">
+          <h2 className="section-heading">{messages.resumeTitle}</h2>
+          {sessions.data.map((session) => (
+            <Link className="text-primary underline" href={"/practice/" + session.id} key={session.id}>
+              {messages[session.topic]}{session.is_test ? " · " + messages.testPractice : ""}
+            </Link>
+          ))}
         </section>
       )}
       {progress.status === 403 ? <StatusPanel message={messages.forbidden} />

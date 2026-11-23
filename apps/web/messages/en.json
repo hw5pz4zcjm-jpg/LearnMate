@@ -78,5 +78,43 @@
         "Validation"
       ]
     }
+  },
+  "practice": "Practice",
+  "testPractice": "Test questions · DEMO",
+  "startPractice": "Start practice",
+  "practiceLoading": "Opening…",
+  "practiceUnavailable": "This action is unavailable. Refresh the page and try again.",
+  "yourAnswer": "Your answer",
+  "submitAnswer": "Submit answer",
+  "hint": "Show hint",
+  "choiceHint": "Recall the definition, then evaluate each choice.",
+  "rubricHint": "State the key steps and explain how they answer the question.",
+  "practiceComplete": "This practice session is complete. Review the feedback in your history.",
+  "correctAnswer": "Correct choice",
+  "feedback": "Feedback",
+  "nextStep": "Next step",
+  "continuePractice": "Continue practice",
+  "finishPractice": "Finish practice",
+  "rubric": "Scoring rubric",
+  "criterionMet": "Met",
+  "criterionMissing": "Missing",
+  "modelFallback": "The model is unavailable. This answer was graded with offline rules.",
+  "history": "Practice history",
+  "noAttempts": "No practice attempts yet.",
+  "practiceAgain": "Back to topic",
+  "resumeTitle": "Resume practice",
+  "diagnosis": {
+    "correct": "Correct",
+    "concept_confusion": "Concept confusion",
+    "missing_key_point": "Missing key point",
+    "unsupported_claim": "Unsupported claim",
+    "ambiguous": "Answer needs clarification"
+  },
+  "actions": {
+    "hint": "Review with a hint",
+    "foundation": "Try a foundational question",
+    "similar": "Try a similar question",
+    "advance": "Try a harder question",
+    "clarify": "Clarify and answer again"
   }
 }

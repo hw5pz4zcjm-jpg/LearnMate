@@ -209,10 +209,153 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recent Sessions */
+        get: operations["recent_sessions_api_sessions_get"];
+        put?: never;
+        /** Start Practice */
+        post: operations["start_practice_api_sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Practice Session */
+        get: operations["practice_session_api_sessions__session_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}/hint": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hint */
+        post: operations["hint_api_sessions__session_id__hint_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Attempt */
+        post: operations["attempt_api_attempts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/students/me/practice-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Practice History */
+        get: operations["practice_history_api_students_me_practice_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AttemptResult */
+        AttemptResult: {
+            /** Score */
+            score: number;
+            /** Correct */
+            correct: boolean;
+            /**
+             * Criteria
+             * @default []
+             */
+            criteria: components["schemas"]["Criterion"][];
+            /** Correct Option */
+            correct_option?: string | null;
+            /** Evidence */
+            evidence: components["schemas"]["Evidence"][];
+            /**
+             * Error Label
+             * @enum {string}
+             */
+            error_label: "correct" | "concept_confusion" | "missing_key_point" | "unsupported_claim" | "ambiguous";
+            /**
+             * Next Action
+             * @enum {string}
+             */
+            next_action: "hint" | "foundation" | "similar" | "advance" | "clarify";
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "DEMO" | "LOCAL" | "API";
+            /** Degraded */
+            degraded: boolean;
+            /** Mastery */
+            mastery: number;
+            /** Trace */
+            trace: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Question Id */
+            question_id: string;
+            /** Is Test */
+            is_test: boolean;
+            /** Hints */
+            hints: number;
+            next_question: components["schemas"]["StudentQuestion"] | null;
+            question_prompt?: components["schemas"]["LocalizedText"] | null;
+            submitted_option?: components["schemas"]["LocalizedText"] | null;
+        };
+        /** Criterion */
+        Criterion: {
+            text: components["schemas"]["LocalizedText"];
+            /** Met */
+            met: boolean;
+        };
         /** DemoLogin */
         DemoLogin: {
             /**
@@ -257,9 +400,44 @@ export interface components {
             /**
              * Model
              * @default DEMO
-             * @constant
+             * @enum {string}
              */
-            model: "DEMO";
+            model: "DEMO" | "LOCAL" | "API";
+        };
+        /** HintRequest */
+        HintRequest: {
+            /** Question Id */
+            question_id: string;
+        };
+        /** HistoryItem */
+        HistoryItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /**
+             * Topic
+             * @enum {string}
+             */
+            topic: "preprocessing" | "classification" | "evaluation";
+            /** Question Id */
+            question_id: string;
+            /** Answer */
+            answer: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Is Test */
+            is_test: boolean;
+            result: components["schemas"]["AttemptResult"];
         };
         /** Identity */
         Identity: {
@@ -291,6 +469,13 @@ export interface components {
             /** Evidence Count */
             evidence_count: number;
         };
+        /** LocalizedText */
+        LocalizedText: {
+            /** En */
+            en: string;
+            /** Zh */
+            zh: string;
+        };
         /** Mastery */
         Mastery: {
             /** Concept Id */
@@ -317,14 +502,80 @@ export interface components {
             /** Evidence Count */
             evidence_count: number;
         };
+        /** PracticeHint */
+        PracticeHint: {
+            /** Hints */
+            hints: number;
+        };
+        /** PracticeSession */
+        PracticeSession: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Topic
+             * @enum {string}
+             */
+            topic: "preprocessing" | "classification" | "evaluation";
+            /** Version */
+            version: string;
+            /** Is Test */
+            is_test: boolean;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "DEMO" | "LOCAL" | "API";
+            /** Hints */
+            hints: number;
+            question: components["schemas"]["StudentQuestion"] | null;
+        };
         /** Progress */
         Progress: {
             /** Mastery */
             mastery: components["schemas"]["Mastery"][];
             /** Attempts */
-            attempts: {
-                [key: string]: unknown;
-            }[];
+            attempts: components["schemas"]["ProgressAttempt"][];
+        };
+        /** ProgressAttempt */
+        ProgressAttempt: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /** Question Id */
+            question_id: string;
+            /** Score */
+            score: number;
+            /** Is Test */
+            is_test: boolean;
+        };
+        /** StartPractice */
+        StartPractice: {
+            /**
+             * Topic
+             * @enum {string}
+             */
+            topic: "preprocessing" | "classification" | "evaluation";
+            /**
+             * Locale
+             * @default zh
+             * @enum {string}
+             */
+            locale: "en" | "zh";
+            /**
+             * Use Test
+             * @default false
+             */
+            use_test: boolean;
         };
         /** StudentOption */
         StudentOption: {
@@ -344,10 +595,34 @@ export interface components {
              * @enum {string}
              */
             kind: "mcq" | "short_answer";
+            /**
+             * Difficulty
+             * @enum {string}
+             */
+            difficulty: "foundation" | "standard" | "advanced";
             /** Prompt */
             prompt: string;
             /** Options */
             options: components["schemas"]["StudentOption"][];
+        };
+        /** SubmitAnswer */
+        SubmitAnswer: {
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /** Question Id */
+            question_id: string;
+            /** Answer */
+            answer: string;
+            /**
+             * Idempotency Key
+             * Format: uuid
+             */
+            idempotency_key: string;
+            /** Locale */
+            locale?: ("en" | "zh") | null;
         };
         /** TeacherQuestion */
         TeacherQuestion: {
@@ -753,6 +1028,180 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recent_sessions_api_sessions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PracticeSession"][];
+                };
+            };
+        };
+    };
+    start_practice_api_sessions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartPractice"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PracticeSession"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    practice_session_api_sessions__session_id__get: {
+        parameters: {
+            query?: {
+                locale?: ("en" | "zh") | null;
+            };
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PracticeSession"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    hint_api_sessions__session_id__hint_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HintRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PracticeHint"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    attempt_api_attempts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitAnswer"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttemptResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    practice_history_api_students_me_practice_history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryItem"][];
                 };
             };
         };

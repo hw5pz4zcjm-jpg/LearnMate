@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { CourseSearchButton } from "@/components/course-search";
 import { Shell, StatusPanel } from "@/components/shell";
+import { StartPractice } from "@/components/start-practice";
 import { WorkspaceHero } from "@/components/workspace-hero";
 import { WorkspaceIcon } from "@/components/workspace-icon";
 import type { components } from "@/lib/api-schema";
@@ -40,6 +41,7 @@ export default async function LearnTopic({ params, searchParams }: Props) {
         ))}
       </nav>
       <WorkspaceHero title={messages[topic]} description={messages.topicDetails[topic].description} icon={topic} />
+      {user.data?.role === "student" && <StartPractice topic={topic} locale={locale} messages={messages} />}
       <section className="surface search-panel enter">
         <Form action={route} className="grid gap-3">
           <label className="font-semibold" htmlFor="query">{messages.searchMaterials}</label>

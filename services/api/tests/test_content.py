@@ -102,7 +102,7 @@ def test_reviewed_bank_contract_and_access(client, engine, indexed):
     assert client.get("/api/teacher/materials").status_code == 403
     assert client.get("/api/teacher/questions").status_code == 403
     public = client.get("/api/topics/preprocessing/questions").json()[0]
-    assert set(public) == {"id", "version", "kind", "prompt", "options"}
+    assert set(public) == {"id", "version", "kind", "difficulty", "prompt", "options"}
     assert public["version"] == next_version
     assert login("teacher").status_code == 200
     assert len([m for m in client.get("/api/teacher/materials").json() if m["license"] == "Apache-2.0"]) == 6

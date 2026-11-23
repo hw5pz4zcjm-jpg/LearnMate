@@ -1,5 +1,8 @@
 from pathlib import Path
+from typing import Literal
+from urllib.parse import urlsplit
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -14,3 +17,14 @@ class Settings(BaseSettings):
     web_origin: str = "http://127.0.0.1:3100"
     demo_enabled: bool = False
     session_minutes: int = 480
+    test_practice_enabled: bool = False
+    model_mode: Literal["DEMO", "LOCAL", "API"] = "DEMO"
+    model_url: str = ""
+    model_name: str = ""
+    model_key: SecretStr | None = None
+
+
+    @property
+    def test_practice_available(self) -> bool:
+        return (self.demo_enabled and self.test_practice_enabled
+                and urlsplit(self.web_origin).hostname in {"127.0.0.1", "localhost", "::1"})

@@ -78,5 +78,43 @@
         "评估"
       ]
     }
+  },
+  "practice": "练习",
+  "testPractice": "测试题 · DEMO",
+  "startPractice": "开始练习",
+  "practiceLoading": "正在打开…",
+  "practiceUnavailable": "暂时无法完成操作，请刷新后重试。",
+  "yourAnswer": "你的答案",
+  "submitAnswer": "提交答案",
+  "hint": "查看提示",
+  "choiceHint": "先回想这个概念的定义，再逐项判断。",
+  "rubricHint": "写出关键步骤，并说明这些步骤如何回答问题。",
+  "practiceComplete": "本次练习已完成，可在学习历史回看反馈。",
+  "correctAnswer": "正确选项",
+  "feedback": "答题反馈",
+  "nextStep": "下一步",
+  "continuePractice": "继续练习",
+  "finishPractice": "完成练习",
+  "rubric": "评分标准",
+  "criterionMet": "已满足",
+  "criterionMissing": "待补充",
+  "modelFallback": "模型暂不可用，本题使用离线规则评分。",
+  "history": "学习历史",
+  "noAttempts": "还没有练习记录。",
+  "practiceAgain": "返回主题",
+  "resumeTitle": "继续上次练习",
+  "diagnosis": {
+    "correct": "回答正确",
+    "concept_confusion": "概念混淆",
+    "missing_key_point": "缺少关键点",
+    "unsupported_claim": "论述缺少依据",
+    "ambiguous": "答案需要澄清"
+  },
+  "actions": {
+    "hint": "结合提示复习",
+    "foundation": "回到基础练习",
+    "similar": "做一道相似的题",
+    "advance": "挑战更高难度",
+    "clarify": "补充并再次回答"
   }
 }
