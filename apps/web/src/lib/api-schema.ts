@@ -347,6 +347,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/teacher/question-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Workspace */
+        get: operations["get_workspace_api_teacher_question_review_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teacher/question-review/{question_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Record Review */
+        put: operations["record_review_api_teacher_question_review__question_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teacher/question-review/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish */
+        post: operations["publish_api_teacher_question_review_publish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -614,6 +665,12 @@ export interface components {
             /** Accuracy */
             accuracy: number | null;
         };
+        /** Option */
+        Option: {
+            /** Id */
+            id: string;
+            text: components["schemas"]["LocalizedText"];
+        };
         /** Overview */
         Overview: {
             /** Datasets */
@@ -681,6 +738,18 @@ export interface components {
             /** Is Test */
             is_test: boolean;
         };
+        /** PublishRequest */
+        PublishRequest: {
+            /** Version */
+            version: string;
+        };
+        /** PublishResult */
+        PublishResult: {
+            /** Version */
+            version: string;
+            /** Published Count */
+            published_count: number;
+        };
         /** Record */
         Record: {
             /**
@@ -706,6 +775,104 @@ export interface components {
             training_ids: number[];
             /** Trace */
             trace: string[];
+        };
+        /** RecordReview */
+        RecordReview: {
+            /** Version */
+            version: string;
+            /** Digest */
+            digest: string;
+            /** Reviewer */
+            reviewer: string;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "approved" | "needs_changes";
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /** ReviewItem */
+        ReviewItem: {
+            /** Id */
+            id: string;
+            /**
+             * Topic
+             * @enum {string}
+             */
+            topic: "preprocessing" | "classification" | "evaluation";
+            /** Concept Id */
+            concept_id: string;
+            /**
+             * Difficulty
+             * @enum {string}
+             */
+            difficulty: "foundation" | "standard" | "advanced";
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "mcq" | "short_answer";
+            prompt: components["schemas"]["LocalizedText"];
+            /** Evidence Id */
+            evidence_id: string;
+            /** Options */
+            options?: components["schemas"]["Option"][];
+            /** Correct Option */
+            correct_option?: string | null;
+            /** Rubric */
+            rubric?: components["schemas"]["LocalizedText"][];
+            /**
+             * Citation Url
+             * Format: uri
+             */
+            citation_url: string;
+            /** Digest */
+            digest: string;
+            /** Reviews */
+            reviews: components["schemas"]["ReviewRecord"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "ready" | "needs_changes";
+        };
+        /** ReviewRecord */
+        ReviewRecord: {
+            /** Reviewer */
+            reviewer: string;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "approved" | "needs_changes";
+            /** Note */
+            note: string;
+            /**
+             * Reviewed On
+             * Format: date
+             */
+            reviewed_on: string;
+        };
+        /** ReviewWorkspace */
+        ReviewWorkspace: {
+            /** Version */
+            version: string;
+            /** Items */
+            items: components["schemas"]["ReviewItem"][];
+            /** Total */
+            total: number;
+            /** Approved */
+            approved: number;
+            /** Double Checked */
+            double_checked: number;
+            /** Can Publish */
+            can_publish: boolean;
+            /** Published Count */
+            published_count: number | null;
         };
         /** RunConfig */
         RunConfig: {
@@ -1559,6 +1726,94 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_workspace_api_teacher_question_review_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewWorkspace"];
+                };
+            };
+        };
+    };
+    record_review_api_teacher_question_review__question_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordReview"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewWorkspace"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publish_api_teacher_question_review_publish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublishResult"];
                 };
             };
             /** @description Validation Error */

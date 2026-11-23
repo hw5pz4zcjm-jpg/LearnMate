@@ -149,5 +149,35 @@
     "completed": "Completed",
     "partial": "Partial",
     "failed": "Failed"
+  },
+  "reviewTitle": "Question bank review",
+  "reviewOpen": "Open review",
+  "reviewInstructions": "Check both languages, the answer or rubric, and the original source. Each reviewer signs their own work. A second person independently checks a sample.",
+  "reviewApprovedCount": "Approved questions",
+  "reviewDoubleCount": "Double-checked",
+  "reviewFilter": "Filter by review status",
+  "reviewAll": "All questions",
+  "reviewSelect": "Select a question",
+  "reviewDecisionTitle": "Review this question",
+  "reviewName": "Reviewer signature",
+  "reviewDecision": "Decision",
+  "reviewSelectDecision": "Choose a decision",
+  "reviewNote": "Review note (optional)",
+  "reviewSave": "Save review",
+  "reviewSaved": "Review saved.",
+  "reviewSaveError": "The action could not finish. Check the current status and try again.",
+  "reviewDraftChanged": "The question changed. Refresh and review the new version.",
+  "reviewPublicationConflict": "The bank could not be published. Check the version and source material.",
+  "reviewInvalidName": "Enter a valid reviewer signature.",
+  "reviewPublish": "Publish to the local question bank",
+  "reviewPublished": "Question bank published",
+  "reviewStatuses": {
+    "pending": "Pending review",
+    "ready": "Approved",
+    "needs_changes": "Changes requested"
+  },
+  "reviewDecisions": {
+    "approved": "Approve",
+    "needs_changes": "Request changes"
   }
 }

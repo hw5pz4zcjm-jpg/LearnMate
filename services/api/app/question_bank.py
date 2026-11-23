@@ -2,6 +2,7 @@ import json
 from hashlib import sha256
 from pathlib import Path
 from typing import Annotated, Literal
+from unicodedata import normalize
 
 from pydantic import BaseModel, Field, StringConstraints, model_validator
 from sqlalchemy import text
@@ -24,6 +25,10 @@ class LocalizedText(BaseModel):
 class Option(BaseModel):
     id: Slug
     text: LocalizedText
+
+
+def reviewer_key(value: str) -> str:
+    return " ".join(normalize("NFKC", value).casefold().split())
 
 
 class Review(BaseModel):
@@ -71,7 +76,7 @@ class Bank(BaseModel):
         ids = {item.id for item in self.questions}
         if len(ids) != len(self.questions):
             raise ValueError("Question IDs must be unique per version")
-        if not any(len({r.reviewer.casefold() for r in item.reviews}) > 1 for item in self.questions):
+        if not any(len({reviewer_key(r.reviewer) for r in item.reviews}) > 1 for item in self.questions):
             raise ValueError("Bank requires an independently double-reviewed sample")
         return self
 

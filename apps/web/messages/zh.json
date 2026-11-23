@@ -149,5 +149,35 @@
     "completed": "已完成",
     "partial": "部分完成",
     "failed": "运行失败"
+  },
+  "reviewTitle": "题库人工审核",
+  "reviewOpen": "打开人工审核",
+  "reviewInstructions": "逐一核对中英文题面、正确选项或评分标准及原文。每位审核人使用自己的署名，由另一位实际审核人抽样复核。",
+  "reviewApprovedCount": "审核通过",
+  "reviewDoubleCount": "双人复核",
+  "reviewFilter": "筛选审核状态",
+  "reviewAll": "全部题目",
+  "reviewSelect": "选择题目",
+  "reviewDecisionTitle": "本题审核",
+  "reviewName": "审核人署名",
+  "reviewDecision": "审核决定",
+  "reviewSelectDecision": "请选择决定",
+  "reviewNote": "审核意见（可选）",
+  "reviewSave": "保存审核",
+  "reviewSaved": "审核记录已保存。",
+  "reviewSaveError": "操作未完成，请检查当前进度后重试。",
+  "reviewDraftChanged": "题目内容已更新，请刷新后重新审核。",
+  "reviewPublicationConflict": "暂时无法发布，请检查题库版本和原文资料。",
+  "reviewInvalidName": "请输入有效的审核人署名。",
+  "reviewPublish": "发布到本地正式题库",
+  "reviewPublished": "题库已发布",
+  "reviewStatuses": {
+    "pending": "待审核",
+    "ready": "已通过",
+    "needs_changes": "需要修改"
+  },
+  "reviewDecisions": {
+    "approved": "通过",
+    "needs_changes": "需要修改"
   }
 }

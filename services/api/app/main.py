@@ -15,6 +15,7 @@ from app.evaluation_routes import router as evaluation_router
 from app.identity import router
 from app.model_gateway import ModelMode
 from app.practice import router as practice_router
+from app.review_routes import router as review_router
 
 VERSION = "0.1.0"
 
@@ -64,6 +65,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                        AND to_regclass('public.learning_sessions') IS NOT NULL
                        AND to_regclass('public.attempts') IS NOT NULL
                        AND to_regclass('public.experiment_runs') IS NOT NULL
+                       AND to_regclass('public.question_reviews') IS NOT NULL
                        AND EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'vector')
                 """))
         except SQLAlchemyError:
@@ -78,6 +80,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(content_router)
     app.include_router(practice_router)
     app.include_router(evaluation_router)
+    app.include_router(review_router)
     return app
 
 

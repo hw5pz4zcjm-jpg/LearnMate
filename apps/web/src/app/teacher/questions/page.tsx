@@ -21,6 +21,12 @@ export default async function Questions({ searchParams }: { searchParams: Promis
   return (
     <Shell user={user.data} section={messages.questions}>
       <h1 className="text-4xl font-semibold tracking-tight enter">{messages.questions}</h1>
+      {user.data?.role === "teacher" && (
+        <Link href="/teacher/questions/review"
+          className="w-fit rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground">
+          {messages.reviewOpen}
+        </Link>
+      )}
       {result.status === 403 ? <StatusPanel message={messages.forbidden} />
         : result.data === null ? <StatusPanel message={messages.unavailable} />
         : !result.data.length ? <p>{page === 1 ? messages.noReviewedQuestions : messages.noResults}</p>

@@ -51,7 +51,9 @@ FastAPI 的 OpenAPI 定义有变化时，启动 API 后运行 `npm.cmd --prefix 
 
 学生从工作台进入文本预处理、文本分类或模型评估，即可检索课程并跳到引用行。教师可以浏览已索引资料，并导入文本或 Markdown 文件（JSON 请求最大 128 KiB）。资料默认对本地课程用户可查。
 
-在 `datasets/question-bank.draft.json` 中核对每道题的中英文、答案或 rubric、主题和 `citation_url`。请将审核结果另存至 `.data/reviewed-bank.json`，只保留已通过的题。为每道题记录实际审核人、审核日期和决定 `approved`，使用字段 `reviewer`、`reviewed_on`（YYYY-MM-DD）、`decision`。以真实第二名审核人的记录落实抽样复核。满足至少 30 道已审核题后，从仓库根目录运行：
+进入「教师 → 审核题库 → 打开人工审核」，可以核对中英文题目、答案或评分标准及原文。请审核人分别署名并逐题保存决定。如果题目需要修正，可更新候选 JSON，修改过的题目需重新审核。30 道题通过、没有待修改项且由第二位实际审核人抽样复核后，点击「发布到本地正式题库」。
+
+也可离线审核。在 `datasets/question-bank.draft.json` 中核对每道题的中英文、答案或 rubric、主题和 `citation_url`。请将审核结果另存至 `.data/reviewed-bank.json`，只保留已通过的题。为每道题记录实际审核人、审核日期和决定 `approved`，使用字段 `reviewer`、`reviewed_on`（YYYY-MM-DD）、`decision`。以真实第二名审核人的记录落实抽样复核。满足至少 30 道已审核题后，从仓库根目录运行：
 
 ```powershell
 uv run --directory services/api --locked python -m app.question_bank ../../.data/reviewed-bank.json
