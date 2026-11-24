@@ -1,29 +1,56 @@
 "use client";
 
-import Link from "next/link";
-import { useRef, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { components } from "@/lib/api-schema";
 import type { Locale, Messages } from "@/lib/i18n";
-import { PracticeFeedback, type Attempt } from "./practice-feedback";
 import { Button } from "./ui/button";
 
 export type Practice = components["schemas"]["PracticeSession"];
 
 export function PracticePanel({ session, messages, locale }: { session: Practice; messages: Messages; locale: Locale }) {
+  const router = useRouter();
   const [question, setQuestion] = useState(session.question);
   const [completed, setCompleted] = useState(session.completed);
   const [hints, setHints] = useState(session.hints);
   const [hintEvidence, setHintEvidence] = useState(session.hint_evidence);
+  const [hintText, setHintText] = useState(session.hint_text);
   const [answer, setAnswer] = useState("");
-  const [result, setResult] = useState<Attempt | null>(null);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<"submit" | "hint" | null>(null);
   const [pending, setPending] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const previousQuestion = useRef(question?.id);
   const retry = useRef<{ question: string; answer: string; key: string } | null>(null);
+
+  useEffect(() => {
+    if (question?.id && previousQuestion.current !== question.id) {
+      heading.current?.focus({ preventScroll: true });
+      heading.current?.scrollIntoView({ block: "nearest" });
+    }
+    previousQuestion.current = question?.id;
+  }, [question?.id]);
+
+  async function synchronize() {
+    const response = await fetch("/api/sessions/" + session.id + "?locale=" + locale, { cache: "no-store" });
+    if (!response.ok) throw new Error();
+    const current: Practice = await response.json();
+    if (!current.question) {
+      router.replace("/practice/" + session.id + "/results");
+      return;
+    }
+    setQuestion(current.question);
+    setCompleted(current.completed);
+    setHints(current.hints);
+    setHintEvidence(current.hint_evidence);
+    setHintText(current.hint_text);
+    setAnswer("");
+    retry.current = null;
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!question || !answer.trim() || pending || result) return;
-    setError(false);
+    if (!question || !answer.trim() || pending) return;
+    setError(null);
     setPending(true);
     const normalized = answer.trim();
     if (retry.current?.question !== question.id || retry.current.answer !== normalized) {
@@ -35,10 +62,25 @@ export function PracticePanel({ session, messages, locale }: { session: Practice
         body: JSON.stringify({ session_id: session.id, question_id: question.id, answer: normalized,
           idempotency_key: retry.current.key, locale }),
       });
+      if (response.status === 409) {
+        await synchronize();
+        return;
+      }
       if (!response.ok) throw new Error();
-      setResult(await response.json());
+      const result: components["schemas"]["AttemptResult"] = await response.json();
+      if (!result.next_question) {
+        router.replace("/practice/" + session.id + "/results");
+        return;
+      }
+      setCompleted((count) => Math.min(session.total, count + 1));
+      setQuestion(result.next_question);
+      setAnswer("");
+      setHints(0);
+      setHintEvidence([]);
+      setHintText(null);
+      retry.current = null;
     } catch {
-      setError(true);
+      setError("submit");
     } finally {
       setPending(false);
     }
@@ -46,100 +88,95 @@ export function PracticePanel({ session, messages, locale }: { session: Practice
 
   async function hint() {
     if (!question || pending) return;
-    setError(false);
+    setError(null);
     setPending(true);
     try {
       const response = await fetch("/api/sessions/" + session.id + "/hint", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question_id: question.id }),
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question_id: question.id, locale }),
       });
+      if (response.status === 409) {
+        await synchronize();
+        return;
+      }
       if (!response.ok) throw new Error();
-      const hint: components["schemas"]["PracticeHint"] = await response.json();
-      setHints(hint.hints);
-      setHintEvidence(hint.evidence);
+      const result: components["schemas"]["PracticeHint"] = await response.json();
+      setHints(result.hints);
+      setHintEvidence(result.evidence);
+      setHintText(result.text);
     } catch {
-      setError(true);
+      setError("hint");
     } finally {
       setPending(false);
     }
   }
 
-  function advance() {
-    if (!result) return;
-    setCompleted((count) => result.next_action === "clarify" ? count : Math.min(session.total, count + 1));
-    setQuestion(result.next_question);
-    setResult(null);
-    setAnswer("");
-    setHints(0);
-    setHintEvidence([]);
-    retry.current = null;
-  }
-
-  const correctOption = question?.options.find((item) => item.id === result?.correct_option);
   return (
-    <section className="surface grid gap-5 p-5 sm:p-7 enter">
+    <section className="surface practice-focus p-5 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        {session.is_test && <p className="mode-pill">{messages.testPractice}</p>}
-        <p className="text-sm text-muted-foreground">
-          {session.kind ? messages[session.kind] : messages.legacyPractice} · {messages.practiceCount} {completed}/{session.total}
+        <span className="mode-pill">{session.kind ? messages[session.kind] : messages.legacyPractice}</span>
+        <p className="text-sm text-muted-foreground" role="status">
+          {messages.practiceCount} {completed}/{session.total}
         </p>
       </div>
-      {question ? (
-        <form className="grid gap-4" onSubmit={submit}>
-          <h2 className="text-xl font-semibold">{question.prompt}</h2>
-          <p className="text-sm text-muted-foreground">{messages[question.difficulty]}</p>
-          {question.kind === "mcq" ? (
-            <fieldset className="grid gap-2" disabled={pending || !!result}>
-              <legend className="sr-only">{messages.yourAnswer}</legend>
-              {question.options.map((option) => (
-                <label className="surface flex cursor-pointer items-start gap-3 p-3 has-checked:border-primary" key={option.id}>
-                  <input className="mt-1 accent-primary" type="radio" checked={answer === option.id}
-                    onChange={() => setAnswer(option.id)} name="answer" value={option.id} />
-                  <span>{option.text}</span>
-                </label>
-              ))}
-            </fieldset>
-          ) : (
-            <label className="grid gap-2">
-              {messages.yourAnswer}
-              <textarea className="min-h-28 rounded-lg border border-border bg-background p-3"
-                value={answer} maxLength={2000} disabled={pending || !!result} onChange={(e) => setAnswer(e.target.value)} />
-            </label>
-          )}
-          {!result && <div className="flex flex-wrap gap-3">
-            <Button type="submit" variant="default" disabled={pending || !answer.trim()}>{messages.submitAnswer}</Button>
-            <Button disabled={pending || hints >= 3} onClick={hint}>{messages.hint}</Button>
-          </div>}
-          {hints > 0 && !result && <section className="grid gap-3" aria-label={messages.hintSource}>
-            <p className="text-sm text-muted-foreground" role="status">
-              {question.kind === "mcq" ? messages.choiceHint : messages.rubricHint}
+      <progress className="practice-progress" aria-label={messages.practiceCount} value={completed} max={session.total} />
+      {session.is_test && <p className="text-xs text-muted-foreground">{messages.testPractice}</p>}
+      {session.source === "public_course" && <div className="grid gap-2"><span className="mode-pill w-fit">{messages.publicCoursePractice}</span><p className="text-xs leading-6 text-muted-foreground">{messages.publicPracticeNote}</p></div>}
+      {question && (
+        <form className="grid gap-5" onSubmit={submit}>
+          <div className="question-body enter" key={question.id}>
+            <p className="mb-3 text-xs text-muted-foreground">
+              {messages.questionNumber} {Math.min(completed + 1, session.total)} / {session.total} · {messages[question.difficulty]}
             </p>
-            {hintEvidence.map((item) => (
-              <article className="surface evidence-card" key={item.id}>
-                <h3>{messages.hintSource}</h3>
-                <p>{item.body}</p>
-                <a href={item.source_url} target="_blank" rel="noreferrer">
-                  {item.title} · {item.line_start}–{item.line_end}
-                </a>
-              </article>
-            ))}
+            <h2 ref={heading} tabIndex={-1} className="question-title">{question.prompt}</h2>
+            {question.kind === "mcq" ? (
+              <fieldset className="mt-6 grid gap-3" disabled={pending}>
+                <legend className="sr-only">{messages.yourAnswer}</legend>
+                {question.options.map((option, index) => (
+                  <label className="practice-option" key={question.id + option.id}>
+                    <input type="radio" checked={answer === option.id} onChange={() => setAnswer(option.id)}
+                      name="answer" value={option.id} />
+                    <span className="option-letter" aria-hidden="true">{String.fromCharCode(65 + index)}</span>
+                    <span>{option.text}</span>
+                  </label>
+                ))}
+              </fieldset>
+            ) : (
+              <label className="mt-6 grid gap-3 text-sm">
+                {messages.yourAnswer}
+                <textarea className="min-h-36 rounded-xl border border-border bg-background p-4 leading-7"
+                  value={answer} maxLength={2000} disabled={pending} onChange={(e) => setAnswer(e.target.value)} />
+              </label>
+            )}
+          </div>
+          {hints > 0 && <section className="practice-hint grid gap-3" aria-label={messages.hintSource}>
+            <h3 className="text-sm font-semibold">{messages.hintSource}</h3>
+            <p className="text-sm leading-7">{hintText?.[locale] ?? messages.noSpecificHint}</p>
+            {hintEvidence.length > 0 && <details className="text-sm">
+              <summary className="cursor-pointer text-muted-foreground">{messages.supportingSources}</summary>
+              {hintEvidence.map((item) => (
+                <article className="evidence-card" key={item.id}>
+                  <p>{item.body}</p>
+                  <a href={item.source_url} target="_blank" rel="noreferrer">{messages.source} · {item.title}</a>
+                </article>
+              ))}
+            </details>}
           </section>}
+          {error && <p role="alert" className="text-sm text-primary">
+            {error === "submit" ? messages.submitRetryNote : messages.practiceUnavailable}
+          </p>}
+          <div className="practice-controls">
+            <div className="flex flex-wrap items-center gap-3">
+              <Button type="submit" variant="default" disabled={pending || !answer.trim()}>
+                {pending ? messages.savingAnswer : error === "submit" ? messages.retrySubmit
+                  : completed + 1 >= session.total ? messages.finishAndReview : messages.submitAndContinue}
+              </Button>
+              <Button disabled={pending || hints >= 3} onClick={hint}>{messages.hint}</Button>
+            </div>
+            <p className="text-xs leading-6 text-muted-foreground">{completed ? messages.progressSaved : messages.reviewAtEnd}</p>
+          </div>
         </form>
-      ) : <p>{messages.practiceComplete}</p>}
-
-      {error && <p role="alert" className="text-sm">{messages.practiceUnavailable}</p>}
-      {result && (
-        <section className="grid gap-4 border-t border-border pt-5 enter" aria-live="polite">
-          <h2 className="section-heading">{messages.feedback}</h2>
-          {correctOption && <p className="text-sm">{messages.correctAnswer} · {correctOption.text}</p>}
-          <PracticeFeedback result={result} messages={messages} locale={locale} />
-          <Button className="justify-self-start" variant="default" onClick={advance}>
-            {result.next_question ? messages.continuePractice : messages.finishPractice}
-          </Button>
-        </section>
       )}
-      {!question && <Link className="text-primary underline" href={"/learn/" + session.topic + "?view=" + (session.kind ?? "overview")}>{messages[session.topic]}</Link>}
     </section>
   );
 }

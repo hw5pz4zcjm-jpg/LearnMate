@@ -1,0 +1,170 @@
+{
+  "test-prep-word": {
+    "explanation": {
+      "en": "A subword tokenizer breaks a rare word into smaller pieces represented in its vocabulary. Classification labels are outputs of a different task.",
+      "zh": "子词分词器把罕见词拆成词表中可表示的片段；类别标签属于分类任务的输出，不能代替文本片段。"
+    },
+    "hint": {
+      "en": "Consider how a rare word could reuse smaller text pieces already known to the tokenizer.",
+      "zh": "思考罕见词能否复用分词器已知的较小文本片段。"
+    },
+    "evidence_ids": {
+      "en": "95f4e07a3dece1e74b14688c",
+      "zh": "9ea3c61d9a28404ea1288263"
+    }
+  },
+  "test-prep-vocab": {
+    "explanation": {
+      "en": "A fixed tokenizer can map a subword to an input ID only when that piece has an entry in its vocabulary. A predicted label is a task output, not a text unit.",
+      "zh": "固定分词器需要子词在词表中有条目，才能将它映射为输入 ID。预测标签是任务输出，不是可供编码的文本片段。"
+    },
+    "hint": {
+      "en": "Consider how a rare word could reuse smaller text pieces already known to the tokenizer.",
+      "zh": "思考罕见词能否复用分词器已知的较小文本片段。"
+    },
+    "evidence_ids": {
+      "en": "20016b1145f2f24a4fdc235c",
+      "zh": "78981b4d73a2dec86151ba3a"
+    }
+  },
+  "test-prep-basics": {
+    "explanation": {
+      "en": "A token is a unit of text processed by the tokenizer, such as a word or subword. A dataset split instead groups examples for training or evaluation.",
+      "zh": "词元是分词器处理的文本单位，例如一个词或子词；数据集划分则是按训练或评估用途组织样本，两者不在同一层级。"
+    },
+    "hint": {
+      "en": "Separate a token's identity from its position in a sentence.",
+      "zh": "区分词元在词表中的身份与它在句子中的位置。"
+    },
+    "evidence_ids": {
+      "en": "8ead2fbc4da7fd35981b9004",
+      "zh": "e45710bc738342488077e042"
+    }
+  },
+  "test-prep-explain": {
+    "explanation": {
+      "en": "Describe both cases: frequent words may stay whole; rare words are split into smaller vocabulary pieces. Explaining only one case misses part of the question.",
+      "zh": "需要同时说明两种情况：高频词可以保留完整形式，罕见词拆成词表中的较小片段。只解释其中一种情况并未完整作答。"
+    },
+    "hint": {
+      "en": "Discuss frequent and rare words separately; identify the role of a fixed vocabulary.",
+      "zh": "分别讨论高频词和罕见词，并说明固定词表的作用。"
+    },
+    "evidence_ids": {
+      "en": "95f4e07a3dece1e74b14688c",
+      "zh": "9ea3c61d9a28404ea1288263"
+    }
+  },
+  "test-class-pair": {
+    "explanation": {
+      "en": "MRPC labels whether a sentence pair has equivalent meaning. Equal length does not imply semantic equivalence.",
+      "zh": "MRPC 的标签表示一对句子是否语义等价。句子等长不代表含义相同，标签也不是句长。"
+    },
+    "hint": {
+      "en": "Identify what relationship MRPC measures, rather than a surface property such as sentence length.",
+      "zh": "辨认 MRPC 衡量的是何种关系，区分语义关系与句长等表面属性。"
+    },
+    "evidence_ids": {
+      "en": "5f2628bb6ea08c779fa38813",
+      "zh": "fa13dfb620bcd6d2a7fd5255"
+    }
+  },
+  "test-class-input": {
+    "explanation": {
+      "en": "A relationship classifier needs both sentences. The tokenizer prepares them as one paired input with the required special-token structure.",
+      "zh": "判断句子关系需要同时保留两句。分词器将它们作为句对处理，并加入模型所需的特殊词元结构。"
+    },
+    "hint": {
+      "en": "A relationship task must preserve information from both sentences.",
+      "zh": "判断两个句子的关系需要保留双方的信息。"
+    },
+    "evidence_ids": {
+      "en": "1853ab69f486a0a197c2d06d",
+      "zh": "fa13dfb620bcd6d2a7fd5255"
+    }
+  },
+  "test-class-basics": {
+    "explanation": {
+      "en": "A class label is the category assigned to an example. For paraphrase classification it indicates semantic equivalence; the number of words is an input property.",
+      "zh": "类别标签表示样本所属的类别。在释义分类中，它指示句子是否语义等价；单词数只是输入文本的属性。"
+    },
+    "hint": {
+      "en": "Look for the dataset field describing label names and their numeric encoding.",
+      "zh": "思考数据集中哪个字段记录标签名称与数字编码的对应关系。"
+    },
+    "evidence_ids": {
+      "en": "5f2628bb6ea08c779fa38813",
+      "zh": "fa13dfb620bcd6d2a7fd5255"
+    }
+  },
+  "test-class-explain": {
+    "explanation": {
+      "en": "The input is a pair of sentences and the target indicates whether they have equivalent meaning. Both the paired input and the semantic target are needed.",
+      "zh": "输入是一对句子，目标是判断二者是否语义等价。完整回答需要同时说明句对输入与语义判断目标。"
+    },
+    "hint": {
+      "en": "Explain the prediction goal first, then how both sentences reach the model.",
+      "zh": "先说明预测目标，再解释两个句子如何一起进入模型。"
+    },
+    "evidence_ids": {
+      "en": "1853ab69f486a0a197c2d06d",
+      "zh": "fa13dfb620bcd6d2a7fd5255"
+    }
+  },
+  "test-eval-prediction": {
+    "explanation": {
+      "en": "Keep each predicted class aligned with its example's ground-truth label, then compute the chosen metric. Accuracy is the proportion of matching pairs.",
+      "zh": "先保证每个样本的预测类别与真实标签一一对应，再计算指标。准确率等于预测正确的样本数除以总样本数。"
+    },
+    "hint": {
+      "en": "Keep sample alignment, derive a class prediction, then state the comparison and the metric.",
+      "zh": "先保证样本对齐、得到类别预测，再说明比较对象与指标。"
+    },
+    "evidence_ids": {
+      "en": "d82ed3fd41e3edf930f3e85b",
+      "zh": "6410a39a68d57b4c295d2b4e"
+    }
+  },
+  "test-eval-holdout": {
+    "explanation": {
+      "en": "The validation split is used during development to assess a model on examples not used for fitting. A tokenizer vocabulary maps text units to IDs and is not an evaluation split.",
+      "zh": "开发期间使用验证集检查模型在非训练样本上的表现。分词器词表负责文本单位到 ID 的映射，并不是评估用的数据划分。"
+    },
+    "hint": {
+      "en": "Ask whether the examples used to fit a model can also establish its behavior on unseen examples.",
+      "zh": "思考用来拟合模型的样本，能否独立证明模型在未见样本上的表现。"
+    },
+    "evidence_ids": {
+      "en": "498f6e6ecea71030ef980db9",
+      "zh": "cd3da99446f29ef4fb8dec85"
+    }
+  },
+  "test-eval-basics": {
+    "explanation": {
+      "en": "The course reports accuracy and F1 for MRPC. These measure predictive performance; input length or vocabulary size is not either metric.",
+      "zh": "课程使用准确率与 F1 评价 MRPC 分类表现。输入长度或词表大小不是这两个预测表现指标。"
+    },
+    "hint": {
+      "en": "Distinguish predictive quality measures from properties of the input text.",
+      "zh": "区分衡量预测表现的指标与输入文本自身的属性。"
+    },
+    "evidence_ids": {
+      "en": "3c5348d321cff00777a2798e",
+      "zh": "6f4f702c480cc40dd296dce1"
+    }
+  },
+  "test-eval-explain": {
+    "explanation": {
+      "en": "Keep each predicted class aligned with its example's ground-truth label, then compute the chosen metric. Accuracy is the proportion of matching pairs.",
+      "zh": "先保证每个样本的预测类别与真实标签一一对应，再计算指标。准确率等于预测正确的样本数除以总样本数。"
+    },
+    "hint": {
+      "en": "Keep sample alignment, derive a class prediction, then state the comparison and the metric.",
+      "zh": "先保证样本对齐、得到类别预测，再说明比较对象与指标。"
+    },
+    "evidence_ids": {
+      "en": "d82ed3fd41e3edf930f3e85b",
+      "zh": "6410a39a68d57b4c295d2b4e"
+    }
+  }
+}

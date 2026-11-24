@@ -48,6 +48,7 @@ try {
     Invoke-Step { uv run --directory services/api --locked alembic upgrade head }
     Invoke-Step { uv run --directory services/api --locked python -m app.seed }
     Invoke-Step { uv run --directory services/api --locked python -m app.course }
+    Invoke-Step { uv run --directory services/api --locked python -m app.public_bank }
     Invoke-Step { uv run --directory services/api --locked python -m app.evaluation_data }
     Invoke-Step { uv run --directory services/api --locked python -m app.teaching_evaluation ../../datasets/teaching.synthetic.json }
 

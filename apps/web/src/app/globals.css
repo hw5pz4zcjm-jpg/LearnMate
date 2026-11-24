@@ -493,3 +493,47 @@ body {
 .activity-card a { margin-top: 8px; }
 @media (max-width: 1060px) { .course-layout { grid-template-columns: minmax(0, 1fr); } .course-outline { display: flex; flex-wrap: wrap; gap: 2px; } .course-outline > p { display: none; } }
 @media (max-width: 680px) { .learning-tabs { gap: 6px 15px; } .learning-tabs a { font-size: 13px; } .course-main { gap: 18px; } .activity-card { padding: 18px; } }
+
+.practice-focus { display: grid; gap: 18px; width: 100%; max-width: 860px; margin-inline: auto; }
+.practice-progress { display: block; width: 100%; height: 6px; border: 0; border-radius: 999px; overflow: hidden; accent-color: var(--color-primary); }
+.practice-progress::-webkit-progress-bar { background: #302a37; border-radius: 999px; }
+.practice-progress::-webkit-progress-value { background: var(--color-primary); border-radius: 999px; transition: width 180ms ease; }
+.question-body { min-width: 0; padding-block: 8px 14px; }
+.question-title { font-size: clamp(20px, 3vw, 26px); font-weight: 650; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.question-title:focus { outline: none; }
+.practice-option { position: relative; display: flex; align-items: center; gap: 13px; min-height: 62px; padding: 15px 18px; border: 1px solid var(--color-border); border-radius: 12px; cursor: pointer; font-size: 15px; line-height: 1.7; transition: border-color 150ms ease, background-color 150ms ease; }
+.practice-option:hover { background: var(--surface-hover); border-color: #746075; }
+.practice-option:has(input:checked) { border-color: var(--color-primary); background: var(--soft-accent); }
+.practice-option:has(input:focus-visible) { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+.practice-option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.option-letter { display: grid; flex-shrink: 0; place-items: center; width: 29px; height: 29px; border: 1px solid #655769; border-radius: 8px; font-size: 12px; color: var(--color-muted-foreground); }
+.practice-option:has(input:checked) .option-letter { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-primary-foreground); }
+.practice-controls { display: grid; gap: 10px; position: sticky; bottom: 0; padding-block: 16px 7px; background: var(--color-background); border-top: 1px solid var(--color-border); z-index: 2; }
+.practice-hint { padding: 16px 18px; border-left: 3px solid var(--color-primary); background: var(--soft-accent); border-radius: 0 10px 10px 0; }
+.practice-report { max-width: 1000px; width: 100%; margin-inline: auto; }
+.report-hero { padding: clamp(22px, 4vw, 36px); background: radial-gradient(ellipse at top right, #ff8d8310, transparent 65%), var(--surface); }
+.report-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--color-border); }
+.report-metric { display: grid; gap: 8px; }
+.report-metric > span, .report-metric small { font-size: 12px; color: var(--color-muted-foreground); }
+.report-metric strong { font-size: clamp(24px, 5vw, 38px); font-weight: 650; letter-spacing: -1px; }
+.recommendation-card { padding: clamp(20px, 3vw, 28px); border-color: #67464e; }
+.question-review { overflow: hidden; }
+.review-summary { display: flex; align-items: center; gap: 14px; padding: 18px 22px; cursor: pointer; list-style: none; }
+.review-summary::-webkit-details-marker { display: none; }
+.review-summary::after { content: "+"; color: var(--color-muted-foreground); }
+.question-review[open] > .review-summary::after { content: "−"; }
+.review-marker { display: grid; flex-shrink: 0; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: var(--color-primary); background: var(--soft-accent); font-size: 15px; }
+.review-marker.correct { background: #75c9a01a; color: #96d6b3; }
+.review-body { border-top: 1px solid var(--color-border); padding: 22px; }
+.review-answer { padding: 12px 16px; background: #75c9a00c; border-left: 2px solid #75c9a0; border-radius: 0 8px 8px 0; }
+@media (max-width: 680px) {
+ .practice-focus { gap: 13px; }
+ .practice-option { padding: 13px; gap: 10px; font-size: 14px; }
+ .practice-controls > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+ .report-metrics { gap: 12px; }
+ .review-summary { padding: 16px; gap: 10px; }
+ .review-body { padding: 16px; }
+}
+
+.practice-option > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.practice-focus, .practice-report { overflow-wrap: anywhere; }

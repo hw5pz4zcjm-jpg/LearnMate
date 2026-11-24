@@ -75,6 +75,10 @@ def import_teaching(db: Session, data: TeachingDataset) -> dict:
     rows = db.scalars(text("SELECT payload FROM questions"))
     for row in rows:
         learning_stems.update(normalized(row["prompt"][locale]) for locale in ("en", "zh"))
+    public_banks = db.scalars(text("SELECT payload FROM public_question_banks"))
+    for bank in public_banks:
+        learning_stems.update(normalized(q["prompt"][locale])
+                              for q in bank["questions"] for locale in ("en", "zh"))
     draft = json.loads((ROOT / "datasets/question-bank.draft.json").read_text(encoding="utf-8"))
     learning_stems.update(normalized(item["prompt"][locale]) for item in draft["questions"] for locale in ("en", "zh"))
     for item in data.items:

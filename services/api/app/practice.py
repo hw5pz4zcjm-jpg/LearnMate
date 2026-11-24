@@ -7,11 +7,12 @@ from pydantic import BaseModel, StringConstraints
 from sqlalchemy import text
 
 from app.config import Settings
-from app.course import Evidence, exact_evidence, retrieve
+from app.course import Evidence, exact_evidence
 from app.identity import CurrentUser, Database, require_role, verify_origin
 from app.model_gateway import ModelGateway, ModelMode
-from app.practice_fixtures import FIXTURES, TEST_VERSION, TestQuestion
+from app.practice_fixtures import FIXTURES, TEST_VERSION
 from app.practice_graph import Action, Verdict, practice_graph
+from app.public_bank import PublicBank, PublicQuestion, source_evidence
 from app.question_bank import (
     Locale,
     LocalizedText,
@@ -30,6 +31,7 @@ class StartPractice(BaseModel):
     topic: Topic
     locale: Locale = "zh"
     use_test: bool = False
+    source: Literal["auto", "public_course", "test", "reviewed"] = "auto"
     kind: Literal["mcq", "short_answer"] | None = None
 
 
@@ -37,6 +39,7 @@ class PracticeSession(BaseModel):
     id: UUID
     topic: Topic
     version: str
+    source: Literal["reviewed", "public_course", "test"] = "reviewed"
     is_test: bool
     mode: ModelMode
     hints: int
@@ -45,13 +48,16 @@ class PracticeSession(BaseModel):
     total: int = 0
     question: StudentQuestion | None
     hint_evidence: list[Evidence] = []
+    hint_text: LocalizedText | None = None
 
 
 class HintRequest(BaseModel):
     question_id: Slug
+    locale: Locale | None = None
 
 
 class PracticeHint(BaseModel):
+    text: LocalizedText | None = None
     hints: int
     evidence: list[Evidence]
 
@@ -65,6 +71,7 @@ class SubmitAnswer(BaseModel):
 
 
 class AttemptResult(Verdict):
+    source: Literal["reviewed", "public_course", "test"] = "reviewed"
     id: UUID
     question_id: str
     is_test: bool
@@ -86,6 +93,11 @@ class HistoryItem(BaseModel):
 
 
 def bank_questions(db: Database, version: str, topic: Topic, kind: str | None = None) -> list[PracticeQuestion]:
+    if version.startswith("public-"):
+        payload = db.scalar(text("SELECT payload FROM public_question_banks WHERE version = :version"), {"version": version})
+        if payload is None:
+            raise HTTPException(404, "Public course version not found")
+        return [q for q in PublicBank.model_validate(payload).questions if q.topic == topic and (kind is None or q.kind == kind)]
     if version == TEST_VERSION:
         return [item for item in FIXTURES[topic] if kind is None or item.kind == kind]
     rows = db.scalars(text("""
@@ -95,12 +107,31 @@ def bank_questions(db: Database, version: str, topic: Topic, kind: str | None = 
     return [item for item in questions if kind is None or item.kind == kind]
 
 
+def session_questions(db: Database, row) -> list[PracticeQuestion]:
+    questions = bank_questions(db, row["bank_version"], row["topic"], row["kind"])
+    ids = row["question_ids"]
+    if ids is None:
+        return questions
+    lookup = {q.id: q for q in questions}
+    return [lookup[qid] for qid in ids if qid in lookup]
+
+
+def practice_source(version: str) -> Literal["reviewed", "public_course", "test"]:
+    return "test" if version == TEST_VERSION else "public_course" if version.startswith("public-") else "reviewed"
+
+
 def question_evidence(db: Database, question: PracticeQuestion, locale: Locale) -> list[Evidence]:
-    pinned = exact_evidence(db, question.evidence_id) if question.evidence_id else None
-    if pinned:
-        return [pinned]
-    field = question.query if isinstance(question, TestQuestion) else question.prompt
-    return retrieve(db, question.topic, locale, getattr(field, locale), limit=3)
+    if isinstance(question, PublicQuestion) and question.source_kind == "upstream_quiz":
+        return source_evidence(question, locale)
+    evidence_id = question.evidence_ids.get(locale) or question.evidence_id
+    pinned = exact_evidence(db, evidence_id) if evidence_id else None
+    return [pinned] if pinned else []
+
+
+def question_hint_evidence(db: Database, question: PracticeQuestion, locale: Locale) -> list[Evidence]:
+    if isinstance(question, PublicQuestion) and question.source_kind == "upstream_quiz":
+        return []  # Upstream quiz excerpts contain the answer; do not expose them as hints.
+    return question_evidence(db, question, locale)[:1]
 
 
 def check_student(db: Database, user: CurrentUser) -> None:
@@ -122,12 +153,13 @@ def view_session(db: Database, row, questions: list[PracticeQuestion], settings:
     version = row["bank_version"]
     return PracticeSession(
         id=row["id"], topic=row["topic"], version=version, is_test=version == TEST_VERSION,
-        mode="DEMO" if version == TEST_VERSION else settings.model_mode, hints=row["hints"],
+        mode="DEMO" if version == TEST_VERSION else settings.model_mode, hints=row["hints"], source=practice_source(version),
         kind=row["kind"], total=len(questions), completed=db.scalar(text(
             "SELECT count(DISTINCT question_id) FROM attempts WHERE session_id = :id"
         ), {"id": row["id"]}) or 0,
         question=student_question(question, version, locale or row["locale"], order_seed=str(row["id"])) if question else None,
-        hint_evidence=question_evidence(db, question, locale or row["locale"])[:1] if question and row["hints"] else [],
+        hint_evidence=question_hint_evidence(db, question, locale or row["locale"]) if question and row["hints"] else [],
+        hint_text=question.hint if question and row["hints"] else None,
     )
 
 
@@ -135,10 +167,18 @@ def view_session(db: Database, row, questions: list[PracticeQuestion], settings:
 def start_practice(payload: StartPractice, db: Database, user: CurrentUser, request: Request):
     check_student(db, user)
     settings = request.app.state.settings
-    version = None if payload.use_test else db.scalar(text("""
-        SELECT version FROM question_banks ORDER BY publication_order DESC LIMIT 1
-    """))
-    if version is None and settings.test_practice_available:
+    use_test = payload.use_test or payload.source == "test"
+    version = None
+    if not use_test and payload.source in ("auto", "reviewed"):
+        version = db.scalar(text("""
+            SELECT b.version FROM question_banks b JOIN questions q ON q.version = b.version
+            WHERE q.topic = :topic AND (CAST(:kind AS text) IS NULL OR q.payload->>'kind' = CAST(:kind AS text))
+            ORDER BY b.publication_order DESC LIMIT 1
+        """), {"topic": payload.topic, "kind": payload.kind})
+    if not use_test and version is None and payload.source in ("auto", "public_course"):
+        candidates = db.scalars(text("SELECT version FROM public_question_banks ORDER BY created_at DESC, version DESC"))
+        version = next((v for v in candidates if bank_questions(db, v, payload.topic, payload.kind)), None)
+    if version is None and settings.test_practice_available and payload.source in ("auto", "test"):
         version = TEST_VERSION
     if version is None:
         raise HTTPException(404, "No published questions are available")
@@ -148,7 +188,7 @@ def start_practice(payload: StartPractice, db: Database, user: CurrentUser, requ
     row = db.execute(text("""
         SELECT * FROM learning_sessions
         WHERE user_id = :user AND topic = :topic AND bank_version = :version AND question_id IS NOT NULL
-          AND kind IS NOT DISTINCT FROM :kind
+          AND kind IS NOT DISTINCT FROM :kind AND source_session_id IS NULL
         ORDER BY updated_at DESC LIMIT 1
     """), {"user": user.id, "topic": payload.topic, "version": version, "kind": payload.kind}).mappings().first()
     if row is None:
@@ -173,7 +213,7 @@ def recent_sessions(db: Database, user: CurrentUser, request: Request):
           AND (:allow_tests OR bank_version != :test_version)
         ORDER BY updated_at DESC, id DESC LIMIT 6
     """), {"user": user.id, "allow_tests": settings.test_practice_available, "test_version": TEST_VERSION}).mappings()
-    return [view_session(db, row, bank_questions(db, row["bank_version"], row["topic"], row["kind"]), settings)
+    return [view_session(db, row, session_questions(db, row), settings)
             for row in rows]
 
 
@@ -182,7 +222,7 @@ def practice_session(session_id: UUID, db: Database, user: CurrentUser, request:
     require_role(user, "student")
     settings = request.app.state.settings
     row = get_session(db, user.id, session_id, settings)
-    return view_session(db, row, bank_questions(db, row["bank_version"], row["topic"], row["kind"]), settings, locale)
+    return view_session(db, row, session_questions(db, row), settings, locale)
 
 
 @router.post("/sessions/{session_id}/hint", response_model=PracticeHint, dependencies=[Depends(verify_origin)])
@@ -191,26 +231,25 @@ def hint(session_id: UUID, payload: HintRequest, db: Database, user: CurrentUser
     row = get_session(db, user.id, session_id, request.app.state.settings)
     if row["question_id"] != payload.question_id:
         raise HTTPException(409, "Current question has changed")
-    questions = bank_questions(db, row["bank_version"], row["topic"], row["kind"])
+    questions = session_questions(db, row)
     question = next((item for item in questions if item.id == payload.question_id), None)
     if question is None:
         raise HTTPException(409, "Question is no longer available")
-    evidence = question_evidence(db, question, row["locale"])[:1]
+    locale = payload.locale or row["locale"]
+    evidence = question_hint_evidence(db, question, locale)
     count = db.scalar(text("""
-        UPDATE learning_sessions SET hints = least(hints + 1, 3), updated_at = now()
+        UPDATE learning_sessions SET hints = least(hints + 1, 3), locale = :locale, updated_at = now()
         WHERE id = :id RETURNING hints
-    """), {"id": session_id})
+    """), {"id": session_id, "locale": locale})
     db.commit()
-    return PracticeHint(hints=count, evidence=evidence)
+    return PracticeHint(hints=count, evidence=evidence, text=question.hint)
 
 
 def next_question(questions: list[PracticeQuestion], current: PracticeQuestion, attempted: set[str], action: Action):
-    if action == "clarify":
-        return current
     available = [item for item in questions if item.id not in attempted]
     harder = "standard" if current.difficulty == "foundation" else "advanced"
     desired = {"advance": harder, "foundation": "foundation", "hint": "foundation",
-               "similar": current.difficulty}[action]
+               "similar": current.difficulty, "clarify": current.difficulty}[action]
     if not available:
         return None
     return min(available, key=lambda item: (item.difficulty != desired, item.concept_id != current.concept_id))
@@ -234,9 +273,9 @@ def attempt(payload: SubmitAnswer, db: Database, user: CurrentUser, request: Req
     if payload.question_id != row["question_id"]:
         raise HTTPException(409, "Current question has changed")
 
-    version, topic = row["bank_version"], row["topic"]
+    version = row["bank_version"]
     locale = payload.locale or row["locale"]
-    questions = bank_questions(db, version, topic, row["kind"])
+    questions = session_questions(db, row)
     question = next((item for item in questions if item.id == payload.question_id), None)
     if question is None:
         raise HTTPException(409, "Question is no longer available")
@@ -262,7 +301,7 @@ def attempt(payload: SubmitAnswer, db: Database, user: CurrentUser, request: Req
                                {"id": payload.session_id}))
     following = next_question(questions, question, attempted | {question.id}, verdict.next_action)
     result = AttemptResult(
-        **verdict.model_dump(), id=uuid4(), question_id=question.id, is_test=is_test, hints=row["hints"],
+        **verdict.model_dump(), source=practice_source(version), id=uuid4(), question_id=question.id, is_test=is_test, hints=row["hints"],
         next_question=student_question(following, version, locale, order_seed=str(payload.session_id)) if following else None,
         question_prompt=question.prompt,
         submitted_option=next((option.text for option in question.options if option.id == payload.answer), None),
@@ -291,14 +330,26 @@ def attempt(payload: SubmitAnswer, db: Database, user: CurrentUser, request: Req
 
 
 @router.get("/students/me/practice-history", response_model=list[HistoryItem])
-def practice_history(db: Database, user: CurrentUser, request: Request):
+def practice_history(db: Database, user: CurrentUser, request: Request, locale: Locale = "zh"):
     require_role(user, "student")
     rows = db.execute(text("""
-        SELECT a.id, a.session_id, a.question_id, a.answer, a.created_at, a.result, s.topic,
+        SELECT a.id, a.session_id, a.question_id, a.answer, a.created_at, a.result, s.topic, s.bank_version,
                s.bank_version = :test_version AS is_test
         FROM attempts a JOIN learning_sessions s ON s.id = a.session_id
         WHERE a.user_id = :user AND (:allow_tests OR s.bank_version != :test_version)
         ORDER BY a.created_at DESC, a.id DESC LIMIT 100
     """), {"user": user.id, "allow_tests": request.app.state.settings.test_practice_available,
            "test_version": TEST_VERSION}).mappings()
-    return [HistoryItem.model_validate(row) for row in rows]
+    items, cached = [], {}
+    for row in rows:
+        key = (row["bank_version"], row["topic"])
+        if key not in cached:
+            cached[key] = {q.id: q for q in bank_questions(db, *key)}
+        item = HistoryItem.model_validate(row)
+        question = cached[key].get(item.question_id)
+        if question:
+            item.result.explanation = question.explanation or item.result.explanation
+            item.result.selected_explanation = question.option_explanations.get(item.answer)
+            item.result.evidence = question_evidence(db, question, locale)
+        items.append(item)
+    return items

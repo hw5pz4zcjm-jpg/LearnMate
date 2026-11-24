@@ -11,7 +11,7 @@ export default async function History() {
   const messages = getMessages(locale);
   const [user, records] = await Promise.all([
     getApi<Identity>("/api/auth/me"),
-    getApi<components["schemas"]["HistoryItem"][]>("/api/students/me/practice-history"),
+    getApi<components["schemas"]["HistoryItem"][]>("/api/students/me/practice-history?locale=" + locale),
   ]);
   if (user.status === 401) redirect("/");
   const dates = new Intl.DateTimeFormat(locale === "zh" ? "zh-CN" : "en", {
@@ -36,7 +36,7 @@ export default async function History() {
                       {messages.yourAnswer} · {item.result.submitted_option?.[locale] ?? item.answer}
                     </p>
                     <PracticeFeedback result={item.result} locale={locale} messages={messages} />
-                    <Link className="text-primary underline" href={"/learn/" + item.topic}>{messages.practiceAgain}</Link>
+                    <Link className="text-primary underline" href={"/practice/" + item.session_id + "/results"}>{messages.viewRoundReport}</Link>
                   </div>
                 </details>
               </li>

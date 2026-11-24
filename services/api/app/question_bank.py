@@ -4,7 +4,13 @@ from pathlib import Path
 from typing import Annotated, Literal
 from unicodedata import normalize
 
-from pydantic import BaseModel, Field, StringConstraints, model_validator
+from pydantic import (
+    BaseModel,
+    Field,
+    StringConstraints,
+    model_serializer,
+    model_validator,
+)
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -48,7 +54,20 @@ class PracticeQuestion(BaseModel):
     evidence_id: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{24}$")] | None = None
     options: list[Option] = Field(default_factory=list, max_length=8)
     correct_option: Slug | None = None
+    explanation: LocalizedText | None = None
+    hint: LocalizedText | None = None
+    option_explanations: dict[str, LocalizedText] = Field(default_factory=dict)
+    evidence_ids: dict[Locale, str] = Field(default_factory=dict)
     rubric: list[LocalizedText] = Field(default_factory=list, max_length=12)
+
+    @model_serializer(mode="wrap")
+    def serialize_compatible(self, handler):
+        data = handler(self)
+        # Preserve canonical payloads of already frozen banks and evaluation sets.
+        for field in ("explanation", "hint", "option_explanations", "evidence_ids"):
+            if data.get(field) is None or data.get(field) == {}:
+                data.pop(field, None)
+        return data
 
     @model_validator(mode="after")
     def valid_answer_key(self):

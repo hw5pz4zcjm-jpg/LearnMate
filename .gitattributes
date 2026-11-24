@@ -1,0 +1,2 @@
+# Preserve vendored upstream bytes for SHA-256 verification.
+datasets/upstream/hf-course-quiz/* -text

@@ -16,6 +16,7 @@ docker compose up -d --wait
 uv run --directory services/api --locked alembic upgrade head
 uv run --directory services/api --locked python -m app.seed
 uv run --directory services/api --locked python -m app.course
+uv run --directory services/api --locked python -m app.public_bank
 ```
 
 在两个终端中分别启动 API 和 Web。在浏览器打开 http://127.0.0.1:3100。API 文档位于 http://127.0.0.1:8000/docs。
@@ -123,3 +124,14 @@ uv run --directory services/api --locked python -m app.teaching_evaluation ../..
 学生在课程的「课程资料」视图可按章节阅读、翻页或搜索。切换中英文会显示对应语言的课程资料。每段可打开原文行段，代码等完整内容可用「打开完整课程」查看。
 
 在独立选择题或简答题练习中点击「查看提示」，可阅读当前概念的课程依据。已有提示和次数在刷新后保留，提交后的反馈仍显示评分及下一步推荐。
+
+
+## 连续练习与课程题库（2026-11-25）
+
+普通课程入口现在优先选择已审核题库，未有可用版本时使用独立公开课程题库。当前有 43 道中英文课程练习，分别为文本预处理14道、文本分类19道、模型评估10道，共37道选择题与6道简答题。其中13道来自固定版本的 Hugging Face 官方单选测验，30道为课程改编题。本地人工复核状态明确为待完成，不填写虚假审核人；原正式审核库及其30道候选题仍独立保留。
+
+提交后直接进入下一题，全部完成后打开 /practice/<session>/results。报告展示本轮正确率、平均分、提示次数、知识点和逐题解析。推荐按钮直接打开同主题同题型的错题巩固；全对时可再练同一组。原文出处收在折叠解析中，并标明原文语言。评价基于本组记录与规则，不表示全课程掌握或真实教学效果。
+
+全部43道课程练习及12道测试练习具有专属提示与解析。测试题使用逐语言核对的证据，公开测验保留逐选项原始解释。提示不返回含答案的测验原文。缺少已核对的证据时不使用宽泛检索兜底。旧历史和报告也会读取对应题目的修正解释。
+
+旧测试会话可继续完成；如需课程题，请返回主题重新点击开始。独立测试题仍用于可重复功能测试，来源显示为“测试题 · DEMO”。公开题导入命令是 python -m app.public_bank，启动脚本会自动执行。来源文件、许可、版本及哈希见 datasets/public-course-bank.json 和 datasets/upstream/hf-course-quiz。

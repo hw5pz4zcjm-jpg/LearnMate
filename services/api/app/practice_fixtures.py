@@ -90,3 +90,20 @@ FIXTURES = {
               [["predicted", "prediction", "预测"], ["ground truth", "reference", "labels", "真实", "标签"]], EVAL_QUERY),
     ],
 }
+
+
+# Per-question explanations and manually selected source anchors; never broad retrieval.
+def attach_support():
+    import json
+    from pathlib import Path
+
+    support = json.loads((Path(__file__).resolve().parents[3] / "datasets/practice-support.json").read_text(encoding="utf-8"))
+    for questions in FIXTURES.values():
+        for question in questions:
+            item = support[question.id]
+            question.explanation = LocalizedText.model_validate(item["explanation"])
+            question.hint = LocalizedText.model_validate(item["hint"])
+            question.evidence_ids = item["evidence_ids"]
+
+
+attach_support()

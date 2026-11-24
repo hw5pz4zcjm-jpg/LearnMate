@@ -19,6 +19,8 @@ class Criterion(BaseModel):
 
 
 class Verdict(BaseModel):
+    explanation: LocalizedText | None = None
+    selected_explanation: LocalizedText | None = None
     score: int
     correct: bool
     criteria: list[Criterion] = []
@@ -132,6 +134,8 @@ def planner(state: PracticeState):
 def explainer(state: PracticeState):
     trace = [*state["trace"], "explainer"]
     return {"verdict": Verdict(
+        explanation=state["question"].explanation,
+        selected_explanation=state["question"].option_explanations.get(state["answer"]),
         score=state["score"], correct=state["correct"], criteria=state["criteria"],
         correct_option=state.get("correct_option"), evidence=state["evidence"],
         error_label=state["error_label"], next_action=state["next_action"], mode=state["mode"],

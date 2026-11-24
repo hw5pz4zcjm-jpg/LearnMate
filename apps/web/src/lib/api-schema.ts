@@ -329,6 +329,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sessions/{session_id}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Session Review */
+        get: operations["session_review_api_sessions__session_id__summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry Practice */
+        post: operations["retry_practice_api_sessions__session_id__retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/teacher/evaluations": {
         parameters: {
             query?: never;
@@ -455,6 +489,8 @@ export interface components {
     schemas: {
         /** AttemptResult */
         AttemptResult: {
+            explanation?: components["schemas"]["LocalizedText"] | null;
+            selected_explanation?: components["schemas"]["LocalizedText"] | null;
             /** Score */
             score: number;
             /** Correct */
@@ -490,6 +526,12 @@ export interface components {
             /** Trace */
             trace: string[];
             /**
+             * Source
+             * @default reviewed
+             * @enum {string}
+             */
+            source: "reviewed" | "public_course" | "test";
+            /**
              * Id
              * Format: uuid
              */
@@ -503,6 +545,18 @@ export interface components {
             next_question: components["schemas"]["StudentQuestion"] | null;
             question_prompt?: components["schemas"]["LocalizedText"] | null;
             submitted_option?: components["schemas"]["LocalizedText"] | null;
+        };
+        /** ConceptSummary */
+        ConceptSummary: {
+            /** Concept Id */
+            concept_id: string;
+            label: components["schemas"]["LocalizedText"];
+            /** Total */
+            total: number;
+            /** Correct */
+            correct: number;
+            /** Average Score */
+            average_score: number;
         };
         /** Criterion */
         Criterion: {
@@ -626,6 +680,8 @@ export interface components {
         HintRequest: {
             /** Question Id */
             question_id: string;
+            /** Locale */
+            locale?: ("en" | "zh") | null;
         };
         /** HistoryItem */
         HistoryItem: {
@@ -779,10 +835,22 @@ export interface components {
         };
         /** PracticeHint */
         PracticeHint: {
+            text?: components["schemas"]["LocalizedText"] | null;
             /** Hints */
             hints: number;
             /** Evidence */
             evidence: components["schemas"]["Evidence"][];
+        };
+        /** PracticeReviewItem */
+        PracticeReviewItem: {
+            /** Question Id */
+            question_id: string;
+            prompt: components["schemas"]["LocalizedText"];
+            /** Kind */
+            kind: string;
+            answer: components["schemas"]["SavedAnswerText"];
+            correct_answer: components["schemas"]["LocalizedText"] | null;
+            result: components["schemas"]["AttemptResult"];
         };
         /** PracticeSession */
         PracticeSession: {
@@ -798,6 +866,12 @@ export interface components {
             topic: "preprocessing" | "classification" | "evaluation";
             /** Version */
             version: string;
+            /**
+             * Source
+             * @default reviewed
+             * @enum {string}
+             */
+            source: "reviewed" | "public_course" | "test";
             /** Is Test */
             is_test: boolean;
             /**
@@ -825,6 +899,7 @@ export interface components {
              * @default []
              */
             hint_evidence: components["schemas"]["Evidence"][];
+            hint_text?: components["schemas"]["LocalizedText"] | null;
         };
         /** Progress */
         Progress: {
@@ -923,6 +998,11 @@ export interface components {
              */
             note: string;
         };
+        /** RetryPractice */
+        RetryPractice: {
+            /** Locale */
+            locale?: ("en" | "zh") | null;
+        };
         /** ReviewItem */
         ReviewItem: {
             /** Id */
@@ -951,6 +1031,16 @@ export interface components {
             options?: components["schemas"]["Option"][];
             /** Correct Option */
             correct_option?: string | null;
+            explanation?: components["schemas"]["LocalizedText"] | null;
+            hint?: components["schemas"]["LocalizedText"] | null;
+            /** Option Explanations */
+            option_explanations?: {
+                [key: string]: components["schemas"]["LocalizedText"];
+            };
+            /** Evidence Ids */
+            evidence_ids?: {
+                [key: string]: string;
+            };
             /** Rubric */
             rubric?: components["schemas"]["LocalizedText"][];
             /**
@@ -1108,6 +1198,52 @@ export interface components {
             /** Error */
             error: string | null;
         };
+        /** SavedAnswerText */
+        SavedAnswerText: {
+            /** En */
+            en: string;
+            /** Zh */
+            zh: string;
+        };
+        /** SessionReview */
+        SessionReview: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Topic */
+            topic: string;
+            /** Kind */
+            kind: string | null;
+            /** Source */
+            source: string;
+            /** Is Test */
+            is_test: boolean;
+            /** Total */
+            total: number;
+            /** Completed */
+            completed: number;
+            /** Correct */
+            correct: number;
+            /** Average Score */
+            average_score: number;
+            /** Accuracy */
+            accuracy: number;
+            /** Hints */
+            hints: number;
+            /**
+             * Finished At
+             * Format: date-time
+             */
+            finished_at: string;
+            /** Concepts */
+            concepts: components["schemas"]["ConceptSummary"][];
+            /** Items */
+            items: components["schemas"]["PracticeReviewItem"][];
+            /** Review Question Ids */
+            review_question_ids: string[];
+        };
         /** StartPractice */
         StartPractice: {
             /**
@@ -1126,6 +1262,12 @@ export interface components {
              * @default false
              */
             use_test: boolean;
+            /**
+             * Source
+             * @default auto
+             * @enum {string}
+             */
+            source: "auto" | "public_course" | "test" | "reviewed";
             /** Kind */
             kind?: ("mcq" | "short_answer") | null;
         };
@@ -1836,7 +1978,9 @@ export interface operations {
     };
     practice_history_api_students_me_practice_history_get: {
         parameters: {
-            query?: never;
+            query?: {
+                locale?: "en" | "zh";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -1850,6 +1994,83 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HistoryItem"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    session_review_api_sessions__session_id__summary_get: {
+        parameters: {
+            query?: {
+                locale?: "en" | "zh";
+            };
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionReview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retry_practice_api_sessions__session_id__retry_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RetryPractice"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PracticeSession"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

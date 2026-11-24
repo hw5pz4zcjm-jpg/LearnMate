@@ -37,7 +37,15 @@
         }
       ],
       "correct_option": "a",
-      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L50-L50"
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L50-L50",
+      "explanation": {
+        "en": "An input ID identifies a token in the tokenizer vocabulary. It is not a prediction or a measure of word importance.",
+        "zh": "输入 ID 是词元在分词器词表中的标识。它不是预测类别，也不表示词的重要程度。"
+      },
+      "hint": {
+        "en": "Separate a token's identity from its position in a sentence.",
+        "zh": "区分词元在词表中的身份与它在句子中的位置。"
+      }
     },
     {
       "id": "unknown-token",
@@ -75,7 +83,15 @@
         }
       ],
       "correct_option": "b",
-      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L54-L54"
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L54-L54",
+      "explanation": {
+        "en": "A word tokenizer uses an unknown token for a word outside its vocabulary. This loses information about that word.",
+        "zh": "词级分词器遇到词表外单词时通常使用未知词元表示，因此会丢失该词的具体信息。"
+      },
+      "hint": {
+        "en": "Think about what a fixed vocabulary can represent when it encounters a new word.",
+        "zh": "思考固定词表遇到未收录的单词时能使用什么替代表示。"
+      }
     },
     {
       "id": "character-vocabulary",
@@ -113,7 +129,15 @@
         }
       ],
       "correct_option": "c",
-      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L64-L65"
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L64-L65",
+      "explanation": {
+        "en": "Character tokenization reuses a limited set of characters to compose words, so its vocabulary is usually smaller than a word-level vocabulary.",
+        "zh": "字符分词用有限的字符组合表示单词，因此通常比词级分词需要更小的词表。"
+      },
+      "hint": {
+        "en": "Compare how many distinct characters and distinct words a corpus can contain.",
+        "zh": "比较一个语料库可能包含的不同字符数与不同单词数。"
+      }
     },
     {
       "id": "character-cost",
@@ -151,7 +175,15 @@
         }
       ],
       "correct_option": "a",
-      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L76-L76"
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L76-L76",
+      "explanation": {
+        "en": "One word can become several character tokens. A smaller vocabulary can therefore come with longer token sequences and more computation.",
+        "zh": "一个词可被拆成多个字符词元。因此词表缩小并不意味着序列缩短，序列反而可能变长并增加计算。"
+      },
+      "hint": {
+        "en": "Count how many characters make up one word; distinguish vocabulary size from sequence length.",
+        "zh": "数一数一个词由几个字符组成，区分词表大小与序列长度。"
+      }
     },
     {
       "id": "rare-subwords",
@@ -189,7 +221,15 @@
         }
       ],
       "correct_option": "b",
-      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L84-L84"
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L84-L84",
+      "explanation": {
+        "en": "A subword tokenizer breaks a rare word into smaller pieces represented in its vocabulary. Classification labels are outputs of a different task.",
+        "zh": "子词分词器把罕见词拆成词表中可表示的片段；类别标签属于分类任务的输出，不能代替文本片段。"
+      },
+      "hint": {
+        "en": "Consider how a rare word could reuse smaller text pieces already known to the tokenizer.",
+        "zh": "思考罕见词能否复用分词器已知的较小文本片段。"
+      }
     },
     {
       "id": "common-subwords",
@@ -227,7 +267,15 @@
         }
       ],
       "correct_option": "c",
-      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L84-L84"
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L84-L84",
+      "explanation": {
+        "en": "Frequently used words can remain whole in subword tokenization, while rare words may be split into reusable pieces.",
+        "zh": "子词分词通常保留高频词的完整形式，将罕见词拆成可复用片段，并非把所有词一律拆成字符。"
+      },
+      "hint": {
+        "en": "Subword methods balance preserving common units with splitting rare ones.",
+        "zh": "子词方法会在保留常见单位与拆分罕见单位之间取得平衡。"
+      }
     },
     {
       "id": "token-output",
@@ -265,7 +313,15 @@
         }
       ],
       "correct_option": "a",
-      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L176-L176"
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L176-L176",
+      "explanation": {
+        "en": "tokenize() returns token strings. Converting those tokens into integer IDs is a separate step.",
+        "zh": "tokenize() 返回词元字符串列表。将这些词元转换成整数 ID 是后续步骤，不能混淆二者。"
+      },
+      "hint": {
+        "en": "Distinguish token strings from the integer IDs assigned in the next processing step.",
+        "zh": "区分词元字符串与下一步赋予它们的整数 ID。"
+      }
     },
     {
       "id": "decode-direction",
@@ -303,7 +359,15 @@
         }
       ],
       "correct_option": "b",
-      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L205-L205"
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L205-L205",
+      "explanation": {
+        "en": "Decoding maps vocabulary IDs back into readable text and joins subword pieces where appropriate.",
+        "zh": "解码把词表索引还原为可读文本，并在适当位置合并子词。它与把文本编码为 ID 的方向相反。"
+      },
+      "hint": {
+        "en": "Compare decoding with encoding: which one starts with text and which one starts with IDs?",
+        "zh": "对照编码与解码：哪一步从文本出发，哪一步从 ID 出发？"
+      }
     },
     {
       "id": "subword-explain",
@@ -327,7 +391,15 @@
           "zh": "罕见词可拆分为词表中的片段。"
         }
       ],
-      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L84-L84"
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L84-L84",
+      "explanation": {
+        "en": "Describe both cases: frequent words may stay whole; rare words are split into smaller vocabulary pieces. Explaining only one case misses part of the question.",
+        "zh": "需要同时说明两种情况：高频词可以保留完整形式，罕见词拆成词表中的较小片段。只解释其中一种情况并未完整作答。"
+      },
+      "hint": {
+        "en": "Discuss frequent and rare words separately; identify the role of a fixed vocabulary.",
+        "zh": "分别讨论高频词和罕见词，并说明固定词表的作用。"
+      }
     },
     {
       "id": "character-explain",
@@ -351,7 +423,15 @@
           "zh": "举出一个具体的词，并展示其被拆分为多个字符词元。"
         }
       ],
-      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L76-L76"
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L76-L76",
+      "explanation": {
+        "en": "Show one concrete word split into several characters. The example explains why character tokenization can produce more tokens than word tokenization.",
+        "zh": "应举一个词拆为多个字符的具体例子。一个词级词元变成多个字符词元，说明序列长度可能增加。"
+      },
+      "hint": {
+        "en": "Choose one word and count its characters, then compare one word token with those character tokens.",
+        "zh": "选一个词并数出它的字符，再比较一个词级词元与这些字符词元的数量。"
+      }
     },
     {
       "id": "mrpc-label",
@@ -389,7 +469,15 @@
         }
       ],
       "correct_option": "b",
-      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L38-L38"
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L38-L38",
+      "explanation": {
+        "en": "MRPC labels whether a sentence pair has equivalent meaning. Equal length does not imply semantic equivalence.",
+        "zh": "MRPC 的标签表示一对句子是否语义等价。句子等长不代表含义相同，标签也不是句长。"
+      },
+      "hint": {
+        "en": "Identify what relationship MRPC measures, rather than a surface property such as sentence length.",
+        "zh": "辨认 MRPC 衡量的是何种关系，区分语义关系与句长等表面属性。"
+      }
     },
     {
       "id": "glue-benchmark",
@@ -427,7 +515,15 @@
         }
       ],
       "correct_option": "c",
-      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L44-L44"
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L44-L44",
+      "explanation": {
+        "en": "GLUE groups multiple language-understanding tasks. In this course MRPC is one task within that benchmark, rather than another name for GLUE.",
+        "zh": "GLUE 包含多个语言理解任务，课程中的 MRPC 是其中一个任务。GLUE 与单个 MRPC 数据集不是同一层级。"
+      },
+      "hint": {
+        "en": "Distinguish one dataset from a benchmark that groups several tasks.",
+        "zh": "区分单个数据集与集合了多个任务的评测基准。"
+      }
     },
     {
       "id": "dataset-splits",
@@ -465,7 +561,15 @@
         }
       ],
       "correct_option": "a",
-      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L75-L75"
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L75-L75",
+      "explanation": {
+        "en": "The loaded MRPC dataset has training, validation and test splits. Each split has a different role in fitting or evaluating a model.",
+        "zh": "课程加载的 MRPC 数据集包含训练、验证和测试划分，分别用于训练和不同阶段的评估。"
+      },
+      "hint": {
+        "en": "Recall which split fits the model, which guides development, and which supports final evaluation.",
+        "zh": "回想哪个划分用于拟合模型、哪个用于开发调试、哪个用于最终评估。"
+      }
     },
     {
       "id": "mrpc-not-equivalent",
@@ -503,7 +607,15 @@
         }
       ],
       "correct_option": "b",
-      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L107-L107"
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L107-L107",
+      "explanation": {
+        "en": "In the course's MRPC label mapping, 0 means not equivalent and 1 means equivalent. The mapping comes from dataset metadata.",
+        "zh": "课程中的 MRPC 标签映射为 0 表示不等价、1 表示等价。应依据数据集元数据解释数字标签。"
+      },
+      "hint": {
+        "en": "Use the course's MRPC label mapping instead of assuming that 0 or 1 has a universal meaning.",
+        "zh": "依据课程中的 MRPC 标签映射判断，不要假定 0 或 1 在所有任务中含义相同。"
+      }
     },
     {
       "id": "label-meaning",
@@ -541,7 +653,15 @@
         }
       ],
       "correct_option": "c",
-      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L94-L94"
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L94-L94",
+      "explanation": {
+        "en": "A label ID is meaningful only with the dataset's label mapping. Inspect features or label metadata instead of guessing from the numeric value.",
+        "zh": "标签 ID 必须结合数据集的标签映射理解。应查看 features 或标签元数据，不能仅凭数字大小猜测含义。"
+      },
+      "hint": {
+        "en": "Look for the dataset field describing label names and their numeric encoding.",
+        "zh": "思考数据集中哪个字段记录标签名称与数字编码的对应关系。"
+      }
     },
     {
       "id": "pair-input",
@@ -579,7 +699,15 @@
         }
       ],
       "correct_option": "a",
-      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L130-L130"
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L130-L130",
+      "explanation": {
+        "en": "A relationship classifier needs both sentences. The tokenizer prepares them as one paired input with the required special-token structure.",
+        "zh": "判断句子关系需要同时保留两句。分词器将它们作为句对处理，并加入模型所需的特殊词元结构。"
+      },
+      "hint": {
+        "en": "A relationship task must preserve information from both sentences.",
+        "zh": "判断两个句子的关系需要保留双方的信息。"
+      }
     },
     {
       "id": "type-id",
@@ -617,7 +745,15 @@
         }
       ],
       "correct_option": "b",
-      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L145-L145"
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L145-L145",
+      "explanation": {
+        "en": "For the BERT pair example, token_type_ids distinguish which sentence a token belongs to. They do not give the final classification label.",
+        "zh": "BERT 句对示例中的 token_type_ids 标记词元属于哪一句，不是最终分类标签。"
+      },
+      "hint": {
+        "en": "Separate sentence membership indicators from the final task label.",
+        "zh": "区分标记词元所属句子的指示值与最终任务标签。"
+      }
     },
     {
       "id": "dynamic-padding",
@@ -655,7 +791,15 @@
         }
       ],
       "correct_option": "c",
-      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L236-L236"
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L236-L236",
+      "explanation": {
+        "en": "Dynamic padding extends examples only to the longest sequence in the current batch, not the longest sequence in the entire dataset.",
+        "zh": "动态填充以当前批次的最长序列为准。整个数据集的最长序列并不是每个批次的填充目标。"
+      },
+      "hint": {
+        "en": "Identify whether the padding length is chosen from the current batch or the whole dataset.",
+        "zh": "判断填充长度的参照范围是当前批次还是整个数据集。"
+      }
     },
     {
       "id": "pair-preprocess",
@@ -679,7 +823,15 @@
           "zh": "分词器会生成模型所需的组合句对输入。"
         }
       ],
-      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L130-L130"
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L130-L130",
+      "explanation": {
+        "en": "Explain the relationship prediction task and why the two sentences must be combined in the input format expected by the tokenizer and model.",
+        "zh": "既要说明任务预测两个句子的关系，也要说明分词器如何把两句组织为模型需要的句对输入。"
+      },
+      "hint": {
+        "en": "Explain the prediction goal first, then how both sentences reach the model.",
+        "zh": "先说明预测目标，再解释两个句子如何一起进入模型。"
+      }
     },
     {
       "id": "padding-explain",
@@ -703,7 +855,15 @@
           "zh": "较短样本组成的批次会处理更少的填充词元。"
         }
       ],
-      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L201-L201"
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L201-L201",
+      "explanation": {
+        "en": "Padding to each batch's own longest example uses fewer padding positions for short batches than padding every batch to the dataset maximum.",
+        "zh": "按批次最长样本填充时，短样本批次的填充位置更少，因此相比统一填到数据集最大长度可减少无用计算。"
+      },
+      "hint": {
+        "en": "Compare the number of padding positions for a short batch under the two strategies.",
+        "zh": "比较一个短样本批次在两种策略下需要补多少个填充位置。"
+      }
     },
     {
       "id": "training-loss",
@@ -741,7 +901,15 @@
         }
       ],
       "correct_option": "c",
-      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L89-L89"
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L89-L89",
+      "explanation": {
+        "en": "Training loss measures fit to training examples. Generalization requires a separate held-out evaluation rather than training loss alone.",
+        "zh": "训练损失反映模型对训练样本的拟合情况。判断泛化能力还需要独立划分上的评估，不能只看训练损失。"
+      },
+      "hint": {
+        "en": "Ask whether the examples used to fit a model can also establish its behavior on unseen examples.",
+        "zh": "思考用来拟合模型的样本，能否独立证明模型在未见样本上的表现。"
+      }
     },
     {
       "id": "eval-frequency",
@@ -779,7 +947,15 @@
         }
       ],
       "correct_option": "a",
-      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L91-L92"
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L91-L92",
+      "explanation": {
+        "en": "eval_strategy determines evaluation timing, such as per epoch or per number of steps. The scheduling choice differs from selecting a metric.",
+        "zh": "eval_strategy 决定按轮次或步数执行评估的策略；选择评估时机与选择准确率等评估指标是不同的设置。"
+      },
+      "hint": {
+        "en": "Separate the evaluation schedule from metric calculation and model architecture.",
+        "zh": "区分评估周期、指标计算与模型结构各自由什么配置控制。"
+      }
     },
     {
       "id": "compute-inputs",
@@ -817,7 +993,15 @@
         }
       ],
       "correct_option": "b",
-      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L97-L97"
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L97-L97",
+      "explanation": {
+        "en": "compute_metrics receives predictions and reference label IDs. It needs both to assess whether predictions are correct.",
+        "zh": "compute_metrics 接收模型预测与参考标签 ID，二者共同用于判断预测是否正确；词表并不提供样本的正确答案。"
+      },
+      "hint": {
+        "en": "Computing correctness needs a model output and a reference for the same example.",
+        "zh": "判断预测对错需要同一个样本的模型输出与比较参照。"
+      }
     },
     {
       "id": "compute-output",
@@ -855,7 +1039,15 @@
         }
       ],
       "correct_option": "c",
-      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L97-L97"
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L97-L97",
+      "explanation": {
+        "en": "compute_metrics returns a mapping from metric names to their values, allowing Trainer to report named evaluation results.",
+        "zh": "compute_metrics 返回指标名称到数值的映射，供 Trainer 按名称报告评估结果，而不是返回新的训练样本。"
+      },
+      "hint": {
+        "en": "The Trainer needs named numbers to log and compare evaluation performance.",
+        "zh": "Trainer 需要能够记录和比较的带名称数值。"
+      }
     },
     {
       "id": "predict-payload",
@@ -893,7 +1085,15 @@
         }
       ],
       "correct_option": "a",
-      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L108-L108"
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L108-L108",
+      "explanation": {
+        "en": "The prediction output contains predictions, label IDs and metrics. Predictions still need appropriate processing before computing some metrics.",
+        "zh": "预测结果包含 predictions、label_ids 和 metrics。原始预测还可能需要转成类别后再计算相应指标。"
+      },
+      "hint": {
+        "en": "Separate the model's raw outputs, the dataset's reference information and the evaluation results.",
+        "zh": "区分模型原始输出、数据集参考信息与评估结果。"
+      }
     },
     {
       "id": "logit-to-label",
@@ -931,7 +1131,15 @@
         }
       ],
       "correct_option": "b",
-      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L110-L110"
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L110-L110",
+      "explanation": {
+        "en": "For single-label classification, argmax selects the index of the largest logit. It returns a class ID, not the largest score itself.",
+        "zh": "单标签分类中，argmax 返回最大 logit 所在的位置，即类别 ID；返回的是索引而不是该分数本身。"
+      },
+      "hint": {
+        "en": "A class ID is an index. Locate the greatest score, rather than returning the score itself.",
+        "zh": "类别 ID 是位置索引，注意区分最大分数与该分数所在位置。"
+      }
     },
     {
       "id": "mrpc-metrics",
@@ -969,7 +1177,15 @@
         }
       ],
       "correct_option": "c",
-      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L134-L134"
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L134-L134",
+      "explanation": {
+        "en": "The course reports accuracy and F1 for MRPC. These measure predictive performance; input length or vocabulary size is not either metric.",
+        "zh": "课程使用准确率与 F1 评价 MRPC 分类表现。输入长度或词表大小不是这两个预测表现指标。"
+      },
+      "hint": {
+        "en": "Distinguish predictive quality measures from properties of the input text.",
+        "zh": "区分衡量预测表现的指标与输入文本自身的属性。"
+      }
     },
     {
       "id": "run-variation",
@@ -1007,7 +1223,15 @@
         }
       ],
       "correct_option": "a",
-      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L134-L134"
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L134-L134",
+      "explanation": {
+        "en": "A newly initialized task head starts from random weights, so separate training runs can produce somewhat different metrics.",
+        "zh": "新任务头通常随机初始化，因此不同训练运行可能得到略有差异的指标。应区分这种变化与数据集标签含义。"
+      },
+      "hint": {
+        "en": "Think about which newly added model component has randomly initialized weights.",
+        "zh": "思考新增模型组件中哪一部分的权重存在随机初始化。"
+      }
     },
     {
       "id": "compare-labels",
@@ -1031,7 +1255,15 @@
           "zh": "将预测与真实标签 ID 比较，计算所指定的指标。"
         }
       ],
-      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L118-L118"
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L118-L118",
+      "explanation": {
+        "en": "Keep each predicted class aligned with its example's ground-truth label, then compute the chosen metric. Accuracy is the proportion of matching pairs.",
+        "zh": "先保证每个样本的预测类别与真实标签一一对应，再计算指标。准确率等于预测正确的样本数除以总样本数。"
+      },
+      "hint": {
+        "en": "Keep sample alignment, derive a class prediction, then state the comparison and the metric.",
+        "zh": "先保证样本对齐、得到类别预测，再说明比较对象与指标。"
+      }
     },
     {
       "id": "logits-example",
@@ -1055,7 +1287,15 @@
           "zh": "0.7 为最大分数，其索引为 2。"
         }
       ],
-      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L110-L110"
+      "citation_url": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L110-L110",
+      "explanation": {
+        "en": "The largest logit is 0.7 at zero-based index 2, so the predicted class ID is 2. The value 0.7 is not the class ID.",
+        "zh": "最大的 logit 是 0.7，位于从零开始的索引 2，因此预测类别 ID 为 2；0.7 本身不是类别编号。"
+      },
+      "hint": {
+        "en": "Index from zero and locate the largest of the three logits.",
+        "zh": "从零开始编号，找到三个 logit 中最大值所在的位置。"
+      }
     }
   ]
 }

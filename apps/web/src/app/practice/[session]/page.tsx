@@ -16,6 +16,8 @@ export default async function PracticePage({ params }: { params: Promise<{ sessi
   if (user.status === 401) redirect("/");
   if (practice.status === 404 || practice.status === 422) notFound();
 
+  if (practice.data && !practice.data.question) redirect("/practice/" + encodeURIComponent(session) + "/results");
+
   return (
     <Shell user={user.data} section={messages.practice}>
       {practice.data && <Link className="w-fit text-sm text-primary underline" href={
