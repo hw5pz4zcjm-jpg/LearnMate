@@ -221,5 +221,14 @@
     "C": "学习 Agent",
     "A": "直接评分",
     "B": "课程检索"
-  }
+  },
+  "chapterDirectory": "章节目录",
+  "passageUnit": "段原文",
+  "readingOriginal": "阅读课程原文",
+  "openFullCourse": "打开完整课程",
+  "pageLabel": "页",
+  "readingPages": "阅读翻页",
+  "readingPageEmpty": "该页没有段落。",
+  "backToChapterStart": "返回章节开头",
+  "backToReading": "返回章节阅读"
 }

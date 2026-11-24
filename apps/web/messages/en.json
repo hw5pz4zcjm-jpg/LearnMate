@@ -221,5 +221,14 @@
     "C": "Learning agent",
     "A": "Direct grading",
     "B": "Course retrieval"
-  }
+  },
+  "chapterDirectory": "Chapter directory",
+  "passageUnit": "passages",
+  "readingOriginal": "Read the course",
+  "openFullCourse": "Open complete course",
+  "pageLabel": "Page",
+  "readingPages": "Reading pages",
+  "readingPageEmpty": "There are no passages on this page.",
+  "backToChapterStart": "Back to the chapter start",
+  "backToReading": "Back to chapter reading"
 }

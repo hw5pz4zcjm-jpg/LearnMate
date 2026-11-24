@@ -209,6 +209,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/topics/{topic}/materials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Course Materials */
+        get: operations["course_materials_api_topics__topic__materials_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/topics/{topic}/materials/{material_id}/passages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Course Passages */
+        get: operations["course_passages_api_topics__topic__materials__material_id__passages_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sessions": {
         parameters: {
             query?: never;
@@ -735,6 +769,13 @@ export interface components {
             model: string;
             /** Real Model Configured */
             real_model_configured: boolean;
+        };
+        /** PassagePage */
+        PassagePage: {
+            /** Total */
+            total: number;
+            /** Items */
+            items: components["schemas"]["Evidence"][];
         };
         /** PracticeHint */
         PracticeHint: {
@@ -1550,6 +1591,75 @@ export interface operations {
                 };
                 content: {
                     "text/plain": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    course_materials_api_topics__topic__materials_get: {
+        parameters: {
+            query?: {
+                locale?: "en" | "zh";
+            };
+            header?: never;
+            path: {
+                topic: "preprocessing" | "classification" | "evaluation";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    course_passages_api_topics__topic__materials__material_id__passages_get: {
+        parameters: {
+            query?: {
+                locale?: "en" | "zh";
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                material_id: string;
+                topic: "preprocessing" | "classification" | "evaluation";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PassagePage"];
                 };
             };
             /** @description Validation Error */

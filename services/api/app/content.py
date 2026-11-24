@@ -145,3 +145,42 @@ def uploaded_source(
     if last < start or last > len(lines):
         raise HTTPException(404, "Source lines not found")
     return PlainTextResponse("\n".join(lines[start - 1:last]), headers={"X-Content-Type-Options": "nosniff"})
+
+
+class PassagePage(BaseModel):
+    total: int
+    items: list[Evidence]
+
+
+@router.get("/topics/{topic}/materials", response_model=list[MaterialSummary])
+def course_materials(db: Database, _user: CurrentUser, topic: Topic, locale: Locale = "zh"):
+    rows = db.execute(text("""
+        SELECT m.*, count(c.id) AS evidence_count
+        FROM materials m JOIN chunks c ON c.material_id = m.id
+        WHERE m.topic = :topic AND m.locale = :locale
+        GROUP BY m.id ORDER BY m.source_path, m.id
+    """), {"topic": topic, "locale": locale}).mappings()
+    return [MaterialSummary.model_validate(row) for row in rows]
+
+
+@router.get("/topics/{topic}/materials/{material_id}/passages", response_model=PassagePage)
+def course_passages(
+    material_id: str, db: Database, _user: CurrentUser, topic: Topic, locale: Locale = "zh",
+    offset: Annotated[int, Query(ge=0)] = 0, limit: Annotated[int, Query(ge=1, le=20)] = 6,
+):
+    params = {"id": material_id, "topic": topic, "locale": locale, "offset": offset, "limit": limit}
+    material = db.scalar(text("""
+        SELECT id FROM materials WHERE id = :id AND topic = :topic AND locale = :locale
+    """), params)
+    if material is None:
+        raise HTTPException(404, "Course material not found")
+    total = db.scalar(text("SELECT count(*) FROM chunks WHERE material_id = :id"), params)
+    rows = db.execute(text("""
+        SELECT c.id, m.title, c.heading, c.body, c.line_start, c.line_end, m.locale,
+               CASE WHEN m.raw_content IS NULL THEN m.source_url || '#L' || c.line_start || '-L' || c.line_end
+                    ELSE m.source_url || '?start=' || c.line_start || '&end=' || c.line_end END AS source_url
+        FROM chunks c JOIN materials m ON c.material_id = m.id
+        WHERE c.material_id = :id
+        ORDER BY c.line_start, c.line_end, c.id LIMIT :limit OFFSET :offset
+    """), params).mappings()
+    return PassagePage(total=total, items=[Evidence.model_validate(row) for row in rows])

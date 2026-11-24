@@ -1,6 +1,7 @@
 import Form from "next/form";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { CourseReader } from "@/components/course-reader";
 import { CourseSearchButton } from "@/components/course-search";
 import { Shell, StatusPanel } from "@/components/shell";
 import { StartPractice } from "@/components/start-practice";
@@ -14,7 +15,7 @@ type View = "overview" | "mcq" | "short_answer" | "materials";
 const views: View[] = ["overview", "mcq", "short_answer", "materials"];
 type Props = {
   params: Promise<{ topic: string }>;
-  searchParams: Promise<{ q?: string | string[]; view?: string }>;
+  searchParams: Promise<{ q?: string | string[]; view?: string; material?: string; page?: string }>;
 };
 
 export default async function LearnTopic({ params, searchParams }: Props) {
@@ -25,6 +26,8 @@ export default async function LearnTopic({ params, searchParams }: Props) {
   const user = await getApi<Identity>("/api/auth/me");
   if (user.status === 401) redirect("/");
   const search = await searchParams;
+  const pageValue = Number(search.page);
+  const page = Number.isSafeInteger(pageValue) && pageValue > 0 && pageValue < 1000 ? pageValue : 1;
   const q = typeof search.q === "string" ? search.q.trim().slice(0, 240) : "";
   const view: View = views.includes(search.view as View) ? search.view as View : q ? "materials" : "overview";
   const route = "/learn/" + topic;
@@ -106,6 +109,8 @@ export default async function LearnTopic({ params, searchParams }: Props) {
                   ))}
                 </div>
               </div>
+              {!q && <CourseReader topic={topic} locale={locale} messages={messages} material={search.material} page={page} />}
+              {q && <Link className="w-fit text-sm text-primary underline" href={route + "?view=materials"}>{messages.backToReading}</Link>}
               {result && (result.data === null ? <StatusPanel message={messages.unavailable} />
                 : !result.data.length ? <p className="surface status-panel" role="status">{messages.noEvidence}</p>
                 : <section key={q} className="grid gap-4 enter">
