@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.config import Settings
 from app.db import make_engine
+from app.evaluation_data import normalized
 
 Topic = Literal["preprocessing", "classification", "evaluation"]
 Locale = Literal["en", "zh"]
@@ -130,7 +131,17 @@ def import_bank(db: Session, bank: Bank, *, minimum: int = 30) -> int:
             raise ValueError("Version already exists with a different digest")
         return 0
 
+    heldout = db.scalars(text("""
+        SELECT i.body FROM evaluation_items i JOIN evaluation_datasets d ON d.version = i.version
+        WHERE d.metadata->>'task' = 'teaching'
+    """))
+    heldout_stems = {
+        normalized(json.loads(body)["question"]["prompt"][locale])
+        for body in heldout for locale in ("en", "zh")
+    }
     for question in bank.questions:
+        if any(normalized(getattr(question.prompt, locale)) in heldout_stems for locale in ("en", "zh")):
+            raise ValueError(f"Question is reserved for teaching evaluation: {question.id}")
         found = db.scalar(text("""
             SELECT m.topic FROM chunks c JOIN materials m ON m.id = c.material_id
             WHERE c.id = :id

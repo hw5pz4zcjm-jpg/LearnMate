@@ -118,7 +118,7 @@
     "clarify": "Clarify and answer again"
   },
   "evaluationTitle": "Model comparison",
-  "evaluationIntro": "Compare direct prediction, retrieval, and a bounded agent on the same public test samples.",
+  "evaluationIntro": "Compare a direct model, retrieval, and a bounded agent on the same test samples.",
   "trainingRows": "training examples",
   "testRows": "test examples",
   "dataset": "Dataset version",
@@ -205,5 +205,21 @@
   "attemptCount": "Attempts",
   "averageScore": "Average score",
   "lastActivity": "Last activity",
-  "topicSummary": "Topics and question types"
+  "topicSummary": "Topics and question types",
+  "teachingEvaluation": "NLP teaching comparison",
+  "teachingSampleCount": "Teaching test samples",
+  "annotations": {
+    "synthetic": "Synthetic cases · Pipeline check",
+    "human": "Human annotations"
+  },
+  "teachingMae": "Short-answer MAE (0–100)",
+  "teachingF1": "Diagnosis Macro-F1",
+  "teachingAction": "Next-action agreement",
+  "syntheticMatches": "Exact synthetic reference matches",
+  "teachingMetricNote": "Teaching metrics require human annotations and complete real-model outputs. Synthetic reference matches check pipeline behavior.",
+  "teachingVariants": {
+    "C": "Learning agent",
+    "A": "Direct grading",
+    "B": "Course retrieval"
+  }
 }

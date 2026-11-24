@@ -1,0 +1,242 @@
+{
+  "version": "teaching-synthetic-v1",
+  "name": "NLP teaching workflow cases",
+  "annotation_source": "synthetic",
+  "items": [
+    {
+      "number": 1,
+      "input": {
+        "question": {
+          "id": "teaching-case-1",
+          "topic": "preprocessing",
+          "concept_id": "teaching-preprocessing",
+          "difficulty": "standard",
+          "kind": "short_answer",
+          "prompt": {
+            "en": "A rare term is absent as a whole token. Explain how a subword vocabulary can represent it.",
+            "zh": "一个罕见术语没有对应的完整词元，子词词表如何表示它？"
+          },
+          "evidence_id": "95f4e07a3dece1e74b14688c",
+          "rubric": [
+            {
+              "en": "Split the term into smaller pieces.",
+              "zh": "将术语拆成较小片段。"
+            },
+            {
+              "en": "The pieces must have vocabulary entries.",
+              "zh": "这些片段在词表中有条目。"
+            }
+          ]
+        },
+        "answer": "Split the term into smaller pieces with entries in the vocabulary.",
+        "locale": "en",
+        "prior_mastery": 40,
+        "wrong_streak": 0,
+        "hints": 0
+      },
+      "reference": {
+        "score": 100,
+        "error_label": "correct",
+        "next_action": "advance"
+      },
+      "annotations": []
+    },
+    {
+      "number": 2,
+      "input": {
+        "question": {
+          "id": "teaching-case-2",
+          "topic": "preprocessing",
+          "concept_id": "teaching-preprocessing",
+          "difficulty": "standard",
+          "kind": "short_answer",
+          "prompt": {
+            "en": "Explain the treatment of uncommon words when using subword tokenization.",
+            "zh": "请解释子词分词怎样处理不常见单词。"
+          },
+          "evidence_id": "95f4e07a3dece1e74b14688c",
+          "rubric": [
+            {
+              "en": "Break uncommon words into subwords.",
+              "zh": "将不常见单词拆成子词。"
+            },
+            {
+              "en": "Represent the pieces using vocabulary IDs.",
+              "zh": "用词表 ID 表示这些片段。"
+            }
+          ]
+        },
+        "answer": "The tokenizer changes the correct label of every sentence.",
+        "locale": "en",
+        "prior_mastery": 40,
+        "wrong_streak": 1,
+        "hints": 0
+      },
+      "reference": {
+        "score": 0,
+        "error_label": "missing_key_point",
+        "next_action": "foundation"
+      },
+      "annotations": []
+    },
+    {
+      "number": 3,
+      "input": {
+        "question": {
+          "id": "teaching-case-3",
+          "topic": "classification",
+          "concept_id": "teaching-classification",
+          "difficulty": "standard",
+          "kind": "short_answer",
+          "prompt": {
+            "en": "Why defer padding until a group of training examples forms a batch?",
+            "zh": "为什么可以等训练样本组成批次后再填充？"
+          },
+          "evidence_id": "6ff29033acf11220460e4fe9",
+          "rubric": [
+            {
+              "en": "Pad to the maximum example length within the batch.",
+              "zh": "填充到当前批次的最长样本长度。"
+            },
+            {
+              "en": "This avoids unnecessary padding compared with a dataset-wide maximum.",
+              "zh": "减少相对全数据集最大长度的无用填充。"
+            }
+          ]
+        },
+        "answer": "Pad to the longest example within this batch.",
+        "locale": "en",
+        "prior_mastery": 40,
+        "wrong_streak": 0,
+        "hints": 0
+      },
+      "reference": {
+        "score": 50,
+        "error_label": "missing_key_point",
+        "next_action": "similar"
+      },
+      "annotations": []
+    },
+    {
+      "number": 4,
+      "input": {
+        "question": {
+          "id": "teaching-case-4",
+          "topic": "classification",
+          "concept_id": "teaching-classification",
+          "difficulty": "standard",
+          "kind": "short_answer",
+          "prompt": {
+            "en": "Describe how batching changes the padding needed for short sentences.",
+            "zh": "请描述组批怎样影响短句所需的填充。"
+          },
+          "evidence_id": "6ff29033acf11220460e4fe9",
+          "rubric": [
+            {
+              "en": "Use the longest sentence in the batch as the target length.",
+              "zh": "以批次内最长句子作为目标长度。"
+            },
+            {
+              "en": "Short batches need fewer padded positions.",
+              "zh": "短样本批次需要更少的填充位置。"
+            }
+          ]
+        },
+        "answer": "?",
+        "locale": "en",
+        "prior_mastery": 40,
+        "wrong_streak": 0,
+        "hints": 0
+      },
+      "reference": {
+        "score": 0,
+        "error_label": "ambiguous",
+        "next_action": "clarify"
+      },
+      "annotations": []
+    },
+    {
+      "number": 5,
+      "input": {
+        "question": {
+          "id": "teaching-case-5",
+          "topic": "evaluation",
+          "concept_id": "teaching-evaluation",
+          "difficulty": "standard",
+          "kind": "mcq",
+          "prompt": {
+            "en": "For three class logits [4, 1, -2], which zero-based class ID is predicted?",
+            "zh": "类别 logits 为 [4, 1, -2]，从零开始编号时预测类别 ID 是多少？"
+          },
+          "evidence_id": "e2daeff041cd504cac512c94",
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "en": "Class 0",
+                "zh": "类别 0"
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "en": "Class 2",
+                "zh": "类别 2"
+              }
+            }
+          ],
+          "correct_option": "a"
+        },
+        "answer": "b",
+        "locale": "en",
+        "prior_mastery": 40,
+        "wrong_streak": 1,
+        "hints": 0
+      },
+      "reference": {
+        "score": 0,
+        "error_label": "concept_confusion",
+        "next_action": "foundation"
+      },
+      "annotations": []
+    },
+    {
+      "number": 6,
+      "input": {
+        "question": {
+          "id": "teaching-case-6",
+          "topic": "evaluation",
+          "concept_id": "teaching-evaluation",
+          "difficulty": "standard",
+          "kind": "short_answer",
+          "prompt": {
+            "en": "Describe the conversion from a vector of class logits to one class prediction.",
+            "zh": "请描述如何将类别 logits 向量转换成一个预测类别。"
+          },
+          "evidence_id": "e2daeff041cd504cac512c94",
+          "rubric": [
+            {
+              "en": "Find the largest value among class logits.",
+              "zh": "找到类别 logits 中的最大值。"
+            },
+            {
+              "en": "Use its index as the predicted class ID.",
+              "zh": "将其索引用作预测类别 ID。"
+            }
+          ]
+        },
+        "answer": "Find the largest logit and use its index as the predicted class ID.",
+        "locale": "en",
+        "prior_mastery": 40,
+        "wrong_streak": 0,
+        "hints": 1
+      },
+      "reference": {
+        "score": 100,
+        "error_label": "correct",
+        "next_action": "similar"
+      },
+      "annotations": []
+    }
+  ]
+}

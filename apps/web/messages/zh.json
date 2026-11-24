@@ -118,7 +118,7 @@
     "clarify": "补充并再次回答"
   },
   "evaluationTitle": "模型对照实验",
-  "evaluationIntro": "在同一组公开测试样本上比较直接分类、检索增强和有界 Agent。",
+  "evaluationIntro": "在相同测试样本上比较直接模型、检索增强和有界 Agent。",
   "trainingRows": "条训练样本",
   "testRows": "条测试样本",
   "dataset": "数据集版本",
@@ -205,5 +205,21 @@
   "attemptCount": "作答次数",
   "averageScore": "平均得分",
   "lastActivity": "最近活动",
-  "topicSummary": "主题与题型统计"
+  "topicSummary": "主题与题型统计",
+  "teachingEvaluation": "NLP 教学诊断对照",
+  "teachingSampleCount": "教学测试样本数",
+  "annotations": {
+    "synthetic": "合成用例 · 流程验证",
+    "human": "人工标注数据"
+  },
+  "teachingMae": "简答评分 MAE（0–100）",
+  "teachingF1": "错因 Macro-F1",
+  "teachingAction": "下一步动作匹配率",
+  "syntheticMatches": "与合成参考完全一致",
+  "teachingMetricNote": "正式教学指标仅适用于人工标注数据和完整的真实模型输出。合成参考一致数用于检查流程。",
+  "teachingVariants": {
+    "C": "学习 Agent",
+    "A": "直接评分",
+    "B": "课程检索"
+  }
 }

@@ -15,6 +15,7 @@ from app.evaluation import SEED, TOKEN_LIMIT, Variant, execute, metrics, samples
 from app.identity import CurrentUser, Database, require_role, verify_origin
 from app.model_gateway import ModelGateway, ModelMode
 from app.question_bank import Slug
+from app.teaching_evaluation import OUTPUT_LIMIT, teaching_metrics
 
 router = APIRouter(prefix="/api/teacher/evaluations")
 
@@ -24,10 +25,14 @@ class EvaluationRequest(BaseModel):
     mode: Literal["A", "B", "C", "ABC"] = "ABC"
     per_label: Annotated[int, Field(ge=1, le=6)] = 1
     demo: bool = False
+    sample_count: Annotated[int, Field(ge=1, le=36)] = 6
 
 
 class Dataset(BaseModel):
     name: str
+    task: Literal["classification", "teaching"] = "classification"
+    annotation_source: Literal["synthetic", "human"] | None = None
+    annotation_records: dict[str, list[dict[str, str]]] = {}
     version: str
     revision: str
     license: str
@@ -38,6 +43,7 @@ class Dataset(BaseModel):
 
 
 class RunConfig(BaseModel):
+    task: Literal["classification", "teaching"] = "classification"
     model_mode: ModelMode
     model: str
     model_revision: str
@@ -66,6 +72,10 @@ class Metric(BaseModel):
     valid: int
     correct: int | None
     accuracy: float | None
+    reference_matches: int | None = None
+    diagnosis_macro_f1: float | None = None
+    score_mae: float | None = None
+    action_accuracy: float | None = None
 
 
 class Record(BaseModel):
@@ -78,6 +88,10 @@ class Record(BaseModel):
     prompt: list[dict[str, str]]
     training_ids: list[int]
     trace: list[str]
+    evidence_ids: list[str] = []
+    actual_mode: ModelMode | None = None
+    degraded: bool = False
+    question_kind: Literal["mcq", "short_answer"] | None = None
 
 
 class RunDetail(RunSummary):
@@ -142,11 +156,20 @@ def start_run(payload: EvaluationRequest, db: Database, user: CurrentUser,
         settings = settings.model_copy(update={"model_mode": "DEMO"})
     elif not configured(settings):
         raise HTTPException(422, "A real evaluation model is not configured")
-    dataset(db, payload.dataset_version)
-    ids = [row["number"] for row in samples(db, payload.dataset_version, payload.per_label)]
+    metadata = dataset(db, payload.dataset_version)
+    task = metadata.get("task", "classification")
+    if task == "teaching":
+        ids = list(db.scalars(text("""
+            SELECT number FROM evaluation_items WHERE version = :version AND split = 'test'
+            ORDER BY number LIMIT :limit
+        """), {"version": payload.dataset_version, "limit": payload.sample_count}))
+    else:
+        ids = [row["number"] for row in samples(db, payload.dataset_version, payload.per_label)]
+    if not ids:
+        raise HTTPException(422, "Evaluation dataset has no test items")
     config = RunConfig(
-        model_mode=settings.model_mode, model="DEMO" if payload.demo else settings.model_name,
-        model_revision="" if payload.demo else settings.model_revision, temperature=0, output_limit=TOKEN_LIMIT,
+        task=task, model_mode=settings.model_mode, model="DEMO" if payload.demo else settings.model_name,
+        model_revision="" if payload.demo else settings.model_revision, temperature=0, output_limit=OUTPUT_LIMIT if task == "teaching" else TOKEN_LIMIT,
         seed=SEED, variants=list(payload.mode), per_label=payload.per_label,
         output_constraint="none" if payload.demo else "json-schema" if settings.model_mode == "LOCAL" else "json-object",
     )
@@ -176,9 +199,13 @@ def load_run(db: Database, teacher: UUID, run_id: UUID) -> RunDetail:
         WHERE run_id = :id ORDER BY variant, item_number
     """), {"id": run_id}).mappings()
     records = [{"variant": row["variant"], "item_number": row["item_number"], **row["record"]} for row in rows]
+    metadata = dataset(db, run["version"])
+    calculated = (teaching_metrics(records, run["settings"], len(run["sample_ids"]), metadata.get("annotation_source"))
+                  if run["settings"].get("task") == "teaching"
+                  else metrics(records, run["settings"], len(run["sample_ids"])))
     return RunDetail(
-        **summary(run).model_dump(), dataset=dataset(db, run["version"]), sample_ids=run["sample_ids"],
-        metrics=metrics(records, run["settings"], len(run["sample_ids"])), records=records,
+        **summary(run).model_dump(), dataset=metadata, sample_ids=run["sample_ids"],
+        metrics=calculated, records=records,
     )
 
 
@@ -202,12 +229,14 @@ def export(run_id: UUID, db: Database, user: CurrentUser, format: Literal["csv",
     buffer = io.StringIO()
     writer = csv.writer(buffer)
     writer.writerow(("variant", "sample", "text", "prediction", "gold", "model", "dataset", "dataset_sha256",
-                     "training_ids", "trace", "prompt_sha256", "source", "license"))
+                     "training_ids", "trace", "prompt_sha256", "source", "license", "task", "annotation_source",
+                     "evidence_ids", "degraded", "actual_mode"))
     for record in detail.records:
         writer.writerow((
             record.variant, record.item_number, safe_cell(record.text), record.prediction or "", record.gold,
             safe_cell(detail.config.model), detail.version, detail.dataset.digest,
             " ".join(map(str, record.training_ids)), " ".join(record.trace), record.prompt_sha256,
-            detail.dataset.source_url, detail.dataset.license,
+            detail.dataset.source_url, detail.dataset.license, detail.config.task, detail.dataset.annotation_source,
+            " ".join(record.evidence_ids), record.degraded, record.actual_mode,
         ))
     return Response(buffer.getvalue(), media_type="text/csv; charset=utf-8", headers=headers)

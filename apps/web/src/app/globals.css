@@ -186,6 +186,7 @@ body {
 }
 
 .workspace-content {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   align-content: start;
   gap: 26px;
@@ -456,7 +457,8 @@ body {
   .workspace-nav a { min-height: 36px; padding: 5px 8px; font-size: 12px; gap: 6px; }
   .workspace-nav a svg { width: 15px; height: 15px; }
   .workspace-bar { min-height: 46px; padding: 7px 16px; }
-  .workspace-content { padding: 20px 16px 32px; gap: 18px; }
+  .workspace-content {
+  grid-template-columns: minmax(0, 1fr); padding: 20px 16px 32px; gap: 18px; }
   .workspace-hero { min-height: 196px; border-radius: 15px; }
   .hero-copy { max-width: 86%; }
   .hero-art { right: -36px; opacity: .42; }

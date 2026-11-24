@@ -480,6 +480,23 @@ export interface components {
         Dataset: {
             /** Name */
             name: string;
+            /**
+             * Task
+             * @default classification
+             * @enum {string}
+             */
+            task: "classification" | "teaching";
+            /** Annotation Source */
+            annotation_source?: ("synthetic" | "human") | null;
+            /**
+             * Annotation Records
+             * @default {}
+             */
+            annotation_records: {
+                [key: string]: {
+                    [key: string]: string;
+                }[];
+            };
             /** Version */
             version: string;
             /** Revision */
@@ -525,6 +542,11 @@ export interface components {
              * @default false
              */
             demo: boolean;
+            /**
+             * Sample Count
+             * @default 6
+             */
+            sample_count: number;
         };
         /** Evidence */
         Evidence: {
@@ -688,6 +710,14 @@ export interface components {
             correct: number | null;
             /** Accuracy */
             accuracy: number | null;
+            /** Reference Matches */
+            reference_matches?: number | null;
+            /** Diagnosis Macro F1 */
+            diagnosis_macro_f1?: number | null;
+            /** Score Mae */
+            score_mae?: number | null;
+            /** Action Accuracy */
+            action_accuracy?: number | null;
         };
         /** Option */
         Option: {
@@ -811,6 +841,20 @@ export interface components {
             training_ids: number[];
             /** Trace */
             trace: string[];
+            /**
+             * Evidence Ids
+             * @default []
+             */
+            evidence_ids: string[];
+            /** Actual Mode */
+            actual_mode?: ("DEMO" | "LOCAL" | "API") | null;
+            /**
+             * Degraded
+             * @default false
+             */
+            degraded: boolean;
+            /** Question Kind */
+            question_kind?: ("mcq" | "short_answer") | null;
         };
         /** RecordReview */
         RecordReview: {
@@ -912,6 +956,12 @@ export interface components {
         };
         /** RunConfig */
         RunConfig: {
+            /**
+             * Task
+             * @default classification
+             * @enum {string}
+             */
+            task: "classification" | "teaching";
             /**
              * Model Mode
              * @enum {string}

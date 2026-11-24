@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.evaluation_data import normalized
 from app.model_gateway import ModelGateway
+from app.teaching_evaluation import predict_teaching
 
 Variant = Literal["A", "B", "C"]
 IntentLabel = Literal[
@@ -168,7 +169,10 @@ def execute(engine, run_id: UUID, settings) -> None:
         for variant in config["variants"]:
             for row in rows:
                 with Session(engine) as db, db.begin():
-                    result = predict(db, version, variant, row["body"], gateway)
+                    if config.get("task") == "teaching":
+                        result = predict_teaching(db, variant, row["body"], gateway)
+                    else:
+                        result = predict(db, version, variant, row["body"], gateway)
                     result = {**result, "gold": row["label"], "text": row["body"]}
                     unavailable += result["prediction"] is None and settings.model_mode != "DEMO"
                     db.execute(text("""

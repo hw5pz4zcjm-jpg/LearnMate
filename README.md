@@ -105,3 +105,15 @@ pwsh -NoProfile -File ./scripts/Backup-LearnMate.ps1
 ```
 
 备份保存于 `backups`，包含本机学习记录与实验数据。使用 PostgreSQL 17 的 `pg_restore --list` 检查备份内容，恢复时先用新建的独立数据库测试。验收命令与真实结果见 [本地验收记录](docs/RELEASE_CHECK.md)。
+
+## 教学诊断 A/B/C
+
+教师「模型对照实验」可选择 `teaching-synthetic-v1`，测试评分、错因及下一步推荐。A 直接评分，B 使用课程证据，C 复用学生练习的六节点 LangGraph。六条项目合成用例使用独立题面，正式教学指标显示 N/A，可查看与合成参考完全一致的项数。C 的选择题判分与学习流程一样采用确定性代码，简答评分经统一模型网关。
+
+```powershell
+uv run --directory services/api --locked python -m app.teaching_evaluation ../../datasets/teaching.synthetic.json
+```
+
+导入人工标注集时，参照合成文件结构，指定新版本及 `annotation_source="human"`。每条记录在 `annotations` 中附两名独立审核人的 `reviewer` 和 `reviewed_on`（YYYY-MM-DD）。数据维护者负责实际审核。评估题面不得与练习、正式题库或候选题库重合；未来发布同题也会被拒绝。参考结果位于 `reference`，输入位于 `input`，二者分开保存且参考不进入提示。导入后版本冻结，修订时另用版本。
+
+真实模型完成全部样本且数据来源为人工标注时，计算短答 MAE（0–100 分）、错因 Macro-F1（固定五类，缺席类别计零）和下一步动作匹配率。QWK 保留 N/A，当前数据未定义共同离散评分等级。JSON 导出包含参考来源、审核记录、逐条输入、模型提示、课程证据 ID 及降级状态。
