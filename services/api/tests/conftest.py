@@ -4,6 +4,7 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.config import Settings
@@ -42,3 +43,12 @@ def engine(settings):
 def client(settings, engine):
     with TestClient(create_app(settings), base_url=ORIGIN) as client:
         yield client
+
+
+@pytest.fixture
+def practice_settings(settings, engine):
+    with Session(engine) as db, db.begin():
+        db.execute(text("DELETE FROM learning_sessions WHERE user_id = ANY(:users)"), {
+            "users": [DEMO_ACCOUNTS["student-a"][0], DEMO_ACCOUNTS["student-b"][0]],
+        })
+    return settings.model_copy(update={"test_practice_enabled": True})

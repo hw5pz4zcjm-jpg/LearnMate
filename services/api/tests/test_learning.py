@@ -1,23 +1,10 @@
 from uuid import uuid4
 
-import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import text
-from sqlalchemy.orm import Session
 
 from app.main import create_app
-from app.seed import DEMO_ACCOUNTS
 
 ORIGIN = "http://127.0.0.1:3100"
-
-
-@pytest.fixture
-def practice_settings(settings, engine):
-    with Session(engine) as db, db.begin():
-        db.execute(text("DELETE FROM learning_sessions WHERE user_id = ANY(:users)"), {
-            "users": [DEMO_ACCOUNTS["student-a"][0], DEMO_ACCOUNTS["student-b"][0]],
-        })
-    return settings.model_copy(update={"test_practice_enabled": True})
 
 
 def login(client, handle):

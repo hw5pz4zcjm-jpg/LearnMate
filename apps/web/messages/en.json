@@ -198,5 +198,12 @@
   },
   "readBeforePractice": "Read and search the original course material before practicing.",
   "practiceCount": "Completed",
-  "legacyPractice": "Mixed practice"
+  "legacyPractice": "Mixed practice",
+  "teacherSummaryIntro": "Review saved practice activity, average scores, and recent submissions.",
+  "teacherTools": "Teacher tools",
+  "studentSummary": "Student activity",
+  "attemptCount": "Attempts",
+  "averageScore": "Average score",
+  "lastActivity": "Last activity",
+  "topicSummary": "Topics and question types"
 }

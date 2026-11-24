@@ -16,6 +16,7 @@ from app.identity import router
 from app.model_gateway import ModelMode
 from app.practice import router as practice_router
 from app.review_routes import router as review_router
+from app.teacher_progress import router as teacher_progress_router
 
 VERSION = "0.1.0"
 
@@ -81,6 +82,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(practice_router)
     app.include_router(evaluation_router)
     app.include_router(review_router)
+    app.include_router(teacher_progress_router)
     return app
 
 
