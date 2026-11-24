@@ -781,6 +781,8 @@ export interface components {
         PracticeHint: {
             /** Hints */
             hints: number;
+            /** Evidence */
+            evidence: components["schemas"]["Evidence"][];
         };
         /** PracticeSession */
         PracticeSession: {
@@ -818,6 +820,11 @@ export interface components {
              */
             total: number;
             question: components["schemas"]["StudentQuestion"] | null;
+            /**
+             * Hint Evidence
+             * @default []
+             */
+            hint_evidence: components["schemas"]["Evidence"][];
         };
         /** Progress */
         Progress: {

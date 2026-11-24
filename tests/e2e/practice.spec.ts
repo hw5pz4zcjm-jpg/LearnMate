@@ -9,6 +9,10 @@ test("student submits a test answer and resumes after reload", async ({ page }) 
   await page.getByRole("button", { name: "开始选择题" }).click();
   await expect(page).toHaveURL(/\/practice\//);
   await expect(page.getByText("测试题 · DEMO")).toBeVisible();
+  await page.getByRole("button", { name: "查看提示" }).click();
+  await expect(page.getByRole("heading", { name: "提示依据" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "提示依据" })).toBeVisible();
   const answer = page.getByRole("radio").first();
   const writing = page.getByRole("textbox", { name: "你的答案" });
   if (await answer.isVisible()) {

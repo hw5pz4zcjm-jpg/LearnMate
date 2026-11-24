@@ -13,6 +13,7 @@ export function PracticePanel({ session, messages, locale }: { session: Practice
   const [question, setQuestion] = useState(session.question);
   const [completed, setCompleted] = useState(session.completed);
   const [hints, setHints] = useState(session.hints);
+  const [hintEvidence, setHintEvidence] = useState(session.hint_evidence);
   const [answer, setAnswer] = useState("");
   const [result, setResult] = useState<Attempt | null>(null);
   const [error, setError] = useState(false);
@@ -54,7 +55,9 @@ export function PracticePanel({ session, messages, locale }: { session: Practice
         body: JSON.stringify({ question_id: question.id }),
       });
       if (!response.ok) throw new Error();
-      setHints((await response.json()).hints);
+      const hint: components["schemas"]["PracticeHint"] = await response.json();
+      setHints(hint.hints);
+      setHintEvidence(hint.evidence);
     } catch {
       setError(true);
     } finally {
@@ -69,6 +72,7 @@ export function PracticePanel({ session, messages, locale }: { session: Practice
     setResult(null);
     setAnswer("");
     setHints(0);
+    setHintEvidence([]);
     retry.current = null;
   }
 
@@ -107,9 +111,20 @@ export function PracticePanel({ session, messages, locale }: { session: Practice
             <Button type="submit" variant="default" disabled={pending || !answer.trim()}>{messages.submitAnswer}</Button>
             <Button disabled={pending || hints >= 3} onClick={hint}>{messages.hint}</Button>
           </div>}
-          {hints > 0 && !result && <p className="text-sm text-muted-foreground" role="status">
-            {question.kind === "mcq" ? messages.choiceHint : messages.rubricHint}
-          </p>}
+          {hints > 0 && !result && <section className="grid gap-3" aria-label={messages.hintSource}>
+            <p className="text-sm text-muted-foreground" role="status">
+              {question.kind === "mcq" ? messages.choiceHint : messages.rubricHint}
+            </p>
+            {hintEvidence.map((item) => (
+              <article className="surface evidence-card" key={item.id}>
+                <h3>{messages.hintSource}</h3>
+                <p>{item.body}</p>
+                <a href={item.source_url} target="_blank" rel="noreferrer">
+                  {item.title} · {item.line_start}–{item.line_end}
+                </a>
+              </article>
+            ))}
+          </section>}
         </form>
       ) : <p>{messages.practiceComplete}</p>}
 

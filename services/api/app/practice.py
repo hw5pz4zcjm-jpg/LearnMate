@@ -7,10 +7,10 @@ from pydantic import BaseModel, StringConstraints
 from sqlalchemy import text
 
 from app.config import Settings
-from app.course import exact_evidence, retrieve
+from app.course import Evidence, exact_evidence, retrieve
 from app.identity import CurrentUser, Database, require_role, verify_origin
 from app.model_gateway import ModelGateway, ModelMode
-from app.practice_fixtures import FIXTURES, TEST_VERSION
+from app.practice_fixtures import FIXTURES, TEST_VERSION, TestQuestion
 from app.practice_graph import Action, Verdict, practice_graph
 from app.question_bank import (
     Locale,
@@ -44,6 +44,7 @@ class PracticeSession(BaseModel):
     completed: int = 0
     total: int = 0
     question: StudentQuestion | None
+    hint_evidence: list[Evidence] = []
 
 
 class HintRequest(BaseModel):
@@ -52,6 +53,7 @@ class HintRequest(BaseModel):
 
 class PracticeHint(BaseModel):
     hints: int
+    evidence: list[Evidence]
 
 
 class SubmitAnswer(BaseModel):
@@ -93,6 +95,14 @@ def bank_questions(db: Database, version: str, topic: Topic, kind: str | None = 
     return [item for item in questions if kind is None or item.kind == kind]
 
 
+def question_evidence(db: Database, question: PracticeQuestion, locale: Locale) -> list[Evidence]:
+    pinned = exact_evidence(db, question.evidence_id) if question.evidence_id else None
+    if pinned:
+        return [pinned]
+    field = question.query if isinstance(question, TestQuestion) else question.prompt
+    return retrieve(db, question.topic, locale, getattr(field, locale), limit=3)
+
+
 def check_student(db: Database, user: CurrentUser) -> None:
     require_role(user, "student")
     db.execute(text("SELECT id FROM users WHERE id = :id FOR UPDATE"), {"id": user.id})
@@ -117,6 +127,7 @@ def view_session(db: Database, row, questions: list[PracticeQuestion], settings:
             "SELECT count(DISTINCT question_id) FROM attempts WHERE session_id = :id"
         ), {"id": row["id"]}) or 0,
         question=student_question(question, version, locale or row["locale"]) if question else None,
+        hint_evidence=question_evidence(db, question, locale or row["locale"])[:1] if question and row["hints"] else [],
     )
 
 
@@ -180,12 +191,17 @@ def hint(session_id: UUID, payload: HintRequest, db: Database, user: CurrentUser
     row = get_session(db, user.id, session_id, request.app.state.settings)
     if row["question_id"] != payload.question_id:
         raise HTTPException(409, "Current question has changed")
+    questions = bank_questions(db, row["bank_version"], row["topic"], row["kind"])
+    question = next((item for item in questions if item.id == payload.question_id), None)
+    if question is None:
+        raise HTTPException(409, "Question is no longer available")
+    evidence = question_evidence(db, question, row["locale"])[:1]
     count = db.scalar(text("""
         UPDATE learning_sessions SET hints = least(hints + 1, 3), updated_at = now()
         WHERE id = :id RETURNING hints
     """), {"id": session_id})
     db.commit()
-    return PracticeHint(hints=count)
+    return PracticeHint(hints=count, evidence=evidence)
 
 
 def next_question(questions: list[PracticeQuestion], current: PracticeQuestion, attempted: set[str], action: Action):
@@ -233,9 +249,8 @@ def attempt(payload: SubmitAnswer, db: Database, user: CurrentUser, request: Req
         SELECT score FROM mastery_states WHERE user_id = :user AND concept_id = :concept
     """), {"user": user.id, "concept": concept}) or 0
     gateway = ModelGateway(settings.model_copy(update={"model_mode": "DEMO"}) if is_test else settings)
-    def evidence_for(query: str):
-        pinned = exact_evidence(db, question.evidence_id) if question.evidence_id else None
-        return [pinned] if pinned else retrieve(db, topic, locale, query, limit=3)
+    def evidence_for(_query: str):
+        return question_evidence(db, question, locale)
 
     verdict = practice_graph.invoke({
         "question": question, "answer": payload.answer, "locale": locale,

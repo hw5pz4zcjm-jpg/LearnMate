@@ -74,6 +74,10 @@ def test_correct_advances_and_short_answer_uses_rubric(practice_settings):
         assert question["kind"] == "short_answer"
         hint = post(client, f"/api/sessions/{state['id']}/hint", question_id=question["id"])
         assert hint.json()["hints"] == 1
+        assert hint.json()["evidence"] and "#L" in hint.json()["evidence"][0]["source_url"]
+        assert "correct_option" not in hint.text and "rubric" not in hint.json()
+        restored = client.get("/api/sessions/" + state["id"]).json()
+        assert restored["hint_evidence"] == hint.json()["evidence"]
         answer = "Compare predicted classes with ground truth labels to compute accuracy."
         scored = submit(client, state["id"], question["id"], answer).json()
         assert scored["criteria"] and scored["score"] == 100 and scored["mode"] == "DEMO"

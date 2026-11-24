@@ -230,5 +230,6 @@
   "readingPages": "阅读翻页",
   "readingPageEmpty": "该页没有段落。",
   "backToChapterStart": "返回章节开头",
-  "backToReading": "返回章节阅读"
+  "backToReading": "返回章节阅读",
+  "hintSource": "提示依据"
 }

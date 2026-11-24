@@ -230,5 +230,6 @@
   "readingPages": "Reading pages",
   "readingPageEmpty": "There are no passages on this page.",
   "backToChapterStart": "Back to the chapter start",
-  "backToReading": "Back to chapter reading"
+  "backToReading": "Back to chapter reading",
+  "hintSource": "Hint source"
 }
