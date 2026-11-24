@@ -710,6 +710,18 @@ export interface components {
             mode: "DEMO" | "LOCAL" | "API";
             /** Hints */
             hints: number;
+            /** Kind */
+            kind?: ("mcq" | "short_answer") | null;
+            /**
+             * Completed
+             * @default 0
+             */
+            completed: number;
+            /**
+             * Total
+             * @default 0
+             */
+            total: number;
             question: components["schemas"]["StudentQuestion"] | null;
         };
         /** Progress */
@@ -992,6 +1004,8 @@ export interface components {
              * @default false
              */
             use_test: boolean;
+            /** Kind */
+            kind?: ("mcq" | "short_answer") | null;
         };
         /** StudentOption */
         StudentOption: {

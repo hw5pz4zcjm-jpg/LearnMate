@@ -6,7 +6,9 @@ import { Button } from "./ui/button";
 import type { Locale, Messages } from "@/lib/i18n";
 import type { Topic } from "@/lib/topics";
 
-export function StartPractice({ topic, locale, messages }: { topic: Topic; locale: Locale; messages: Messages }) {
+export function StartPractice({ topic, kind, locale, messages }: {
+  topic: Topic; kind: "mcq" | "short_answer"; locale: Locale; messages: Messages;
+}) {
   const router = useRouter();
   const [error, setError] = useState(false);
   const [pending, setPending] = useState(false);
@@ -18,7 +20,7 @@ export function StartPractice({ topic, locale, messages }: { topic: Topic; local
       const response = await fetch("/api/sessions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ topic, locale }),
+        body: JSON.stringify({ topic, kind, locale }),
       });
       if (!response.ok) throw new Error();
       const session = await response.json();
@@ -30,9 +32,9 @@ export function StartPractice({ topic, locale, messages }: { topic: Topic; local
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="grid justify-items-start gap-3">
       <Button variant="default" disabled={pending} onClick={start}>
-        {pending ? messages.practiceLoading : messages.startPractice}
+        {pending ? messages.practiceLoading : messages.practiceStarts[kind]}
       </Button>
       {error && <span role="alert" className="text-sm text-muted-foreground">{messages.practiceUnavailable}</span>}
     </div>

@@ -11,6 +11,7 @@ export type Practice = components["schemas"]["PracticeSession"];
 
 export function PracticePanel({ session, messages, locale }: { session: Practice; messages: Messages; locale: Locale }) {
   const [question, setQuestion] = useState(session.question);
+  const [completed, setCompleted] = useState(session.completed);
   const [hints, setHints] = useState(session.hints);
   const [answer, setAnswer] = useState("");
   const [result, setResult] = useState<Attempt | null>(null);
@@ -63,6 +64,7 @@ export function PracticePanel({ session, messages, locale }: { session: Practice
 
   function advance() {
     if (!result) return;
+    setCompleted((count) => result.next_action === "clarify" ? count : Math.min(session.total, count + 1));
     setQuestion(result.next_question);
     setResult(null);
     setAnswer("");
@@ -73,7 +75,12 @@ export function PracticePanel({ session, messages, locale }: { session: Practice
   const correctOption = question?.options.find((item) => item.id === result?.correct_option);
   return (
     <section className="surface grid gap-5 p-5 sm:p-7 enter">
-      {session.is_test && <p className="mode-pill">{messages.testPractice}</p>}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        {session.is_test && <p className="mode-pill">{messages.testPractice}</p>}
+        <p className="text-sm text-muted-foreground">
+          {session.kind ? messages[session.kind] : messages.legacyPractice} · {messages.practiceCount} {completed}/{session.total}
+        </p>
+      </div>
       {question ? (
         <form className="grid gap-4" onSubmit={submit}>
           <h2 className="text-xl font-semibold">{question.prompt}</h2>
@@ -117,7 +124,7 @@ export function PracticePanel({ session, messages, locale }: { session: Practice
           </Button>
         </section>
       )}
-      {!question && <Link className="text-primary underline" href={"/learn/" + session.topic}>{messages[session.topic]}</Link>}
+      {!question && <Link className="text-primary underline" href={"/learn/" + session.topic + "?view=" + (session.kind ?? "overview")}>{messages[session.topic]}</Link>}
     </section>
   );
 }

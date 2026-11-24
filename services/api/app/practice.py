@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -30,6 +30,7 @@ class StartPractice(BaseModel):
     topic: Topic
     locale: Locale = "zh"
     use_test: bool = False
+    kind: Literal["mcq", "short_answer"] | None = None
 
 
 class PracticeSession(BaseModel):
@@ -39,6 +40,9 @@ class PracticeSession(BaseModel):
     is_test: bool
     mode: ModelMode
     hints: int
+    kind: Literal["mcq", "short_answer"] | None = None
+    completed: int = 0
+    total: int = 0
     question: StudentQuestion | None
 
 
@@ -79,13 +83,14 @@ class HistoryItem(BaseModel):
     result: AttemptResult
 
 
-def bank_questions(db: Database, version: str, topic: Topic) -> list[PracticeQuestion]:
+def bank_questions(db: Database, version: str, topic: Topic, kind: str | None = None) -> list[PracticeQuestion]:
     if version == TEST_VERSION:
-        return FIXTURES[topic]
+        return [item for item in FIXTURES[topic] if kind is None or item.kind == kind]
     rows = db.scalars(text("""
         SELECT payload FROM questions WHERE version = :version AND topic = :topic ORDER BY id
     """), {"version": version, "topic": topic})
-    return [Question.model_validate(row) for row in rows]
+    questions = [Question.model_validate(row) for row in rows]
+    return [item for item in questions if kind is None or item.kind == kind]
 
 
 def check_student(db: Database, user: CurrentUser) -> None:
@@ -102,12 +107,15 @@ def get_session(db: Database, user_id: UUID, session_id: UUID, settings: Setting
     return row
 
 
-def view_session(row, questions: list[PracticeQuestion], settings: Settings, locale: Locale | None = None):
+def view_session(db: Database, row, questions: list[PracticeQuestion], settings: Settings, locale: Locale | None = None):
     question = next((item for item in questions if item.id == row["question_id"]), None)
     version = row["bank_version"]
     return PracticeSession(
         id=row["id"], topic=row["topic"], version=version, is_test=version == TEST_VERSION,
         mode="DEMO" if version == TEST_VERSION else settings.model_mode, hints=row["hints"],
+        kind=row["kind"], total=len(questions), completed=db.scalar(text(
+            "SELECT count(DISTINCT question_id) FROM attempts WHERE session_id = :id"
+        ), {"id": row["id"]}) or 0,
         question=student_question(question, version, locale or row["locale"]) if question else None,
     )
 
@@ -123,23 +131,24 @@ def start_practice(payload: StartPractice, db: Database, user: CurrentUser, requ
         version = TEST_VERSION
     if version is None:
         raise HTTPException(404, "No published questions are available")
-    questions = bank_questions(db, version, payload.topic)
+    questions = bank_questions(db, version, payload.topic, payload.kind)
     if not questions:
         raise HTTPException(404, "No questions are available for this topic")
     row = db.execute(text("""
         SELECT * FROM learning_sessions
         WHERE user_id = :user AND topic = :topic AND bank_version = :version AND question_id IS NOT NULL
+          AND kind IS NOT DISTINCT FROM :kind
         ORDER BY updated_at DESC LIMIT 1
-    """), {"user": user.id, "topic": payload.topic, "version": version}).mappings().first()
+    """), {"user": user.id, "topic": payload.topic, "version": version, "kind": payload.kind}).mappings().first()
     if row is None:
         first = next((item for item in questions if item.difficulty == "standard"), questions[0])
         row = db.execute(text("""
-            INSERT INTO learning_sessions (id, user_id, topic, bank_version, locale, question_id)
-            VALUES (:id, :user, :topic, :version, :locale, :question)
+            INSERT INTO learning_sessions (id, user_id, topic, bank_version, locale, question_id, kind)
+            VALUES (:id, :user, :topic, :version, :locale, :question, :kind)
             RETURNING *
         """), {"id": uuid4(), "user": user.id, "topic": payload.topic, "version": version,
-               "locale": payload.locale, "question": first.id}).mappings().one()
-    result = view_session(row, questions, settings, payload.locale)
+               "locale": payload.locale, "question": first.id, "kind": payload.kind}).mappings().one()
+    result = view_session(db, row, questions, settings, payload.locale)
     db.commit()
     return result
 
@@ -153,7 +162,7 @@ def recent_sessions(db: Database, user: CurrentUser, request: Request):
           AND (:allow_tests OR bank_version != :test_version)
         ORDER BY updated_at DESC, id DESC LIMIT 6
     """), {"user": user.id, "allow_tests": settings.test_practice_available, "test_version": TEST_VERSION}).mappings()
-    return [view_session(row, bank_questions(db, row["bank_version"], row["topic"]), settings)
+    return [view_session(db, row, bank_questions(db, row["bank_version"], row["topic"], row["kind"]), settings)
             for row in rows]
 
 
@@ -162,7 +171,7 @@ def practice_session(session_id: UUID, db: Database, user: CurrentUser, request:
     require_role(user, "student")
     settings = request.app.state.settings
     row = get_session(db, user.id, session_id, settings)
-    return view_session(row, bank_questions(db, row["bank_version"], row["topic"]), settings, locale)
+    return view_session(db, row, bank_questions(db, row["bank_version"], row["topic"], row["kind"]), settings, locale)
 
 
 @router.post("/sessions/{session_id}/hint", response_model=PracticeHint, dependencies=[Depends(verify_origin)])
@@ -211,7 +220,7 @@ def attempt(payload: SubmitAnswer, db: Database, user: CurrentUser, request: Req
 
     version, topic = row["bank_version"], row["topic"]
     locale = payload.locale or row["locale"]
-    questions = bank_questions(db, version, topic)
+    questions = bank_questions(db, version, topic, row["kind"])
     question = next((item for item in questions if item.id == payload.question_id), None)
     if question is None:
         raise HTTPException(409, "Question is no longer available")

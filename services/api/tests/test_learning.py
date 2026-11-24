@@ -90,3 +90,27 @@ def test_correct_advances_and_short_answer_uses_rubric(practice_settings):
         answer = "Compare predicted classes with ground truth labels to compute accuracy."
         scored = submit(client, state["id"], question["id"], answer).json()
         assert scored["criteria"] and scored["score"] == 100 and scored["mode"] == "DEMO"
+
+
+def test_explicit_types_stay_separate_and_resume(practice_settings):
+    with TestClient(create_app(practice_settings), base_url=ORIGIN) as client:
+        login(client, "student-a")
+        mcq = post(client, "/api/sessions", topic="evaluation", kind="mcq", use_test=True).json()
+        short = post(client, "/api/sessions", topic="evaluation", kind="short_answer", use_test=True).json()
+        assert mcq["id"] != short["id"]
+        assert mcq["kind"] == "mcq" and short["kind"] == "short_answer"
+        current = mcq["question"]
+        for _ in range(3):
+            assert current["kind"] == "mcq"
+            result = submit(client, mcq["id"], current["id"], "a").json()
+            current = result["next_question"]
+            if current is None:
+                break
+        assert current is None
+        restored = client.get("/api/sessions/" + short["id"]).json()
+        assert restored["question"]["kind"] == "short_answer"
+        resumed = post(client, "/api/sessions", topic="evaluation", kind="short_answer", use_test=True).json()
+        assert resumed["id"] == short["id"]
+        result = submit(client, short["id"], restored["question"]["id"],
+                        "predicted classes compared against ground truth labels").json()
+        assert result["next_question"] is None

@@ -179,5 +179,24 @@
   "reviewDecisions": {
     "approved": "Approve",
     "needs_changes": "Request changes"
-  }
+  },
+  "learningModes": "Learning mode",
+  "learningViews": {
+    "overview": "Overview",
+    "mcq": "Multiple choice",
+    "short_answer": "Short answer",
+    "materials": "Course material"
+  },
+  "chooseActivity": "Choose how to practice",
+  "practiceStarts": {
+    "mcq": "Start multiple choice",
+    "short_answer": "Start short answer"
+  },
+  "practiceDescriptions": {
+    "mcq": "Select one answer, then check your feedback and source. Recommendations stay within multiple-choice questions.",
+    "short_answer": "Explain the concept in your own words and receive feedback for each rubric item. Recommendations stay within short-answer questions."
+  },
+  "readBeforePractice": "Read and search the original course material before practicing.",
+  "practiceCount": "Completed",
+  "legacyPractice": "Mixed practice"
 }

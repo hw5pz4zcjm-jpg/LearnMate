@@ -4,6 +4,7 @@ test("student finds a source and teacher can view indexed materials", async ({ p
   await page.goto("/");
   await page.getByRole("button", { name: "学生 A", exact: true }).click();
   await page.getByRole("link", { name: "文本预处理" }).click();
+  await page.getByRole("link", { name: "课程资料", exact: true }).first().click();
   await page.getByRole("textbox", { name: "搜索课程原文" }).fill("子词");
   await page.getByRole("button", { name: "检索", exact: true }).click();
   const citation = page.locator('a[href*="github.com/huggingface/course/blob/"]').first();

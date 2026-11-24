@@ -40,7 +40,7 @@ export default async function Dashboard() {
           <h2 className="section-heading">{messages.resumeTitle}</h2>
           {sessions.data.map((session) => (
             <Link className="text-primary underline" href={"/practice/" + session.id} key={session.id}>
-              {messages[session.topic]}{session.is_test ? " · " + messages.testPractice : ""}
+              {messages[session.topic]} · {session.kind ? messages[session.kind] : messages.legacyPractice}{session.is_test ? " · " + messages.testPractice : ""}
             </Link>
           ))}
         </section>

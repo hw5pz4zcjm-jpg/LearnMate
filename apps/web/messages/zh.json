@@ -179,5 +179,24 @@
   "reviewDecisions": {
     "approved": "通过",
     "needs_changes": "需要修改"
-  }
+  },
+  "learningModes": "学习方式",
+  "learningViews": {
+    "overview": "课程概览",
+    "mcq": "选择题",
+    "short_answer": "简答题",
+    "materials": "课程资料"
+  },
+  "chooseActivity": "选择练习方式",
+  "practiceStarts": {
+    "mcq": "开始选择题",
+    "short_answer": "开始简答题"
+  },
+  "practiceDescriptions": {
+    "mcq": "选择一个正确选项，提交后查看解析与原文。后续练习只推荐选择题。",
+    "short_answer": "用自己的话解释概念，提交后按评分标准逐项反馈。后续练习只推荐简答题。"
+  },
+  "readBeforePractice": "阅读与检索课程原文，准备好后开始练习。",
+  "practiceCount": "已完成",
+  "legacyPractice": "综合练习"
 }
