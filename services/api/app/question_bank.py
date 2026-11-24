@@ -96,14 +96,17 @@ class StudentQuestion(BaseModel):
     options: list[StudentOption]
 
 
-def student_question(question: PracticeQuestion, version: str, locale: Locale) -> StudentQuestion:
+def student_question(question: PracticeQuestion, version: str, locale: Locale, *, order_seed: str = "") -> StudentQuestion:
+    choices = sorted(question.options, key=lambda option: sha256(
+        f"{version}:{question.id}:{order_seed}:{option.id}".encode()
+    ).digest())
     return StudentQuestion(
         id=question.id,
         version=version,
         kind=question.kind,
         difficulty=question.difficulty,
         prompt=getattr(question.prompt, locale),
-        options=[StudentOption(id=o.id, text=getattr(o.text, locale)) for o in question.options],
+        options=[StudentOption(id=o.id, text=getattr(o.text, locale)) for o in choices],
     )
 
 

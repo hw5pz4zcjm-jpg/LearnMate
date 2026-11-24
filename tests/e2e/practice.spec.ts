@@ -13,13 +13,7 @@ test("student submits a test answer and resumes after reload", async ({ page }) 
   await expect(page.getByRole("heading", { name: "提示依据" })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("heading", { name: "提示依据" })).toBeVisible();
-  const answer = page.getByRole("radio").first();
-  const writing = page.getByRole("textbox", { name: "你的答案" });
-  if (await answer.isVisible()) {
-    await answer.check();
-  } else {
-    await writing.fill("Split the rare word into pieces in the vocabulary.");
-  }
+  await page.getByRole("radio", { name: /拆成已知子词|它在词表中有对应条目|文本单位/ }).check();
   await page.getByRole("button", { name: "提交答案" }).click();
   await expect(page.getByRole("heading", { name: "答题反馈" })).toBeVisible();
   await expect(page.getByText(/回答正确/)).toBeVisible();

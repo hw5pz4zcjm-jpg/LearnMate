@@ -126,7 +126,7 @@ def view_session(db: Database, row, questions: list[PracticeQuestion], settings:
         kind=row["kind"], total=len(questions), completed=db.scalar(text(
             "SELECT count(DISTINCT question_id) FROM attempts WHERE session_id = :id"
         ), {"id": row["id"]}) or 0,
-        question=student_question(question, version, locale or row["locale"]) if question else None,
+        question=student_question(question, version, locale or row["locale"], order_seed=str(row["id"])) if question else None,
         hint_evidence=question_evidence(db, question, locale or row["locale"])[:1] if question and row["hints"] else [],
     )
 
@@ -263,7 +263,7 @@ def attempt(payload: SubmitAnswer, db: Database, user: CurrentUser, request: Req
     following = next_question(questions, question, attempted | {question.id}, verdict.next_action)
     result = AttemptResult(
         **verdict.model_dump(), id=uuid4(), question_id=question.id, is_test=is_test, hints=row["hints"],
-        next_question=student_question(following, version, locale) if following else None,
+        next_question=student_question(following, version, locale, order_seed=str(payload.session_id)) if following else None,
         question_prompt=question.prompt,
         submitted_option=next((option.text for option in question.options if option.id == payload.answer), None),
     )
