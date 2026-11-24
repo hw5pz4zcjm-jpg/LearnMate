@@ -152,3 +152,5 @@ API8000、Web3100、本地模型8085继续运行。最新备份 backups/learnmat
 下一项有价值的工作是由真实教师逐模块核查讲义及30题候选并留署名审核，再收集独立学生作答和试用反馈。CH-02人工审核保持6/8；不伪造审核与教学效果。当前本地演示身份、轻量检索和小模型能力限制仍见 SUBMISSION_READINESS.md。恢复时先读本节及最新git log，不重做已通过的全部检查。
 
 OpenSpec已同步 modular-curriculum 并归档至 openspec/changes/archive/2026-11-25-ch-03-modular-learning；14项主规格严格校验通过。Git暂存的两个课程版本共42个讲义/题库文件哈希均与冻结清单一致。
+
+本轮已验证实现提交：ca2fde3（source-grounded modules to learning and assessment）。规格已归档，后续先进行实际内容审核和学生试用，不重复构建同一模块。
