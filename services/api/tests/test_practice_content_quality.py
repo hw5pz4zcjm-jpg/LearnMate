@@ -33,7 +33,7 @@ def test_public_catalog_is_usable_without_faking_local_review(practice_settings,
 
     bank = PublicBank.model_validate_json((ROOT / "datasets/public-course-bank.json").read_bytes())
     assert len(bank.questions) == 43
-    assert sum(q.source_kind == "upstream_quiz" for q in bank.questions) == 13
+    assert sum(q.source_kind == "upstream_quiz" for q in bank.questions) == 12
     assert bank.local_review == "pending"
     for q in bank.questions:
         assert q.explanation and q.hint and q.source_urls

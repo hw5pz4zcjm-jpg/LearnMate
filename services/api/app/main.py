@@ -13,6 +13,7 @@ from app.content import router as content_router
 from app.db import make_engine
 from app.evaluation_routes import router as evaluation_router
 from app.identity import router
+from app.learning_routes import router as learning_router
 from app.model_gateway import ModelMode
 from app.practice import router as practice_router
 from app.practice_review import router as practice_review_router
@@ -80,6 +81,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(router)
     app.include_router(content_router)
+    app.include_router(learning_router)
     app.include_router(practice_router)
     app.include_router(practice_review_router)
     app.include_router(evaluation_router)

@@ -23,7 +23,7 @@ export async function CourseReader({ topic, locale, messages, material, page }: 
   );
 
   function href(id: string, nextPage = 1) {
-    return "/learn/" + topic + "?" + new URLSearchParams({ view: "materials", material: id, page: String(nextPage) });
+    return "/learn/" + topic + "?" + new URLSearchParams({ view: "materials", material: id, page: String(nextPage), library: "1" });
   }
 
   const totalPages = Math.ceil((result.data?.total ?? 0) / pageSize);

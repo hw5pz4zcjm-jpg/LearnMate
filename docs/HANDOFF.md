@@ -134,3 +134,21 @@
 本轮数据库备份：backups/learnmate-20261125-014128-e68ea16c.dump，650518字节。OpenSpec已同步至 practice-session-review 并归档为2026-11-25-ch-03-continuous-practice。
 
 本轮已验证实现提交：58b24e4（continuous course practice and grounded session reports）。上游原始文件已设置 -text 保留字节，并核对 Git 暂存区内的题源及许可哈希。
+
+## 2026-11-25 模块化学习交接（当前状态）
+
+本轮 change 为 ch-03-modular-learning。当前 nlp-foundations-v2 + public-hf-course-v4，旧课程v1及旧题库/会话保留。10个双语模块（预处理3、分类4、评估3）串起目标、讲解、手算例题、误区、自查、对应原文及限定选择题检测。43题全部唯一归属；短答独立，评分为参考，不计模块通过。16份固定原文共859检索段；模块阅读按26段固定范围保留代码，不用检索碎片拼接讲义。
+
+关键路径：学生 → /learn/preprocessing → 词元、词表与输入ID → 原文 → 已读 → 3题模块检测 → 报告 → 返回讲义或建议继续。每题可返回其所属模块。阅读和检测隔离保存；最近完整检测≥80且已读才完成，错题子集满分不替代整组成绩。教师可预览讲义，不写学生进度。
+
+新增 app/curriculum.py、learning_routes.py、0013迁移、20份双语讲义及冻结清单、Markdown组件和模块页；practice/report保留模块与版本。启动脚本增加 python -m app.curriculum。新依赖仅 react-markdown10.1.0、remark-gfm4.0.1（MIT），不执行MDX。课程内容使用 -text 保留哈希，注册后冻结。
+
+准确性修正：中文原文隐藏状态/模型头混淆用讲义显式纠正；中文基础模型题范围补齐；检查点兼容题改为有条件的课程改编；上游原题逐选项解析核对固定源文件；原文重复代码标记及行号残留只在显示层清除。当前公开题为12上游+31改编，人工审核待完成。只读审查所发现的题干范围问题已用失败/通过回归解决。
+
+最终 pytest35/35、Ruff、ESLint、生产构建通过。本轮全量Playwright13/13通过，最终版本再定向2/2模块场景通过。截图 .cache/module-lesson-mobile.png 和 desktop.png。UI固定答案不代表模型性能。测试夹具只重置 learnmate_test 的演示学生数据，修复重复运行受上次测试残留影响的问题。
+
+API8000、Web3100、本地模型8085继续运行。最新备份 backups/learnmate-20261125-023805-463c2f2f.dump，754499字节。本轮未付费、未公开发布、未清理用户数据。代码提交及OpenSpec归档记录见本节后续。
+
+下一项有价值的工作是由真实教师逐模块核查讲义及30题候选并留署名审核，再收集独立学生作答和试用反馈。CH-02人工审核保持6/8；不伪造审核与教学效果。当前本地演示身份、轻量检索和小模型能力限制仍见 SUBMISSION_READINESS.md。恢复时先读本节及最新git log，不重做已通过的全部检查。
+
+OpenSpec已同步 modular-curriculum 并归档至 openspec/changes/archive/2026-11-25-ch-03-modular-learning；14项主规格严格校验通过。Git暂存的两个课程版本共42个讲义/题库文件哈希均与冻结清单一致。

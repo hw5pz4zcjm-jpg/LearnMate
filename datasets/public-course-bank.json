@@ -1,8 +1,8 @@
 {
-  "version": "public-hf-course-v2",
+  "version": "public-hf-course-v4",
   "license": "Apache-2.0",
   "local_review": "pending",
-  "description": "Upstream single-answer quiz questions and 30 course-adapted exercises; exact counts are computed from this file. Local human review is not claimed.",
+  "description": "12 source-quiz MCQs with two corrected Chinese translations, and 31 course-adapted exercises. Local human review remains pending.",
   "sources": [
     {
       "file": "chapters_en_chapter2_9.mdx",
@@ -44,7 +44,7 @@
       "kind": "mcq",
       "prompt": {
         "en": "What is the order of the language modeling pipeline?",
-        "zh": "自然语言处理流程的顺序是什么？"
+        "zh": "语言模型将文本编码为输入，并把预测词元还原成文本时，流程应是什么？"
       },
       "options": [
         {
@@ -118,7 +118,7 @@
       "kind": "mcq",
       "prompt": {
         "en": "How many dimensions does the tensor output by the base Transformer model have, and what are they?",
-        "zh": "Transformer 模型的输出有的张量多少个维度，每个维度分别是什么？"
+        "zh": "本课基础 Transformer 模型输出的隐藏状态张量有几个维度，分别是什么？"
       },
       "options": [
         {
@@ -498,8 +498,8 @@
       "difficulty": "standard",
       "kind": "mcq",
       "prompt": {
-        "en": "Is there something wrong with the following code?\n\nfrom transformers import AutoTokenizer, AutoModel\n\ntokenizer = AutoTokenizer.from_pretrained(\"bert-base-cased\")\nmodel = AutoModel.from_pretrained(\"gpt2\")\n\nencoded = tokenizer(\"Hey!\", return_tensors=\"pt\")\nresult = model(**encoded)",
-        "zh": "下面的代码有什么错误吗？\n\nfrom transformers import AutoTokenizer, AutoModel\n\ntokenizer = AutoTokenizer.from_pretrained(\"bert-base-cased\")\nmodel = AutoModel.from_pretrained(\"gpt2\")\n\nencoded = tokenizer(\"Hey!\", return_tensors=\"pt\")\nresult = model(**encoded)"
+        "en": "In the code below, why should the BERT tokenizer not be paired directly with GPT-2?\n\nfrom transformers import AutoTokenizer, AutoModel\n\ntokenizer = AutoTokenizer.from_pretrained(\"bert-base-cased\")\nmodel = AutoModel.from_pretrained(\"gpt2\")\n\nencoded = tokenizer(\"Hey!\", return_tensors=\"pt\")\nresult = model(**encoded)",
+        "zh": "下面代码把 BERT 分词器直接配给 GPT-2，哪个判断正确？\n\nfrom transformers import AutoTokenizer, AutoModel\n\ntokenizer = AutoTokenizer.from_pretrained(\"bert-base-cased\")\nmodel = AutoModel.from_pretrained(\"gpt2\")\n\nencoded = tokenizer(\"Hey!\", return_tensors=\"pt\")\nresult = model(**encoded)"
       },
       "options": [
         {
@@ -512,8 +512,8 @@
         {
           "id": "b",
           "text": {
-            "en": "The tokenizer and model should always be from the same checkpoint.",
-            "zh": "Tokenizer 和模型应该来自相同的 checkpoint。"
+            "en": "The tokenizer vocabulary and configuration must be compatible with the model; this BERT/GPT-2 pairing is not.",
+            "zh": "分词器词表与配置必须和模型兼容；这里的 BERT/GPT-2 组合不匹配。"
           }
         },
         {
@@ -526,8 +526,8 @@
       ],
       "correct_option": "b",
       "explanation": {
-        "en": "The tokenizer and model should always be from the same checkpoint. — Right!",
-        "zh": "Tokenizer 和模型应该来自相同的 checkpoint。 — 对！"
+        "en": "Token IDs depend on vocabulary, normalization and special tokens. The model needs compatible inputs. A matching checkpoint is a safe default, but compatible tokenizers can be shared across checkpoints.",
+        "zh": "词元 ID 的含义由词表、归一化和特殊词元配置决定，必须与模型训练输入兼容。使用配套检查点是稳妥默认做法，但不同检查点也可能共享兼容分词器。"
       },
       "option_explanations": {
         "a": {
@@ -535,8 +535,8 @@
           "zh": "将一个模型与一个在不同 checkpoint 训练的 tokenizer 耦合在一起并不是一个好主意。模型没有在这个这个 tokenizer 上训练来理解 tokenizer 的输出，因此模型的输出(如果它可以运行的话)会是错乱的。"
         },
         "b": {
-          "en": "Right!",
-          "zh": "对！"
+          "en": "Token IDs depend on vocabulary, normalization and special tokens. The model needs compatible inputs. A matching checkpoint is a safe default, but compatible tokenizers can be shared across checkpoints.",
+          "zh": "词元 ID 的含义由词表、归一化和特殊词元配置决定，必须与模型训练输入兼容。使用配套检查点是稳妥默认做法，但不同检查点也可能共享兼容分词器。"
         },
         "c": {
           "en": "It's true that every model input needs to be a batch. However, truncating or padding this sequence wouldn't necessarily make sense as there is only one of it, and those are techniques to batch together a list of sentences.",
@@ -547,23 +547,13 @@
         "en": "Check whether model weights and tokenizer vocabulary were designed to work together.",
         "zh": "检查模型权重与分词器词表是否彼此匹配。"
       },
-      "source_kind": "upstream_quiz",
+      "source_kind": "course_adapted",
       "source_urls": {
-        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/9.mdx#L224-L252",
-        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/zh-CN/chapter2/8.mdx#L239-L266"
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L157-L157",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L157-L157"
       },
-      "source_excerpts": {
-        "en": {
-          "body": "Right!",
-          "start": 224,
-          "end": 252
-        },
-        "zh": {
-          "body": "对！",
-          "start": 239,
-          "end": 266
-        }
-      }
+      "source_excerpts": {},
+      "evidence_id": "7da5f8c1f4eaa43d324776ee"
     },
     {
       "id": "hf-c3-q2",

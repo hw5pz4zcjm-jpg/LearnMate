@@ -39,6 +39,7 @@ export function PracticeReport({ report, messages, locale }: { report: Report; m
       <section className="surface report-hero enter">
         <div className="grid gap-3">
           <p className="text-xs font-medium tracking-widest text-primary">{messages.roundCompleted}</p>
+          {report.module_title && <p className="text-sm font-medium">{report.module_title[locale]}</p>}
           <h2 className="text-2xl font-semibold tracking-tight">{summary}</h2>
           <p className="max-w-2xl text-sm leading-7 text-muted-foreground">{messages.reportScope}</p>
           {report.is_test && <p className="mode-pill w-fit">{messages.testPractice}</p>}
@@ -111,12 +112,16 @@ export function PracticeReport({ report, messages, locale }: { report: Report; m
                 <span className="font-medium">{messages.correctAnswer} · </span>{item.correct_answer[locale]}
               </p>}
               <PracticeFeedback result={item.result} messages={messages} locale={locale} />
+              {item.learning_url && <Link className="text-sm text-primary underline" href={item.learning_url}>{messages.reviewLearningSection}</Link>}
             </div>
           </details>
         ))}
       </section>
+      {report.next_module && report.next_module.id !== report.module_id && <Link className="surface p-5 text-sm text-primary" href={report.next_module.url}>
+        {messages.nextLearningModule} · {report.next_module.title} ↗
+      </Link>}
       <div className="flex flex-wrap gap-5 text-sm text-primary">
-        <Link className="underline" href={"/learn/" + report.topic + "?view=" + (report.kind ?? "overview")}>{messages.backToCourse}</Link>
+        <Link className="underline" href={report.learning_url ?? ("/learn/" + report.topic + "?view=" + (report.kind ?? "overview"))}>{report.learning_url ? messages.returnToModule : messages.backToCourse}</Link>
         <Link className="underline" href="/history">{messages.history}</Link>
       </div>
     </div>

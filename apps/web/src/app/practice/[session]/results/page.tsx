@@ -19,7 +19,7 @@ export default async function ResultsPage({ params }: { params: Promise<{ sessio
   return (
     <Shell user={user.data} section={messages.practiceReport}>
       {report.data && <Link className="w-fit text-sm text-primary underline"
-        href={"/learn/" + report.data.topic + "?view=" + (report.data.kind ?? "overview")}>{messages.backToCourse}</Link>}
+        href={report.data.learning_url ?? ("/learn/" + report.data.topic + "?view=" + (report.data.kind ?? "overview"))}>{report.data.learning_url ? messages.returnToModule : messages.backToCourse}</Link>}
       <h1 className="text-3xl font-semibold tracking-tight">{messages.practiceReport}</h1>
       {report.data ? <PracticeReport report={report.data} locale={locale} messages={messages} />
         : <StatusPanel message={report.status === 403 ? messages.forbidden : messages.unavailable} />}

@@ -1,6 +1,7 @@
 import Form from "next/form";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { CourseModules } from "@/components/course-modules";
 import { CourseReader } from "@/components/course-reader";
 import { CourseSearchButton } from "@/components/course-search";
 import { Shell, StatusPanel } from "@/components/shell";
@@ -15,7 +16,7 @@ type View = "overview" | "mcq" | "short_answer" | "materials";
 const views: View[] = ["overview", "mcq", "short_answer", "materials"];
 type Props = {
   params: Promise<{ topic: string }>;
-  searchParams: Promise<{ q?: string | string[]; view?: string; material?: string; page?: string }>;
+  searchParams: Promise<{ q?: string | string[]; view?: string; material?: string; page?: string; library?: string }>;
 };
 
 export default async function LearnTopic({ params, searchParams }: Props) {
@@ -61,7 +62,8 @@ export default async function LearnTopic({ params, searchParams }: Props) {
           </nav>
           {view === "overview" && (
             <section className="grid gap-5 enter">
-              <h2 className="section-heading">{messages.chooseActivity}</h2>
+              <CourseModules topic={topic} locale={locale} messages={messages} />
+              <h2 className="section-heading mt-3">{messages.topicPractice}</h2>
               <div className="grid gap-4 sm:grid-cols-2">
                 {(["mcq", "short_answer"] as const).map((kind) => (
                   <article className="surface activity-card" key={kind}>
@@ -109,7 +111,13 @@ export default async function LearnTopic({ params, searchParams }: Props) {
                   ))}
                 </div>
               </div>
-              {!q && <CourseReader topic={topic} locale={locale} messages={messages} material={search.material} page={page} />}
+              {!q && <>
+                <CourseModules topic={topic} locale={locale} messages={messages} />
+                <details className="surface p-5" open={search.library === "1"}>
+                  <summary className="cursor-pointer text-sm text-muted-foreground">{messages.sourceLibrary}</summary>
+                  <div className="mt-5"><CourseReader topic={topic} locale={locale} messages={messages} material={search.material} page={page} /></div>
+                </details>
+              </>}
               {q && <Link className="w-fit text-sm text-primary underline" href={route + "?view=materials"}>{messages.backToReading}</Link>}
               {result && (result.data === null ? <StatusPanel message={messages.unavailable} />
                 : !result.data.length ? <p className="surface status-panel" role="status">{messages.noEvidence}</p>

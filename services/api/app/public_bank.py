@@ -87,14 +87,28 @@ def verify_upstream(bank: PublicBank) -> None:
             if not block:
                 raise ValueError("Missing upstream question choices")
             original = []
+            explanations = []
             for obj in re.findall(r"\{([^{}]*)\}", block[1], re.S):
                 choice = re.search(r'text:\s*("(?:\\.|[^"\\])*")', obj)
                 if choice:
                     label = html.unescape(re.sub(r"<[^>]+>", "", json.loads(choice[1]))).strip()
                     original.append((label, bool(re.search(r"correct:\s*true", obj))))
+                    explanation = re.search(r'explain:\s*("(?:\\.|[^"\\])*")', obj)
+                    if not explanation:
+                        raise ValueError("Missing upstream explanation")
+                    explanations.append(html.unescape(re.sub(r"<[^>]+>", "", json.loads(explanation[1]))).strip())
             expected = [(getattr(o.text, locale), o.id == question.correct_option) for o in question.options]
             if original != expected:
                 raise ValueError(f"Question differs from upstream answer key: {question.id}/{locale}")
+            for option, explanation in zip(question.options, explanations, strict=True):
+                stored = question.option_explanations.get(option.id)
+                if stored is None or getattr(stored, locale) != explanation:
+                    raise ValueError(f"Upstream explanation mismatch: {question.id}/{locale}")
+            correct_index = next(i for i, option in enumerate(question.options) if option.id == question.correct_option)
+            excerpt = question.source_excerpts.get(locale)
+            if excerpt is None or excerpt.body != explanations[correct_index]:
+                raise ValueError("Upstream source explanation mismatch")
+
 
 
 def import_public_bank(db: Session, bank: PublicBank) -> int:

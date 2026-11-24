@@ -6,6 +6,7 @@ test("student reads chapters, turns pages, and changes source language", async (
   await page.getByRole("button", { name: "学生 A", exact: true }).click();
   await page.getByRole("link", { name: "文本预处理", exact: true }).click();
   await page.getByRole("link", { name: "课程资料", exact: true }).first().click();
+  await page.getByText("查看全部原始资料（资料库）", { exact: true }).click();
   await expect(page.getByRole("heading", { name: "章节目录" })).toBeVisible();
   const first = page.locator(".evidence-card").first();
   const firstText = await first.textContent();

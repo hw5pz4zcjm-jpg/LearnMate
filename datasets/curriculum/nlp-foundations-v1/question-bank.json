@@ -1,0 +1,2474 @@
+{
+  "version": "public-hf-course-v3",
+  "license": "Apache-2.0",
+  "local_review": "pending",
+  "description": "12 original course MCQs (one corrected Chinese translation) and 31 course-adapted exercises. Local human review remains pending.",
+  "sources": [
+    {
+      "file": "chapters_en_chapter2_9.mdx",
+      "revision": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+      "path": "chapters/en/chapter2/9.mdx",
+      "sha256": "6759f6e2c84fcb35571b8797630c471111369fd3d4f2a33ebffd10ea24831c95"
+    },
+    {
+      "file": "chapters_zh-CN_chapter2_8.mdx",
+      "revision": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+      "path": "chapters/zh-CN/chapter2/8.mdx",
+      "sha256": "d98a7b71fae4a83e64ab04ba155f8a5561c3ae5c09ef4878df5570fd47da5dde"
+    },
+    {
+      "file": "quiz_chapter3_en_pinned.mdx",
+      "revision": "be9d37616499cdf4305b8b883746887445c8416d",
+      "path": "chapters/en/chapter3/6.mdx",
+      "sha256": "913635db678abcf9f79f84eb5024f1fe49063510e76c8873670e92549e038552"
+    },
+    {
+      "file": "chapters_zh-CN_chapter3_6.mdx",
+      "revision": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+      "path": "chapters/zh-CN/chapter3/6.mdx",
+      "sha256": "f05ae0051c0fe12c2ed435d99f082d3dc57156361f96a137bc3ba9a819ad48aa"
+    },
+    {
+      "file": "chapters_en_chapter3_3.mdx",
+      "revision": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+      "path": "chapters/en/chapter3/3.mdx",
+      "sha256": "b3650e24ef8218a031234beaf3c8e7ed9870a1a73a44b73cc31c76466212ffd0"
+    }
+  ],
+  "questions": [
+    {
+      "id": "hf-c2-q1",
+      "topic": "preprocessing",
+      "concept_id": "hf-c2-q1",
+      "difficulty": "standard",
+      "kind": "mcq",
+      "prompt": {
+        "en": "What is the order of the language modeling pipeline?",
+        "zh": "语言模型将文本编码为输入，并把预测词元还原成文本时，流程应是什么？"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "First, the model, which handles text and returns raw predictions. The tokenizer then makes sense of these predictions and converts them back to text when needed.",
+            "zh": "首先是模型它处理文本并返回原始预测。然后 tokenizer 会对这些预测进行解释，并在将它们转换回文本"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "First, the tokenizer, which handles text and returns IDs. The model handles these IDs and outputs a prediction, which can be some text.",
+            "zh": "首先 Tokenizer 处理文本并返回 id。模型根据这些 id 并输出预测，可以是一些文本。"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "The tokenizer handles text and returns IDs. The model handles these IDs and outputs a prediction. The tokenizer can then be used once again to convert these predictions back to some text.",
+            "zh": "Tokenizer 处理文本并返回 id。模型处理这些 id 并输出一个预测。然后可以再次使用 tokenizer 将这些预测转换回某些文本。"
+          }
+        }
+      ],
+      "correct_option": "c",
+      "explanation": {
+        "en": "The tokenizer handles text and returns IDs. The model handles these IDs and outputs a prediction. The tokenizer can then be used once again to convert these predictions back to some text. — The tokenizer can be used for both tokenizing and de-tokenizing.",
+        "zh": "Tokenizer 处理文本并返回 id。模型处理这些 id 并输出一个预测。然后可以再次使用 tokenizer 将这些预测转换回某些文本。 — 正确！Tokenizer 可以用于 id 与文本的相互转换。"
+      },
+      "option_explanations": {
+        "a": {
+          "en": "The model cannot understand text! The tokenizer must first tokenize the text and convert it to IDs so that it is understandable by the model.",
+          "zh": "模型不能直接理解文本！必须首先使用 tokenizer 将文本转换为 id，之后才可以输入给模型。"
+        },
+        "b": {
+          "en": "The model's prediction cannot be text straight away. The tokenizer has to be used in order to convert the prediction back to text!",
+          "zh": "该模型的预测结果是 id 而不是文本。必须使用 tokenizer 才可以将预测转换回文本！"
+        },
+        "c": {
+          "en": "The tokenizer can be used for both tokenizing and de-tokenizing.",
+          "zh": "正确！Tokenizer 可以用于 id 与文本的相互转换。"
+        }
+      },
+      "hint": {
+        "en": "Trace text, numeric inputs, model output, and the return to readable text.",
+        "zh": "依次追踪文本、数字输入、模型输出与可读文本之间的转换。"
+      },
+      "source_kind": "upstream_quiz",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/9.mdx#L12-L30",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/zh-CN/chapter2/8.mdx#L12-L29"
+      },
+      "source_excerpts": {
+        "en": {
+          "body": "The tokenizer can be used for both tokenizing and de-tokenizing.",
+          "start": 12,
+          "end": 30
+        },
+        "zh": {
+          "body": "正确！Tokenizer 可以用于 id 与文本的相互转换。",
+          "start": 12,
+          "end": 29
+        }
+      }
+    },
+    {
+      "id": "hf-c2-q2",
+      "topic": "classification",
+      "concept_id": "hf-c2-q2",
+      "difficulty": "standard",
+      "kind": "mcq",
+      "prompt": {
+        "en": "How many dimensions does the tensor output by the base Transformer model have, and what are they?",
+        "zh": "Transformer 模型的输出有的张量多少个维度，每个维度分别是什么？"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "2: The sequence length and the batch size",
+            "zh": "2 个维度，分别是：序列长度(Sequence Length)和批次大小(Batch Size)"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "2: The sequence length and the hidden size",
+            "zh": "2 个维度，分别是：序列长度(Sequence Length)和隐藏层大小(Hidden Size)"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "3: The sequence length, the batch size, and the hidden size",
+            "zh": "3 个维度，分别是：序列长度(Sequence Length)、批次大小(Batch Size)和隐藏层大小(Hidden Size)"
+          }
+        }
+      ],
+      "correct_option": "c",
+      "explanation": {
+        "en": "3: The sequence length, the batch size, and the hidden size — Nicely done!",
+        "zh": "3 个维度，分别是：序列长度(Sequence Length)、批次大小(Batch Size)和隐藏层大小(Hidden Size) — 正确！"
+      },
+      "option_explanations": {
+        "a": {
+          "en": "False! The tensor output by the model has a third dimension: hidden size.",
+          "zh": "错！该模型的张量输出还具有第三个维度：隐藏层大小(Hidden Size)。"
+        },
+        "b": {
+          "en": "False! All Transformer models handle batches, even with a single sequence; that would be a batch size of 1!",
+          "zh": "错！所有 Transformer 模型都批量进行计算，即使是单个序列；那么也会有批次大小(Batch Size)的维度并且值为 1！"
+        },
+        "c": {
+          "en": "Nicely done!",
+          "zh": "正确！"
+        }
+      },
+      "hint": {
+        "en": "Account for multiple examples, positions in each example, and the representation of each position.",
+        "zh": "分别考虑一批样本、每个样本的位置，以及每个位置的表示。"
+      },
+      "source_kind": "upstream_quiz",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/9.mdx#L32-L50",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/zh-CN/chapter2/8.mdx#L31-L48"
+      },
+      "source_excerpts": {
+        "en": {
+          "body": "Nicely done!",
+          "start": 32,
+          "end": 50
+        },
+        "zh": {
+          "body": "正确！",
+          "start": 31,
+          "end": 48
+        }
+      }
+    },
+    {
+      "id": "hf-c2-q4",
+      "topic": "classification",
+      "concept_id": "hf-c2-q4",
+      "difficulty": "standard",
+      "kind": "mcq",
+      "prompt": {
+        "en": "What is a model head?",
+        "zh": "什么是模型头（Head 层）？"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "A component of the base Transformer network that redirects tensors to their correct layers",
+            "zh": "原始 Transformer 网络的一种组件，直接将张量(Tensors)输入到到正确的层"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Also known as the self-attention mechanism, it adapts the representation of a token according to the other tokens of the sequence",
+            "zh": "也称为自注意力(self-attention)机制，它会根据序列的其他 tokens 调整一个 token 的表示"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "An additional component, usually made up of one or a few layers, to convert the transformer predictions to a task-specific output",
+            "zh": "一个附加组件，通常由一个或几个层组成，用于将 Transformer 的预测转换为特定于任务的输出"
+          }
+        }
+      ],
+      "correct_option": "c",
+      "explanation": {
+        "en": "An additional component, usually made up of one or a few layers, to convert the transformer predictions to a task-specific output — That's right. Adaptation heads, also known simply as heads, come up in different forms: language modeling heads, question answering heads, sequence classification heads...",
+        "zh": "一个附加组件，通常由一个或几个层组成，用于将 Transformer 的预测转换为特定于任务的输出 — 没错。它的全名是 Adaptation Heads，也被简单地称为模型的头部，在不同的任务上有不同的形式：语言模型头，问题回答头，序列分类头．"
+      },
+      "option_explanations": {
+        "a": {
+          "en": "There's no such component.",
+          "zh": "不对！没有这样的组件。"
+        },
+        "b": {
+          "en": "The self-attention layer does contain attention \"heads,\" but these are not adaptation heads.",
+          "zh": "不对！自注意力层确实包含“注意力头”，但是和模型头并不是同一个概念。"
+        },
+        "c": {
+          "en": "That's right. Adaptation heads, also known simply as heads, come up in different forms: language modeling heads, question answering heads, sequence classification heads...",
+          "zh": "没错。它的全名是 Adaptation Heads，也被简单地称为模型的头部，在不同的任务上有不同的形式：语言模型头，问题回答头，序列分类头．"
+        }
+      },
+      "hint": {
+        "en": "Separate the base representation from the component that adapts it to a task.",
+        "zh": "区分基础表示与把表示适配到具体任务的组件。"
+      },
+      "source_kind": "upstream_quiz",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/9.mdx#L86-L104",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/zh-CN/chapter2/8.mdx#L83-L100"
+      },
+      "source_excerpts": {
+        "en": {
+          "body": "That's right. Adaptation heads, also known simply as heads, come up in different forms: language modeling heads, question answering heads, sequence classification heads...",
+          "start": 86,
+          "end": 104
+        },
+        "zh": {
+          "body": "没错。它的全名是 Adaptation Heads，也被简单地称为模型的头部，在不同的任务上有不同的形式：语言模型头，问题回答头，序列分类头．",
+          "start": 83,
+          "end": 100
+        }
+      }
+    },
+    {
+      "id": "hf-c2-q5",
+      "topic": "classification",
+      "concept_id": "hf-c2-q5",
+      "difficulty": "standard",
+      "kind": "mcq",
+      "prompt": {
+        "en": "What is an AutoModel?",
+        "zh": "什么是 AutoModel？"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "A model that automatically trains on your data",
+            "zh": "根据你的数据自动进行训练的模型"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "An object that returns the correct architecture based on the checkpoint",
+            "zh": "一个根据 checkpoint(检查点)返回模型体系结构的对象"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "A model that automatically detects the language used for its inputs to load the correct weights",
+            "zh": "一种可以自动检测输入语言来加载正确权重的模型"
+          }
+        }
+      ],
+      "correct_option": "b",
+      "explanation": {
+        "en": "An object that returns the correct architecture based on the checkpoint — Exactly: the AutoModel only needs to know the checkpoint from which to initialize to return the correct architecture.",
+        "zh": "一个根据 checkpoint(检查点)返回模型体系结构的对象 — 确切地说：AutoModel只需要知道初始化的 checkpoint(检查点)名称就可以返回正确的体系结构。"
+      },
+      "option_explanations": {
+        "a": {
+          "en": "Are you mistaking this with our AutoTrain product?",
+          "zh": "错误。你可能把 AutoModel 与 Hugging Face 的AutoTrain 产品相混淆了？"
+        },
+        "b": {
+          "en": "Exactly: the AutoModel only needs to know the checkpoint from which to initialize to return the correct architecture.",
+          "zh": "确切地说：AutoModel只需要知道初始化的 checkpoint(检查点)名称就可以返回正确的体系结构。"
+        },
+        "c": {
+          "en": "While some checkpoints and models are capable of handling multiple languages, there are no built-in tools for automatic checkpoint selection according to language. You should head over to the Model Hub to find the best checkpoint for your task!",
+          "zh": "不正确；虽然有些 checkpoint(检查点)和模型能够处理多种语言，但是没有内置的工具可以根据语言自动选择 checkpoint(检查点)。你应该前往 Model Hub 寻找完成所需任务的最佳 checkpoint(检查点)！"
+        }
+      },
+      "hint": {
+        "en": "Distinguish selecting an architecture from automatically training or detecting language.",
+        "zh": "区分自动选择模型架构、自动训练与自动识别语言。"
+      },
+      "source_kind": "upstream_quiz",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/9.mdx#L106-L124",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/zh-CN/chapter2/8.mdx#L103-L120"
+      },
+      "source_excerpts": {
+        "en": {
+          "body": "Exactly: the AutoModel only needs to know the checkpoint from which to initialize to return the correct architecture.",
+          "start": 106,
+          "end": 124
+        },
+        "zh": {
+          "body": "确切地说：AutoModel只需要知道初始化的 checkpoint(检查点)名称就可以返回正确的体系结构。",
+          "start": 103,
+          "end": 120
+        }
+      }
+    },
+    {
+      "id": "hf-c2-q8",
+      "topic": "preprocessing",
+      "concept_id": "hf-c2-q8",
+      "difficulty": "standard",
+      "kind": "mcq",
+      "prompt": {
+        "en": "What method is most of the tokenizer API centered around?",
+        "zh": "Tokenizer API 的核心方法是哪一个？"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "encode, as it can encode text into IDs and IDs into predictions",
+            "zh": "encode 因为它可以将文本编码为 ID，将预测的 ID 解码为文本"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Calling the tokenizer object directly.",
+            "zh": "直接调用 Tokenizer 对象。"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "pad",
+            "zh": "pad(填充)"
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "en": "tokenize",
+            "zh": "tokenize"
+          }
+        }
+      ],
+      "correct_option": "b",
+      "explanation": {
+        "en": "Calling the tokenizer object directly. — Exactly! The __call__ method of the tokenizer is a very powerful method which can handle pretty much anything. It is also the method used to retrieve predictions from a model.",
+        "zh": "直接调用 Tokenizer 对象。 — 完全正确！ tokenizer (Tokenizer) 的 __call__方法是一个非常强大的方法，可以处理几乎任何事情。它同时也可以从模型中获取预测。"
+      },
+      "option_explanations": {
+        "a": {
+          "en": "Wrong! While the encode method does exist on tokenizers, it does not exist on models.",
+          "zh": "错！虽然 encode 方法确实是 Tokenizer 中的方法之一，但是它并不是核心的方法，此外将预测 ID 解码为文本的是 decode。"
+        },
+        "b": {
+          "en": "Exactly! The __call__ method of the tokenizer is a very powerful method which can handle pretty much anything. It is also the method used to retrieve predictions from a model.",
+          "zh": "完全正确！ tokenizer (Tokenizer) 的 __call__方法是一个非常强大的方法，可以处理几乎任何事情。它同时也可以从模型中获取预测。"
+        },
+        "c": {
+          "en": "Wrong! Padding is very useful, but it's just one part of the tokenizer API.",
+          "zh": "错！pad(填充)非常有用，但它只是 Tokenizer API 的一部分。"
+        },
+        "d": {
+          "en": "The tokenize method is arguably one of the most useful methods, but it isn't the core of the tokenizer API.",
+          "zh": "可以说，tokenize方法是最有用的方法之一，但它不是 Tokenizer API 的核心方法。"
+        }
+      },
+      "hint": {
+        "en": "Look for the tokenizer entry point that combines preprocessing operations.",
+        "zh": "寻找能组合执行多项预处理的分词器入口。"
+      },
+      "source_kind": "upstream_quiz",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/9.mdx#L173-L195",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/zh-CN/chapter2/8.mdx#L189-L210"
+      },
+      "source_excerpts": {
+        "en": {
+          "body": "Exactly! The __call__ method of the tokenizer is a very powerful method which can handle pretty much anything. It is also the method used to retrieve predictions from a model.",
+          "start": 173,
+          "end": 195
+        },
+        "zh": {
+          "body": "完全正确！ tokenizer (Tokenizer) 的 __call__方法是一个非常强大的方法，可以处理几乎任何事情。它同时也可以从模型中获取预测。",
+          "start": 189,
+          "end": 210
+        }
+      }
+    },
+    {
+      "id": "hf-c2-q9",
+      "topic": "preprocessing",
+      "concept_id": "hf-c2-q9",
+      "difficulty": "standard",
+      "kind": "mcq",
+      "prompt": {
+        "en": "What does the `result` variable contain in this code sample?\n\nfrom transformers import AutoTokenizer\n\ntokenizer = AutoTokenizer.from_pretrained(\"bert-base-cased\")\nresult = tokenizer.tokenize(\"Hello!\")",
+        "zh": "这个代码示例中的 `result` 变量包含什么？\n\nfrom transformers import AutoTokenizer\n\ntokenizer = AutoTokenizer.from_pretrained(\"bert-base-cased\")\nresult = tokenizer.tokenize(\"Hello!\")"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "A list of strings, each string being a token",
+            "zh": "字符串列表，每个字符串都是一个 token"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "A list of IDs",
+            "zh": "一个 ID 的列表"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "A string containing all of the tokens",
+            "zh": "包含所有分词后的的字符串"
+          }
+        }
+      ],
+      "correct_option": "a",
+      "explanation": {
+        "en": "A list of strings, each string being a token — Absolutely! Convert this to IDs, and send them to a model!",
+        "zh": "字符串列表，每个字符串都是一个 token — 正确！把 tokens 转换成 id 后，就可以传输给模型了！"
+      },
+      "option_explanations": {
+        "a": {
+          "en": "Absolutely! Convert this to IDs, and send them to a model!",
+          "zh": "正确！把 tokens 转换成 id 后，就可以传输给模型了！"
+        },
+        "b": {
+          "en": "Incorrect; that's what the __call__ or convert_tokens_to_ids method is for!",
+          "zh": "不正确；这是 __call__ 或 convert_tokens_to_ids方法的作用！"
+        },
+        "c": {
+          "en": "This would be suboptimal, as the goal is to split the string into multiple tokens.",
+          "zh": "这将是次优的答案，因为 tokenize 方法会将字符串拆分为多个 tokens 的列表。"
+        }
+      },
+      "hint": {
+        "en": "Check the exact tokenizer method in the code, not just the variable name.",
+        "zh": "查看代码调用的具体分词方法，不要仅凭变量名猜测返回类型。"
+      },
+      "source_kind": "upstream_quiz",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/9.mdx#L197-L222",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/zh-CN/chapter2/8.mdx#L212-L236"
+      },
+      "source_excerpts": {
+        "en": {
+          "body": "Absolutely! Convert this to IDs, and send them to a model!",
+          "start": 197,
+          "end": 222
+        },
+        "zh": {
+          "body": "正确！把 tokens 转换成 id 后，就可以传输给模型了！",
+          "start": 212,
+          "end": 236
+        }
+      }
+    },
+    {
+      "id": "hf-c2-q10",
+      "topic": "preprocessing",
+      "concept_id": "hf-c2-q10",
+      "difficulty": "standard",
+      "kind": "mcq",
+      "prompt": {
+        "en": "In the code below, why should the BERT tokenizer not be paired directly with GPT-2?\n\nfrom transformers import AutoTokenizer, AutoModel\n\ntokenizer = AutoTokenizer.from_pretrained(\"bert-base-cased\")\nmodel = AutoModel.from_pretrained(\"gpt2\")\n\nencoded = tokenizer(\"Hey!\", return_tensors=\"pt\")\nresult = model(**encoded)",
+        "zh": "下面代码把 BERT 分词器直接配给 GPT-2，哪个判断正确？\n\nfrom transformers import AutoTokenizer, AutoModel\n\ntokenizer = AutoTokenizer.from_pretrained(\"bert-base-cased\")\nmodel = AutoModel.from_pretrained(\"gpt2\")\n\nencoded = tokenizer(\"Hey!\", return_tensors=\"pt\")\nresult = model(**encoded)"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "No, it seems correct.",
+            "zh": "不，看起来是对的。"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "The tokenizer vocabulary and configuration must be compatible with the model; this BERT/GPT-2 pairing is not.",
+            "zh": "分词器词表与配置必须和模型兼容；这里的 BERT/GPT-2 组合不匹配。"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "It's good practice to pad and truncate with the tokenizer as every input is a batch.",
+            "zh": "由于模型输入需要是一个 Batch，因此可以使用 tokenizer 对其进行截断或填充来改进这段代码。"
+          }
+        }
+      ],
+      "correct_option": "b",
+      "explanation": {
+        "en": "Token IDs depend on vocabulary, normalization and special tokens. The model needs compatible inputs. A matching checkpoint is a safe default, but compatible tokenizers can be shared across checkpoints.",
+        "zh": "词元 ID 的含义由词表、归一化和特殊词元配置决定，必须与模型训练输入兼容。使用配套检查点是稳妥默认做法，但不同检查点也可能共享兼容分词器。"
+      },
+      "option_explanations": {
+        "a": {
+          "en": "Unfortunately, coupling a model with a tokenizer that was trained with a different checkpoint is rarely a good idea. The model was not trained to make sense out of this tokenizer's output, so the model output (if it can even run!) will not make any sense.",
+          "zh": "将一个模型与一个在不同 checkpoint 训练的 tokenizer 耦合在一起并不是一个好主意。模型没有在这个这个 tokenizer 上训练来理解 tokenizer 的输出，因此模型的输出(如果它可以运行的话)会是错乱的。"
+        },
+        "b": {
+          "en": "Token IDs depend on vocabulary, normalization and special tokens. The model needs compatible inputs. A matching checkpoint is a safe default, but compatible tokenizers can be shared across checkpoints.",
+          "zh": "词元 ID 的含义由词表、归一化和特殊词元配置决定，必须与模型训练输入兼容。使用配套检查点是稳妥默认做法，但不同检查点也可能共享兼容分词器。"
+        },
+        "c": {
+          "en": "It's true that every model input needs to be a batch. However, truncating or padding this sequence wouldn't necessarily make sense as there is only one of it, and those are techniques to batch together a list of sentences.",
+          "zh": "的确，模型输入需要是一个 Batch。然而，截断或填充这个序列并不一定有意义，这里只有一句话，而截断或填充这些技术是用来批处理一个句子列表使其长度一致的。"
+        }
+      },
+      "hint": {
+        "en": "Check whether model weights and tokenizer vocabulary were designed to work together.",
+        "zh": "检查模型权重与分词器词表是否彼此匹配。"
+      },
+      "source_kind": "course_adapted",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L157-L157",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L157-L157"
+      },
+      "source_excerpts": {},
+      "evidence_id": "7da5f8c1f4eaa43d324776ee"
+    },
+    {
+      "id": "hf-c3-q2",
+      "topic": "classification",
+      "concept_id": "hf-c3-q2",
+      "difficulty": "standard",
+      "kind": "mcq",
+      "prompt": {
+        "en": "Search for the `ar_sarcasm` dataset in the [Hub](https://huggingface.co/datasets). Which task does it support?",
+        "zh": "在 [ Hub ]( https://huggingface.co/datasets) 中搜索`ar_sarcasm`数据集，该数据集支持哪个任务？"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Sentiment classification",
+            "zh": "情绪分类"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Machine translation",
+            "zh": "机器翻译"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Named entity recognition",
+            "zh": "命名实体识别"
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "en": "Question answering",
+            "zh": "回答问题"
+          }
+        }
+      ],
+      "correct_option": "a",
+      "explanation": {
+        "en": "Sentiment classification — That's right! You can tell thanks to the tags.",
+        "zh": "情绪分类 — 没错! 多亏这些标签。"
+      },
+      "option_explanations": {
+        "a": {
+          "en": "That's right! You can tell thanks to the tags.",
+          "zh": "没错! 多亏这些标签。"
+        },
+        "b": {
+          "en": "That's not it — take another look at the dataset card!",
+          "zh": "不对，请再看看[数据卡片](https://huggingface.co/datasets/ar_sarcasm)！"
+        },
+        "c": {
+          "en": "That's not it — take another look at the dataset card!",
+          "zh": "不对，请再看看[数据卡片](https://huggingface.co/datasets/ar_sarcasm) ！"
+        },
+        "d": {
+          "en": "Alas, this question was not answered correctly. Try again!",
+          "zh": "哎呀, 问题回答不正确. 再试一次！"
+        }
+      },
+      "hint": {
+        "en": "Distinguish assigning a category to text from producing a translation or summary.",
+        "zh": "区分给文本分配类别与生成翻译或摘要。"
+      },
+      "source_kind": "upstream_quiz",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/be9d37616499cdf4305b8b883746887445c8416d/chapters/en/chapter3/6.mdx#L38-L60",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/zh-CN/chapter3/6.mdx#L37-L58"
+      },
+      "source_excerpts": {
+        "en": {
+          "body": "That's right! You can tell thanks to the tags.",
+          "start": 38,
+          "end": 60
+        },
+        "zh": {
+          "body": "没错! 多亏这些标签。",
+          "start": 37,
+          "end": 58
+        }
+      }
+    },
+    {
+      "id": "hf-c3-q3",
+      "topic": "classification",
+      "concept_id": "hf-c3-q3",
+      "difficulty": "standard",
+      "kind": "mcq",
+      "prompt": {
+        "en": "How does the BERT model expect a pair of sentences to be processed?",
+        "zh": "当输入一对句子时 BERT 模型会需要进行怎么样的预处理？"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Tokens_of_sentence_1 [SEP] Tokens_of_sentence_2",
+            "zh": "句子1的token序列 [ SEP ] 句子2的token序列"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "[CLS] Tokens_of_sentence_1 Tokens_of_sentence_2",
+            "zh": "[CLS] 句子1的token序列 句子2的token序列"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "[CLS] Tokens_of_sentence_1 [SEP] Tokens_of_sentence_2 [SEP]",
+            "zh": "[CLS] 句子1的token序列 [SEP] 句子2的token序列 [SEP]"
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "en": "[CLS] Tokens_of_sentence_1 [SEP] Tokens_of_sentence_2",
+            "zh": "[CLS] 句子1的token序列 [SEP] 句子2的token序列"
+          }
+        }
+      ],
+      "correct_option": "c",
+      "explanation": {
+        "en": "[CLS] Tokens_of_sentence_1 [SEP] Tokens_of_sentence_2 [SEP] — That's correct!",
+        "zh": "[CLS] 句子1的token序列 [SEP] 句子2的token序列 [SEP] — 正确！"
+      },
+      "option_explanations": {
+        "a": {
+          "en": "A [SEP] special token is needed to separate the two sentences, but that's not the only thing!",
+          "zh": "需要使用一个特殊的 `[SEP]` token 来分隔两个句子，但是只有这一个还不够。"
+        },
+        "b": {
+          "en": "A [CLS] special token is required at the beginning, but that's not the only thing!",
+          "zh": "需要一个特殊的 `[CLS]` token 来指示句子的开头，但是只有这一个还不够。"
+        },
+        "c": {
+          "en": "That's correct!",
+          "zh": "正确！"
+        },
+        "d": {
+          "en": "A [CLS] special token is needed at the beginning as well as a [SEP] special token to separate the two sentences, but that's not all!",
+          "zh": "需要一个特殊的 `[CLS]` token 来指示句子的开头，还需要一个特殊的 `[SEP]` token 来分隔两个句子，但这还不是需要全部的预处理。"
+        }
+      },
+      "hint": {
+        "en": "Consider special-token structure and what identifies each sentence in a pair.",
+        "zh": "思考句对的特殊词元结构，以及如何区分两个句子的词元。"
+      },
+      "source_kind": "upstream_quiz",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/be9d37616499cdf4305b8b883746887445c8416d/chapters/en/chapter3/6.mdx#L62-L84",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/zh-CN/chapter3/6.mdx#L60-L81"
+      },
+      "source_excerpts": {
+        "en": {
+          "body": "That's correct!",
+          "start": 62,
+          "end": 84
+        },
+        "zh": {
+          "body": "正确！",
+          "start": 60,
+          "end": 81
+        }
+      }
+    },
+    {
+      "id": "hf-c3-q5",
+      "topic": "classification",
+      "concept_id": "hf-c3-q5",
+      "difficulty": "standard",
+      "kind": "mcq",
+      "prompt": {
+        "en": "What does dynamic padding mean?",
+        "zh": "什么是动态填充？"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "It's when you pad the inputs for each batch to the maximum length in the whole dataset.",
+            "zh": "就是将每个批处理的输入填充到整个数据集中的最大长度。"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "It's when you pad your inputs when the batch is created, to the maximum length of the sentences inside that batch.",
+            "zh": "这是当你在创建 batch 时将输入填充到该 batch 内句子的最大长度。"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "It's when you pad your inputs so that each sentence has the same number of tokens as the previous one in the dataset.",
+            "zh": "当你将每个句子填充到与数据集中的前一个句子相同数量的 token 时。"
+          }
+        }
+      ],
+      "correct_option": "b",
+      "explanation": {
+        "en": "It's when you pad your inputs when the batch is created, to the maximum length of the sentences inside that batch. — That's correct! The \"dynamic\" part comes from the fact that the size of each batch is determined at the time of creation, and all your batches might have different shapes as a result.",
+        "zh": "这是当你在创建 batch 时将输入填充到该 batch 内句子的最大长度。 — 没错！“动态”部分即每个 batch 的大小是在创建时确定的，因此不同的 batch 可能具有不同的形状。"
+      },
+      "option_explanations": {
+        "a": {
+          "en": "It does imply padding when creating the batch, but not to the maximum length in the whole dataset.",
+          "zh": "它确实意味着创建 batch 时进行填充，但不是整个数据集中的最大长度。"
+        },
+        "b": {
+          "en": "That's correct! The \"dynamic\" part comes from the fact that the size of each batch is determined at the time of creation, and all your batches might have different shapes as a result.",
+          "zh": "没错！“动态”部分即每个 batch 的大小是在创建时确定的，因此不同的 batch 可能具有不同的形状。"
+        },
+        "c": {
+          "en": "That's incorrect, plus it doesn't make sense to look at the order in the dataset since we shuffle it during training.",
+          "zh": "错误，而且由于我们在训练过程中对数据集进行了随机的打乱，因此数据集中的顺序是没有意义的。"
+        }
+      },
+      "hint": {
+        "en": "Identify whether the padding length is chosen from the current batch or the whole dataset.",
+        "zh": "判断填充长度的参照范围是当前批次还是整个数据集。"
+      },
+      "source_kind": "upstream_quiz",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/be9d37616499cdf4305b8b883746887445c8416d/chapters/en/chapter3/6.mdx#L109-L127",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/zh-CN/chapter3/6.mdx#L105-L122"
+      },
+      "source_excerpts": {
+        "en": {
+          "body": "That's correct! The \"dynamic\" part comes from the fact that the size of each batch is determined at the time of creation, and all your batches might have different shapes as a result.",
+          "start": 109,
+          "end": 127
+        },
+        "zh": {
+          "body": "没错！“动态”部分即每个 batch 的大小是在创建时确定的，因此不同的 batch 可能具有不同的形状。",
+          "start": 105,
+          "end": 122
+        }
+      }
+    },
+    {
+      "id": "hf-c3-q6",
+      "topic": "classification",
+      "concept_id": "hf-c3-q6",
+      "difficulty": "standard",
+      "kind": "mcq",
+      "prompt": {
+        "en": "What is the purpose of a collate function?",
+        "zh": "collate 函数的用途是什么？"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "It ensures all the sequences in the dataset have the same length.",
+            "zh": "它确保数据集中的所有序列具有相同的长度。"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "It puts together all the samples in a batch.",
+            "zh": "它把所有的样本地放在一个 batch 里。"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "It preprocesses the whole dataset.",
+            "zh": "它预处理整个数据集。"
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "en": "It truncates the sequences in the dataset.",
+            "zh": "它截断数据集中的序列。"
+          }
+        }
+      ],
+      "correct_option": "b",
+      "explanation": {
+        "en": "It puts together all the samples in a batch. — Correct! You can pass the collate function as an argument of a DataLoader. We used the DataCollatorWithPadding function, which pads all items in a batch so they have the same length.",
+        "zh": "它把所有的样本地放在一个 batch 里。 — 正确！你可将 collate 函数作为 DataLoader函数的一个参数。 我们使用了 DataCollatorWithPadding 函数, 该函数对批次中的所有项目进行填充，使它们具有相同的长度。"
+      },
+      "option_explanations": {
+        "a": {
+          "en": "A collate function is involved in handling individual batches, not the whole dataset. Additionally, we're talking about generic collate functions, not DataCollatorWithPadding specifically.",
+          "zh": "collate 函数用于处理单个 batch 处理，而不是整个数据集。此外，我们讨论的是所有 collate 函数通常的用途，而不是特定的  DataCollatorWithPadding"
+        },
+        "b": {
+          "en": "Correct! You can pass the collate function as an argument of a DataLoader. We used the DataCollatorWithPadding function, which pads all items in a batch so they have the same length.",
+          "zh": "正确！你可将 collate 函数作为 DataLoader函数的一个参数。 我们使用了 DataCollatorWithPadding 函数, 该函数对批次中的所有项目进行填充，使它们具有相同的长度。"
+        },
+        "c": {
+          "en": "That would be a preprocessing function, not a collate function.",
+          "zh": "预处理函数（preprocessing）用于预处理整个数据集，而不是 collate 函数。"
+        },
+        "d": {
+          "en": "A collate function is involved in handling individual batches, not the whole dataset. If you're interested in truncating, you can use the truncate argument of tokenizer.",
+          "zh": "collate 函数用于处理单个 batch 的处理，而不是整个数据集。如果你对截断感兴趣，可以使用  tokenizer  的 truncate  参数。"
+        }
+      },
+      "hint": {
+        "en": "Separate preprocessing each example from assembling several examples into one batch.",
+        "zh": "区分逐样本预处理与把若干样本组织成一个批次。"
+      },
+      "source_kind": "upstream_quiz",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/be9d37616499cdf4305b8b883746887445c8416d/chapters/en/chapter3/6.mdx#L129-L151",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/zh-CN/chapter3/6.mdx#L124-L145"
+      },
+      "source_excerpts": {
+        "en": {
+          "body": "Correct! You can pass the collate function as an argument of a DataLoader. We used the DataCollatorWithPadding function, which pads all items in a batch so they have the same length.",
+          "start": 129,
+          "end": 151
+        },
+        "zh": {
+          "body": "正确！你可将 collate 函数作为 DataLoader函数的一个参数。 我们使用了 DataCollatorWithPadding 函数, 该函数对批次中的所有项目进行填充，使它们具有相同的长度。",
+          "start": 124,
+          "end": 145
+        }
+      }
+    },
+    {
+      "id": "hf-c3-q7",
+      "topic": "classification",
+      "concept_id": "hf-c3-q7",
+      "difficulty": "standard",
+      "kind": "mcq",
+      "prompt": {
+        "en": "What happens when you instantiate one of the `AutoModelForXxx` classes with a pretrained language model (such as `bert-base-uncased`) that corresponds to a different task than the one for which it was trained?",
+        "zh": "当你用一个预先训练过的语言模型（例如 `bert-base-uncased`）实例化一个`AutoModelForXxx`类，这个类与它所被训练的任务不匹配时会发生什么？"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Nothing, but you get a warning.",
+            "zh": "什么都没有，但会出现一个警告。"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "The head of the pretrained model is discarded and a new head suitable for the task is inserted instead.",
+            "zh": "丢弃预训练模型的头部，取而代之的是一个适合该任务的新头部。"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "The head of the pretrained model is discarded.",
+            "zh": "丢弃预先训练好的模型头部。"
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "en": "Nothing, since the model can still be fine-tuned for the different task.",
+            "zh": "没有，因为模型仍然可以针对不同的任务进行微调。"
+          }
+        }
+      ],
+      "correct_option": "b",
+      "explanation": {
+        "en": "The head of the pretrained model is discarded and a new head suitable for the task is inserted instead. — Correct. For example, when we used AutoModelForSequenceClassification with bert-base-uncased, we got warnings when instantiating the model. The pretrained head is not used for the sequence classification task, so it's discarded and a new head is instantiated with random weights.",
+        "zh": "丢弃预训练模型的头部，取而代之的是一个适合该任务的新头部。 — 正确的。 例如，当我们将 AutoModelForSequenceClassification 与 bert-base-uncased 结合使用时，我们在实例化模型时将收到警告。 预训练的头不用于序列分类任务，因此它被丢弃，并使用随机初始化权重的用于序列分类任务的头。"
+      },
+      "option_explanations": {
+        "a": {
+          "en": "You do get a warning, but that's not all!",
+          "zh": "确实出现警告，但这还不是全部！"
+        },
+        "b": {
+          "en": "Correct. For example, when we used AutoModelForSequenceClassification with bert-base-uncased, we got warnings when instantiating the model. The pretrained head is not used for the sequence classification task, so it's discarded and a new head is instantiated with random weights.",
+          "zh": "正确的。 例如，当我们将 AutoModelForSequenceClassification 与 bert-base-uncased 结合使用时，我们在实例化模型时将收到警告。 预训练的头不用于序列分类任务，因此它被丢弃，并使用随机初始化权重的用于序列分类任务的头。"
+        },
+        "c": {
+          "en": "Something else needs to happen. Try again!",
+          "zh": "还需要做其他事情，再试一次！"
+        },
+        "d": {
+          "en": "The head of the pretrained model was not trained to solve this task, so we should discard the head!",
+          "zh": "这个经过训练的模特的头没有经过训练来解决这个问题，所以我们应该丢弃该头部！"
+        }
+      },
+      "hint": {
+        "en": "Separate pretrained base weights from a task head that must match the new prediction target.",
+        "zh": "区分预训练的基础权重与需要匹配新预测目标的任务头。"
+      },
+      "source_kind": "upstream_quiz",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/be9d37616499cdf4305b8b883746887445c8416d/chapters/en/chapter3/6.mdx#L153-L175",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/zh-CN/chapter3/6.mdx#L147-L168"
+      },
+      "source_excerpts": {
+        "en": {
+          "body": "Correct. For example, when we used AutoModelForSequenceClassification with bert-base-uncased, we got warnings when instantiating the model. The pretrained head is not used for the sequence classification task, so it's discarded and a new head is instantiated with random weights.",
+          "start": 153,
+          "end": 175
+        },
+        "zh": {
+          "body": "正确的。 例如，当我们将 AutoModelForSequenceClassification 与 bert-base-uncased 结合使用时，我们在实例化模型时将收到警告。 预训练的头不用于序列分类任务，因此它被丢弃，并使用随机初始化权重的用于序列分类任务的头。",
+          "start": 147,
+          "end": 168
+        }
+      }
+    },
+    {
+      "id": "hf-c3-q9",
+      "topic": "classification",
+      "concept_id": "hf-c3-q9",
+      "difficulty": "standard",
+      "kind": "mcq",
+      "prompt": {
+        "en": "Why should you use the 🤗 Accelerate library?",
+        "zh": "为什么要使用🤗 Accelerate 库？"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "It provides access to faster models.",
+            "zh": "它可以对更快地访问的模型。"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "It provides a high-level API so I don't have to implement my own training loop.",
+            "zh": "它提供了一个高级 API，因此我不必实现自己的训练循环。"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "It makes our training loops work on distributed strategies.",
+            "zh": "它使我们的训练循环运行在分布式架构上"
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "en": "It provides more optimization functions.",
+            "zh": "它提供了更多的优化功能。"
+          }
+        }
+      ],
+      "correct_option": "c",
+      "explanation": {
+        "en": "It makes our training loops work on distributed strategies. — Correct! With 🤗 Accelerate, your training loops will work for multiple GPUs and TPUs.",
+        "zh": "它使我们的训练循环运行在分布式架构上 — 正确! 使用🤗 Accelerate 库，你的训练循环可以在多个 GPU 和 TPUs 上运行。"
+      },
+      "option_explanations": {
+        "a": {
+          "en": "No, the 🤗 Accelerate library does not provide any models.",
+          "zh": "不，🤗 Accelerate 库不提供任何模型。"
+        },
+        "b": {
+          "en": "This is what we did with Trainer, not the 🤗 Accelerate library. Try again!",
+          "zh": "这是我们使用 Trainer 所做的事情，而不是 🤗 Accelerate 库。 再试一次"
+        },
+        "c": {
+          "en": "Correct! With 🤗 Accelerate, your training loops will work for multiple GPUs and TPUs.",
+          "zh": "正确! 使用🤗 Accelerate 库，你的训练循环可以在多个 GPU 和 TPUs 上运行。"
+        },
+        "d": {
+          "en": "No, the 🤗 Accelerate library does not provide any optimization functions.",
+          "zh": "不，🤗 Accelerate 库不提供任何优化功能。"
+        }
+      },
+      "hint": {
+        "en": "Distinguish a high-level Trainer from adapting an existing loop to different hardware.",
+        "zh": "区分高层 Trainer 与让已有训练循环适配不同硬件的工具。"
+      },
+      "source_kind": "upstream_quiz",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/be9d37616499cdf4305b8b883746887445c8416d/chapters/en/chapter3/6.mdx#L201-L223",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/zh-CN/chapter3/6.mdx#L189-L210"
+      },
+      "source_excerpts": {
+        "en": {
+          "body": "Correct! With 🤗 Accelerate, your training loops will work for multiple GPUs and TPUs.",
+          "start": 201,
+          "end": 223
+        },
+        "zh": {
+          "body": "正确! 使用🤗 Accelerate 库，你的训练循环可以在多个 GPU 和 TPUs 上运行。",
+          "start": 189,
+          "end": 210
+        }
+      }
+    },
+    {
+      "id": "token-ids",
+      "topic": "preprocessing",
+      "concept_id": "token-ids",
+      "difficulty": "foundation",
+      "evidence_id": "8ead2fbc4da7fd35981b9004",
+      "prompt": {
+        "en": "Why assign an integer ID to each vocabulary item?",
+        "zh": "为什么给词表中的每个词元分配整数 ID？"
+      },
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "To identify it in model inputs",
+            "zh": "在模型输入中标识该词元"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "To record its sentence position",
+            "zh": "记录该词元的句子位置"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "To mark whether its prediction was correct",
+            "zh": "标记该词元的预测是否正确"
+          }
+        }
+      ],
+      "correct_option": "a",
+      "explanation": {
+        "en": "An input ID identifies a token in the tokenizer vocabulary. It is not a prediction or a measure of word importance.",
+        "zh": "输入 ID 是词元在分词器词表中的标识。它不是预测类别，也不表示词的重要程度。"
+      },
+      "hint": {
+        "en": "Separate a token's identity from its position in a sentence.",
+        "zh": "区分词元在词表中的身份与它在句子中的位置。"
+      },
+      "source_kind": "course_adapted",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L50-L50",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L50-L50"
+      },
+      "source_excerpts": {}
+    },
+    {
+      "id": "unknown-token",
+      "topic": "preprocessing",
+      "concept_id": "vocabulary",
+      "difficulty": "foundation",
+      "evidence_id": "15a66e6f938a1fb20b75b97a",
+      "prompt": {
+        "en": "A whole-word tokenizer sees a word outside its vocabulary. What can it emit?",
+        "zh": "整词分词器遇到词表外单词时，可以输出什么？"
+      },
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "A validation label",
+            "zh": "验证标签"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "An unknown token",
+            "zh": "未知词元"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "A training loss",
+            "zh": "训练损失"
+          }
+        }
+      ],
+      "correct_option": "b",
+      "explanation": {
+        "en": "A word tokenizer uses an unknown token for a word outside its vocabulary. This loses information about that word.",
+        "zh": "词级分词器遇到词表外单词时通常使用未知词元表示，因此会丢失该词的具体信息。"
+      },
+      "hint": {
+        "en": "Think about what a fixed vocabulary can represent when it encounters a new word.",
+        "zh": "思考固定词表遇到未收录的单词时能使用什么替代表示。"
+      },
+      "source_kind": "course_adapted",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L54-L54",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L54-L54"
+      },
+      "source_excerpts": {}
+    },
+    {
+      "id": "character-vocabulary",
+      "topic": "preprocessing",
+      "concept_id": "character-tokenization",
+      "difficulty": "foundation",
+      "evidence_id": "a5f2b8abdc6a410dd3dc7bf9",
+      "prompt": {
+        "en": "What can character tokenization reduce compared with whole-word tokenization?",
+        "zh": "与整词分词相比，字符分词可以减少什么？"
+      },
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Every sentence's token count",
+            "zh": "每句话的词元数"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "The number of dataset splits",
+            "zh": "数据集的划分数量"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Vocabulary size",
+            "zh": "词表大小"
+          }
+        }
+      ],
+      "correct_option": "c",
+      "explanation": {
+        "en": "Character tokenization reuses a limited set of characters to compose words, so its vocabulary is usually smaller than a word-level vocabulary.",
+        "zh": "字符分词用有限的字符组合表示单词，因此通常比词级分词需要更小的词表。"
+      },
+      "hint": {
+        "en": "Compare how many distinct characters and distinct words a corpus can contain.",
+        "zh": "比较一个语料库可能包含的不同字符数与不同单词数。"
+      },
+      "source_kind": "course_adapted",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L64-L65",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L64-L65"
+      },
+      "source_excerpts": {}
+    },
+    {
+      "id": "character-cost",
+      "topic": "preprocessing",
+      "concept_id": "character-tokenization",
+      "difficulty": "standard",
+      "evidence_id": "49b9042493995a51152349da",
+      "prompt": {
+        "en": "What can happen to sequence length when you switch from word tokens to character tokens?",
+        "zh": "从词级词元切换到字符级词元时，序列长度可能怎样变化？"
+      },
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "It increases because one word becomes several tokens",
+            "zh": "可能变长，因为一个词变成多个词元"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "It always equals one",
+            "zh": "总是等于 1"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "It becomes independent of text length",
+            "zh": "不再受文本长度影响"
+          }
+        }
+      ],
+      "correct_option": "a",
+      "explanation": {
+        "en": "One word can become several character tokens. A smaller vocabulary can therefore come with longer token sequences and more computation.",
+        "zh": "一个词可被拆成多个字符词元。因此词表缩小并不意味着序列缩短，序列反而可能变长并增加计算。"
+      },
+      "hint": {
+        "en": "Count how many characters make up one word; distinguish vocabulary size from sequence length.",
+        "zh": "数一数一个词由几个字符组成，区分词表大小与序列长度。"
+      },
+      "source_kind": "course_adapted",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L76-L76",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L76-L76"
+      },
+      "source_excerpts": {}
+    },
+    {
+      "id": "rare-subwords",
+      "topic": "preprocessing",
+      "concept_id": "subwords",
+      "difficulty": "foundation",
+      "evidence_id": "95f4e07a3dece1e74b14688c",
+      "prompt": {
+        "en": "How does a subword tokenizer typically represent a rare long word?",
+        "zh": "子词分词器通常如何表示罕见的长单词？"
+      },
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Give the whole word a new persistent ID during inference",
+            "zh": "推理时临时为整词新增永久 ID"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Use smaller pieces present in the vocabulary",
+            "zh": "使用词表中已有的较小片段"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Replace the word with its position",
+            "zh": "用单词位置替换整词"
+          }
+        }
+      ],
+      "correct_option": "b",
+      "explanation": {
+        "en": "A subword tokenizer breaks a rare word into smaller pieces represented in its vocabulary. Classification labels are outputs of a different task.",
+        "zh": "子词分词器把罕见词拆成词表中可表示的片段；类别标签属于分类任务的输出，不能代替文本片段。"
+      },
+      "hint": {
+        "en": "Consider how a rare word could reuse smaller text pieces already known to the tokenizer.",
+        "zh": "思考罕见词能否复用分词器已知的较小文本片段。"
+      },
+      "source_kind": "course_adapted",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L84-L84",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L84-L84"
+      },
+      "source_excerpts": {}
+    },
+    {
+      "id": "common-subwords",
+      "topic": "preprocessing",
+      "concept_id": "subwords",
+      "difficulty": "foundation",
+      "evidence_id": "95f4e07a3dece1e74b14688c",
+      "prompt": {
+        "en": "What can happen to a very frequent word in subword tokenization?",
+        "zh": "在子词分词中，十分常见的词可能如何处理？"
+      },
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Its characters must each become separate tokens",
+            "zh": "其中每个字符都必须单独成为词元"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "It is removed from the vocabulary",
+            "zh": "从词表中删去"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "It may remain a single token",
+            "zh": "可以保留为一个词元"
+          }
+        }
+      ],
+      "correct_option": "c",
+      "explanation": {
+        "en": "Frequently used words can remain whole in subword tokenization, while rare words may be split into reusable pieces.",
+        "zh": "子词分词通常保留高频词的完整形式，将罕见词拆成可复用片段，并非把所有词一律拆成字符。"
+      },
+      "hint": {
+        "en": "Subword methods balance preserving common units with splitting rare ones.",
+        "zh": "子词方法会在保留常见单位与拆分罕见单位之间取得平衡。"
+      },
+      "source_kind": "course_adapted",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L84-L84",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L84-L84"
+      },
+      "source_excerpts": {}
+    },
+    {
+      "id": "token-output",
+      "topic": "preprocessing",
+      "concept_id": "token-ids",
+      "difficulty": "foundation",
+      "evidence_id": "75f6b19967bd28c554ad33a8",
+      "prompt": {
+        "en": "What does the tokenizer's tokenize method return before IDs are assigned?",
+        "zh": "分配 ID 之前，分词器的 tokenize 方法返回什么？"
+      },
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "A list of token strings",
+            "zh": "词元字符串列表"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "A matrix of probabilities",
+            "zh": "概率矩阵"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "A set of class labels",
+            "zh": "类别标签集合"
+          }
+        }
+      ],
+      "correct_option": "a",
+      "explanation": {
+        "en": "tokenize() returns token strings. Converting those tokens into integer IDs is a separate step.",
+        "zh": "tokenize() 返回词元字符串列表。将这些词元转换成整数 ID 是后续步骤，不能混淆二者。"
+      },
+      "hint": {
+        "en": "Distinguish token strings from the integer IDs assigned in the next processing step.",
+        "zh": "区分词元字符串与下一步赋予它们的整数 ID。"
+      },
+      "source_kind": "course_adapted",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L176-L176",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L176-L176"
+      },
+      "source_excerpts": {}
+    },
+    {
+      "id": "decode-direction",
+      "topic": "preprocessing",
+      "concept_id": "decoding",
+      "difficulty": "foundation",
+      "evidence_id": "eafe29c651ce173345ecdfc3",
+      "prompt": {
+        "en": "Which conversion best describes decoding token IDs?",
+        "zh": "哪项转换最符合对词元 ID 解码？"
+      },
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Text to vocabulary indices",
+            "zh": "从文本转换为词表索引"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Vocabulary indices to text",
+            "zh": "从词表索引转换为文本"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Labels to logits",
+            "zh": "从标签转换为原始分数"
+          }
+        }
+      ],
+      "correct_option": "b",
+      "explanation": {
+        "en": "Decoding maps vocabulary IDs back into readable text and joins subword pieces where appropriate.",
+        "zh": "解码把词表索引还原为可读文本，并在适当位置合并子词。它与把文本编码为 ID 的方向相反。"
+      },
+      "hint": {
+        "en": "Compare decoding with encoding: which one starts with text and which one starts with IDs?",
+        "zh": "对照编码与解码：哪一步从文本出发，哪一步从 ID 出发？"
+      },
+      "source_kind": "course_adapted",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L205-L205",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L205-L205"
+      },
+      "source_excerpts": {}
+    },
+    {
+      "id": "subword-explain",
+      "topic": "preprocessing",
+      "concept_id": "subwords",
+      "difficulty": "standard",
+      "evidence_id": "95f4e07a3dece1e74b14688c",
+      "prompt": {
+        "en": "Explain how subword tokenization handles frequent and rare words.",
+        "zh": "说明子词分词如何处理高频词和罕见词。"
+      },
+      "kind": "short_answer",
+      "rubric": [
+        {
+          "en": "Frequent words can remain whole.",
+          "zh": "高频词可以保持完整。"
+        },
+        {
+          "en": "Rare words can be split into vocabulary pieces.",
+          "zh": "罕见词可拆分为词表中的片段。"
+        }
+      ],
+      "explanation": {
+        "en": "Describe both cases: frequent words may stay whole; rare words are split into smaller vocabulary pieces. Explaining only one case misses part of the question.",
+        "zh": "需要同时说明两种情况：高频词可以保留完整形式，罕见词拆成词表中的较小片段。只解释其中一种情况并未完整作答。"
+      },
+      "hint": {
+        "en": "Discuss frequent and rare words separately; identify the role of a fixed vocabulary.",
+        "zh": "分别讨论高频词和罕见词，并说明固定词表的作用。"
+      },
+      "source_kind": "course_adapted",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L84-L84",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L84-L84"
+      },
+      "source_excerpts": {}
+    },
+    {
+      "id": "character-explain",
+      "topic": "preprocessing",
+      "concept_id": "character-tokenization",
+      "difficulty": "advanced",
+      "evidence_id": "49b9042493995a51152349da",
+      "prompt": {
+        "en": "Why can character tokens make a sentence longer than word tokens do? Give an example.",
+        "zh": "为什么字符词元可能让句子的词元序列比词级更长？请举例。"
+      },
+      "kind": "short_answer",
+      "rubric": [
+        {
+          "en": "One word becomes multiple character tokens.",
+          "zh": "一个词可变成多个字符词元。"
+        },
+        {
+          "en": "The example shows a concrete word and more than one resulting character token.",
+          "zh": "举出一个具体的词，并展示其被拆分为多个字符词元。"
+        }
+      ],
+      "explanation": {
+        "en": "Show one concrete word split into several characters. The example explains why character tokenization can produce more tokens than word tokenization.",
+        "zh": "应举一个词拆为多个字符的具体例子。一个词级词元变成多个字符词元，说明序列长度可能增加。"
+      },
+      "hint": {
+        "en": "Choose one word and count its characters, then compare one word token with those character tokens.",
+        "zh": "选一个词并数出它的字符，再比较一个词级词元与这些字符词元的数量。"
+      },
+      "source_kind": "course_adapted",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L76-L76",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter2/4.mdx#L76-L76"
+      },
+      "source_excerpts": {}
+    },
+    {
+      "id": "mrpc-label",
+      "topic": "classification",
+      "concept_id": "paired-classification",
+      "difficulty": "foundation",
+      "evidence_id": "5f2628bb6ea08c779fa38813",
+      "prompt": {
+        "en": "In MRPC, what does the label describe?",
+        "zh": "在 MRPC 中，标签描述什么？"
+      },
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Which sentence is longer",
+            "zh": "哪个句子更长"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Whether two sentences have the same meaning",
+            "zh": "两个句子意思是否相同"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "The number of unknown words",
+            "zh": "未知词的数量"
+          }
+        }
+      ],
+      "correct_option": "b",
+      "explanation": {
+        "en": "MRPC labels whether a sentence pair has equivalent meaning. Equal length does not imply semantic equivalence.",
+        "zh": "MRPC 的标签表示一对句子是否语义等价。句子等长不代表含义相同，标签也不是句长。"
+      },
+      "hint": {
+        "en": "Identify what relationship MRPC measures, rather than a surface property such as sentence length.",
+        "zh": "辨认 MRPC 衡量的是何种关系，区分语义关系与句长等表面属性。"
+      },
+      "source_kind": "course_adapted",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L38-L38",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L38-L38"
+      },
+      "source_excerpts": {}
+    },
+    {
+      "id": "glue-benchmark",
+      "topic": "classification",
+      "concept_id": "dataset-splits",
+      "difficulty": "foundation",
+      "evidence_id": "d0c75ab33f630021463b92f3",
+      "prompt": {
+        "en": "Which description fits GLUE in the course example?",
+        "zh": "课程示例中，哪项描述符合 GLUE？"
+      },
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "An optimizer for a single model",
+            "zh": "单一模型的优化器"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "A vocabulary for case-sensitive tokenization",
+            "zh": "区分大小写的分词词表"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "A benchmark covering multiple text classification tasks",
+            "zh": "覆盖多种文本分类任务的基准"
+          }
+        }
+      ],
+      "correct_option": "c",
+      "explanation": {
+        "en": "GLUE groups multiple language-understanding tasks. In this course MRPC is one task within that benchmark, rather than another name for GLUE.",
+        "zh": "GLUE 包含多个语言理解任务，课程中的 MRPC 是其中一个任务。GLUE 与单个 MRPC 数据集不是同一层级。"
+      },
+      "hint": {
+        "en": "Distinguish one dataset from a benchmark that groups several tasks.",
+        "zh": "区分单个数据集与集合了多个任务的评测基准。"
+      },
+      "source_kind": "course_adapted",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L44-L44",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L44-L44"
+      },
+      "source_excerpts": {}
+    },
+    {
+      "id": "dataset-splits",
+      "topic": "classification",
+      "concept_id": "dataset-splits",
+      "difficulty": "foundation",
+      "evidence_id": "2261d2d6959b14519d7d24b9",
+      "prompt": {
+        "en": "Which splits are present in the loaded MRPC dataset?",
+        "zh": "加载出的 MRPC 数据集包含哪些划分？"
+      },
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Training, validation and test",
+            "zh": "训练、验证和测试"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Training and a vocabulary only",
+            "zh": "只有训练集和词表"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Two sets grouped by sentence length",
+            "zh": "只有按句长分组的两个集合"
+          }
+        }
+      ],
+      "correct_option": "a",
+      "explanation": {
+        "en": "The loaded MRPC dataset has training, validation and test splits. Each split has a different role in fitting or evaluating a model.",
+        "zh": "课程加载的 MRPC 数据集包含训练、验证和测试划分，分别用于训练和不同阶段的评估。"
+      },
+      "hint": {
+        "en": "Recall which split fits the model, which guides development, and which supports final evaluation.",
+        "zh": "回想哪个划分用于拟合模型、哪个用于开发调试、哪个用于最终评估。"
+      },
+      "source_kind": "course_adapted",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L75-L75",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L75-L75"
+      },
+      "source_excerpts": {}
+    },
+    {
+      "id": "mrpc-not-equivalent",
+      "topic": "classification",
+      "concept_id": "class-labels",
+      "difficulty": "foundation",
+      "evidence_id": "0a04fa36c72792ee6f5259f0",
+      "prompt": {
+        "en": "What does MRPC label 0 encode?",
+        "zh": "MRPC 标签 0 表示什么？"
+      },
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Equivalent",
+            "zh": "语义等价"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Not equivalent",
+            "zh": "语义不等价"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Label missing",
+            "zh": "标签缺失"
+          }
+        }
+      ],
+      "correct_option": "b",
+      "explanation": {
+        "en": "In the course's MRPC label mapping, 0 means not equivalent and 1 means equivalent. The mapping comes from dataset metadata.",
+        "zh": "课程中的 MRPC 标签映射为 0 表示不等价、1 表示等价。应依据数据集元数据解释数字标签。"
+      },
+      "hint": {
+        "en": "Use the course's MRPC label mapping instead of assuming that 0 or 1 has a universal meaning.",
+        "zh": "依据课程中的 MRPC 标签映射判断，不要假定 0 或 1 在所有任务中含义相同。"
+      },
+      "source_kind": "course_adapted",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L107-L107",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L107-L107"
+      },
+      "source_excerpts": {}
+    },
+    {
+      "id": "label-meaning",
+      "topic": "classification",
+      "concept_id": "class-labels",
+      "difficulty": "standard",
+      "evidence_id": "1799c759452b42387a9531d6",
+      "prompt": {
+        "en": "How can you check which meaning an integer label has?",
+        "zh": "如何核对某个整数标签代表的类别？"
+      },
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Read the batch padding length",
+            "zh": "读取批次填充长度"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Look up the tokenizer padding token",
+            "zh": "查询分词器的填充词元"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Inspect the dataset label feature metadata",
+            "zh": "查看数据集标签特征的元数据"
+          }
+        }
+      ],
+      "correct_option": "c",
+      "explanation": {
+        "en": "A label ID is meaningful only with the dataset's label mapping. Inspect features or label metadata instead of guessing from the numeric value.",
+        "zh": "标签 ID 必须结合数据集的标签映射理解。应查看 features 或标签元数据，不能仅凭数字大小猜测含义。"
+      },
+      "hint": {
+        "en": "Look for the dataset field describing label names and their numeric encoding.",
+        "zh": "思考数据集中哪个字段记录标签名称与数字编码的对应关系。"
+      },
+      "source_kind": "course_adapted",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L94-L94",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L94-L94"
+      },
+      "source_excerpts": {}
+    },
+    {
+      "id": "pair-input",
+      "topic": "classification",
+      "concept_id": "paired-classification",
+      "difficulty": "foundation",
+      "evidence_id": "1853ab69f486a0a197c2d06d",
+      "prompt": {
+        "en": "How should the two MRPC sentences be prepared for this classifier?",
+        "zh": "这个分类器中的两条 MRPC 句子应如何准备？"
+      },
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Process them together as a pair",
+            "zh": "将它们作为一对处理"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Discard the second sentence",
+            "zh": "丢弃第二条句子"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Convert the class label into the second sentence",
+            "zh": "将类别标签当作第二条句子"
+          }
+        }
+      ],
+      "correct_option": "a",
+      "explanation": {
+        "en": "A relationship classifier needs both sentences. The tokenizer prepares them as one paired input with the required special-token structure.",
+        "zh": "判断句子关系需要同时保留两句。分词器将它们作为句对处理，并加入模型所需的特殊词元结构。"
+      },
+      "hint": {
+        "en": "A relationship task must preserve information from both sentences.",
+        "zh": "判断两个句子的关系需要保留双方的信息。"
+      },
+      "source_kind": "course_adapted",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L130-L130",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L130-L130"
+      },
+      "source_excerpts": {}
+    },
+    {
+      "id": "type-id",
+      "topic": "classification",
+      "concept_id": "paired-classification",
+      "difficulty": "standard",
+      "evidence_id": "7a117f0bae18c0eff70a2538",
+      "prompt": {
+        "en": "What do token type IDs indicate in the BERT pair example?",
+        "zh": "在 BERT 句对示例中，词元类型 ID 表示什么？"
+      },
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "The word's vocabulary rank",
+            "zh": "单词在词表中的排名"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Which input sentence a token belongs to",
+            "zh": "词元属于输入中的哪条句子"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Whether the pair label is 0",
+            "zh": "句对标签是否为 0"
+          }
+        }
+      ],
+      "correct_option": "b",
+      "explanation": {
+        "en": "For the BERT pair example, token_type_ids distinguish which sentence a token belongs to. They do not give the final classification label.",
+        "zh": "BERT 句对示例中的 token_type_ids 标记词元属于哪一句，不是最终分类标签。"
+      },
+      "hint": {
+        "en": "Separate sentence membership indicators from the final task label.",
+        "zh": "区分标记词元所属句子的指示值与最终任务标签。"
+      },
+      "source_kind": "course_adapted",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L145-L145",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L145-L145"
+      },
+      "source_excerpts": {}
+    },
+    {
+      "id": "dynamic-padding",
+      "topic": "classification",
+      "concept_id": "batches",
+      "difficulty": "standard",
+      "evidence_id": "45891a3f7bcb60a44bffac2e",
+      "prompt": {
+        "en": "With dynamic padding, what length is used for a batch?",
+        "zh": "使用动态填充时，一个批次填充到什么长度？"
+      },
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "The shortest example in that batch",
+            "zh": "该批次中最短的样本"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "The number of labels in the dataset",
+            "zh": "数据集的标签数量"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "The longest example in that batch",
+            "zh": "该批次中最长的样本"
+          }
+        }
+      ],
+      "correct_option": "c",
+      "explanation": {
+        "en": "Dynamic padding extends examples only to the longest sequence in the current batch, not the longest sequence in the entire dataset.",
+        "zh": "动态填充以当前批次的最长序列为准。整个数据集的最长序列并不是每个批次的填充目标。"
+      },
+      "hint": {
+        "en": "Identify whether the padding length is chosen from the current batch or the whole dataset.",
+        "zh": "判断填充长度的参照范围是当前批次还是整个数据集。"
+      },
+      "source_kind": "course_adapted",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L236-L236",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L236-L236"
+      },
+      "source_excerpts": {}
+    },
+    {
+      "id": "pair-preprocess",
+      "topic": "classification",
+      "concept_id": "paired-classification",
+      "difficulty": "standard",
+      "evidence_id": "1853ab69f486a0a197c2d06d",
+      "prompt": {
+        "en": "Why should paraphrase sentences be passed to the tokenizer as a pair?",
+        "zh": "为什么判断释义关系的两条句子需要成对传给分词器？"
+      },
+      "kind": "short_answer",
+      "rubric": [
+        {
+          "en": "The task predicts a relationship between the two sentences.",
+          "zh": "任务预测的是两个句子之间的关系。"
+        },
+        {
+          "en": "The tokenizer prepares the combined sentence-pair input the model expects.",
+          "zh": "分词器会生成模型所需的组合句对输入。"
+        }
+      ],
+      "explanation": {
+        "en": "Explain the relationship prediction task and why the two sentences must be combined in the input format expected by the tokenizer and model.",
+        "zh": "既要说明任务预测两个句子的关系，也要说明分词器如何把两句组织为模型需要的句对输入。"
+      },
+      "hint": {
+        "en": "Explain the prediction goal first, then how both sentences reach the model.",
+        "zh": "先说明预测目标，再解释两个句子如何一起进入模型。"
+      },
+      "source_kind": "course_adapted",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L130-L130",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L130-L130"
+      },
+      "source_excerpts": {}
+    },
+    {
+      "id": "padding-explain",
+      "topic": "classification",
+      "concept_id": "batches",
+      "difficulty": "advanced",
+      "evidence_id": "6ff29033acf11220460e4fe9",
+      "prompt": {
+        "en": "Explain why padding by batch can avoid extra work versus padding every example to the dataset maximum.",
+        "zh": "解释为何按批次填充比全部填充到数据集最大长度更省计算。"
+      },
+      "kind": "short_answer",
+      "rubric": [
+        {
+          "en": "The required padding follows the longest example in each batch.",
+          "zh": "填充以各自批次的最长样本为准。"
+        },
+        {
+          "en": "Batches with shorter examples process fewer padding tokens.",
+          "zh": "较短样本组成的批次会处理更少的填充词元。"
+        }
+      ],
+      "explanation": {
+        "en": "Padding to each batch's own longest example uses fewer padding positions for short batches than padding every batch to the dataset maximum.",
+        "zh": "按批次最长样本填充时，短样本批次的填充位置更少，因此相比统一填到数据集最大长度可减少无用计算。"
+      },
+      "hint": {
+        "en": "Compare the number of padding positions for a short batch under the two strategies.",
+        "zh": "比较一个短样本批次在两种策略下需要补多少个填充位置。"
+      },
+      "source_kind": "course_adapted",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L201-L201",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/2.mdx#L201-L201"
+      },
+      "source_excerpts": {}
+    },
+    {
+      "id": "training-loss",
+      "topic": "evaluation",
+      "concept_id": "metrics",
+      "difficulty": "foundation",
+      "evidence_id": "7a7b754631efa10ede5da3f3",
+      "prompt": {
+        "en": "A training run reports only training loss. What is still missing for assessing held-out performance?",
+        "zh": "训练只报告训练损失。要判断留出集表现，还缺什么？"
+      },
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "The tokenizer's vocabulary size",
+            "zh": "分词器的词表大小"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "A larger maximum text length",
+            "zh": "更大的最大文本长度"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Evaluation on held-out examples",
+            "zh": "在留出样本上的评估"
+          }
+        }
+      ],
+      "correct_option": "c",
+      "explanation": {
+        "en": "Training loss measures fit to training examples. Generalization requires a separate held-out evaluation rather than training loss alone.",
+        "zh": "训练损失反映模型对训练样本的拟合情况。判断泛化能力还需要独立划分上的评估，不能只看训练损失。"
+      },
+      "hint": {
+        "en": "Ask whether the examples used to fit a model can also establish its behavior on unseen examples.",
+        "zh": "思考用来拟合模型的样本，能否独立证明模型在未见样本上的表现。"
+      },
+      "source_kind": "course_adapted",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L89-L89",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L89-L89"
+      },
+      "source_excerpts": {}
+    },
+    {
+      "id": "eval-frequency",
+      "topic": "evaluation",
+      "concept_id": "evaluation-schedule",
+      "difficulty": "foundation",
+      "evidence_id": "c1c78ee72f8b659c7a682c1d",
+      "prompt": {
+        "en": "Which setting determines whether evaluation happens by steps or epochs?",
+        "zh": "哪个参数决定按步还是按轮评估？"
+      },
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "eval_strategy",
+            "zh": "eval_strategy"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "max_length",
+            "zh": "max_length"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "token_type_ids",
+            "zh": "token_type_ids"
+          }
+        }
+      ],
+      "correct_option": "a",
+      "explanation": {
+        "en": "eval_strategy determines evaluation timing, such as per epoch or per number of steps. The scheduling choice differs from selecting a metric.",
+        "zh": "eval_strategy 决定按轮次或步数执行评估的策略；选择评估时机与选择准确率等评估指标是不同的设置。"
+      },
+      "hint": {
+        "en": "Separate the evaluation schedule from metric calculation and model architecture.",
+        "zh": "区分评估周期、指标计算与模型结构各自由什么配置控制。"
+      },
+      "source_kind": "course_adapted",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L91-L92",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L91-L92"
+      },
+      "source_excerpts": {}
+    },
+    {
+      "id": "compute-inputs",
+      "topic": "evaluation",
+      "concept_id": "metrics",
+      "difficulty": "foundation",
+      "evidence_id": "79fc982ff95952bdadc7f897",
+      "prompt": {
+        "en": "What data reaches the example compute_metrics function?",
+        "zh": "示例的 compute_metrics 函数接收什么数据？"
+      },
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "The model weights and learning rate",
+            "zh": "模型权重和学习率"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Model predictions and reference label IDs",
+            "zh": "模型预测和参考标签 ID"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Source text and tokenizer vocabulary alone",
+            "zh": "仅原始文本和词表"
+          }
+        }
+      ],
+      "correct_option": "b",
+      "explanation": {
+        "en": "compute_metrics receives predictions and reference label IDs. It needs both to assess whether predictions are correct.",
+        "zh": "compute_metrics 接收模型预测与参考标签 ID，二者共同用于判断预测是否正确；词表并不提供样本的正确答案。"
+      },
+      "hint": {
+        "en": "Computing correctness needs a model output and a reference for the same example.",
+        "zh": "判断预测对错需要同一个样本的模型输出与比较参照。"
+      },
+      "source_kind": "course_adapted",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L97-L97",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L97-L97"
+      },
+      "source_excerpts": {}
+    },
+    {
+      "id": "compute-output",
+      "topic": "evaluation",
+      "concept_id": "metrics",
+      "difficulty": "foundation",
+      "evidence_id": "79fc982ff95952bdadc7f897",
+      "prompt": {
+        "en": "What should the compute_metrics function return?",
+        "zh": "compute_metrics 函数应返回什么？"
+      },
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "A list of token strings",
+            "zh": "词元字符串列表"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "The optimized model parameters",
+            "zh": "优化后的模型参数"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "A mapping from metric names to numeric values",
+            "zh": "从指标名到数值的映射"
+          }
+        }
+      ],
+      "correct_option": "c",
+      "explanation": {
+        "en": "compute_metrics returns a mapping from metric names to their values, allowing Trainer to report named evaluation results.",
+        "zh": "compute_metrics 返回指标名称到数值的映射，供 Trainer 按名称报告评估结果，而不是返回新的训练样本。"
+      },
+      "hint": {
+        "en": "The Trainer needs named numbers to log and compare evaluation performance.",
+        "zh": "Trainer 需要能够记录和比较的带名称数值。"
+      },
+      "source_kind": "course_adapted",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L97-L97",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L97-L97"
+      },
+      "source_excerpts": {}
+    },
+    {
+      "id": "predict-payload",
+      "topic": "evaluation",
+      "concept_id": "evaluation-trace",
+      "difficulty": "standard",
+      "evidence_id": "0b5ec0d44879a53a604203fa",
+      "prompt": {
+        "en": "Which fields are present in the Trainer prediction output described in the course?",
+        "zh": "课程所述 Trainer 预测输出包含哪些字段？"
+      },
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Predictions, label IDs and metrics",
+            "zh": "预测、标签 ID 和指标"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Vocabulary entries, a seed and optimizer state",
+            "zh": "词表条目、随机种子和优化器状态"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Source text, checkpoint name and batch size",
+            "zh": "文本、检查点名和批次大小"
+          }
+        }
+      ],
+      "correct_option": "a",
+      "explanation": {
+        "en": "The prediction output contains predictions, label IDs and metrics. Predictions still need appropriate processing before computing some metrics.",
+        "zh": "预测结果包含 predictions、label_ids 和 metrics。原始预测还可能需要转成类别后再计算相应指标。"
+      },
+      "hint": {
+        "en": "Separate the model's raw outputs, the dataset's reference information and the evaluation results.",
+        "zh": "区分模型原始输出、数据集参考信息与评估结果。"
+      },
+      "source_kind": "course_adapted",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L108-L108",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L108-L108"
+      },
+      "source_excerpts": {}
+    },
+    {
+      "id": "logit-to-label",
+      "topic": "evaluation",
+      "concept_id": "logits",
+      "difficulty": "foundation",
+      "evidence_id": "e2daeff041cd504cac512c94",
+      "prompt": {
+        "en": "For a row of class logits, how do you obtain the predicted class ID?",
+        "zh": "给定某一行类别 logits，如何得到预测类别 ID？"
+      },
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Take the total of the class logits",
+            "zh": "把各类别分数求和"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Take the index of the largest class logit",
+            "zh": "取最大类别分数的索引"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Use the index of the example in the dataset",
+            "zh": "使用样本在数据集中的索引"
+          }
+        }
+      ],
+      "correct_option": "b",
+      "explanation": {
+        "en": "For single-label classification, argmax selects the index of the largest logit. It returns a class ID, not the largest score itself.",
+        "zh": "单标签分类中，argmax 返回最大 logit 所在的位置，即类别 ID；返回的是索引而不是该分数本身。"
+      },
+      "hint": {
+        "en": "A class ID is an index. Locate the greatest score, rather than returning the score itself.",
+        "zh": "类别 ID 是位置索引，注意区分最大分数与该分数所在位置。"
+      },
+      "source_kind": "course_adapted",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L110-L110",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L110-L110"
+      },
+      "source_excerpts": {}
+    },
+    {
+      "id": "mrpc-metrics",
+      "topic": "evaluation",
+      "concept_id": "metrics",
+      "difficulty": "foundation",
+      "evidence_id": "3c5348d321cff00777a2798e",
+      "prompt": {
+        "en": "Which two metrics did the course report for MRPC validation?",
+        "zh": "课程对 MRPC 验证集报告了哪两个指标？"
+      },
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Training loss and vocabulary size",
+            "zh": "训练损失和词表大小"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Latency and token count",
+            "zh": "响应延迟和词元数"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Accuracy and F1",
+            "zh": "准确率与 F1"
+          }
+        }
+      ],
+      "correct_option": "c",
+      "explanation": {
+        "en": "The course reports accuracy and F1 for MRPC. These measure predictive performance; input length or vocabulary size is not either metric.",
+        "zh": "课程使用准确率与 F1 评价 MRPC 分类表现。输入长度或词表大小不是这两个预测表现指标。"
+      },
+      "hint": {
+        "en": "Distinguish predictive quality measures from properties of the input text.",
+        "zh": "区分衡量预测表现的指标与输入文本自身的属性。"
+      },
+      "source_kind": "course_adapted",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L134-L134",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L134-L134"
+      },
+      "source_excerpts": {}
+    },
+    {
+      "id": "run-variation",
+      "topic": "evaluation",
+      "concept_id": "reproducibility",
+      "difficulty": "standard",
+      "evidence_id": "3c5348d321cff00777a2798e",
+      "prompt": {
+        "en": "Why might two trainees obtain slightly different metrics from the example?",
+        "zh": "同一个示例中，不同训练可能产生略有差异的指标，原因之一是什么？"
+      },
+      "kind": "mcq",
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "The model head can be randomly initialized",
+            "zh": "模型头可能随机初始化"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "The validation labels are replaced with predictions",
+            "zh": "验证标签被替换成预测"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Accuracy is calculated from file sizes",
+            "zh": "准确率通过文件大小计算"
+          }
+        }
+      ],
+      "correct_option": "a",
+      "explanation": {
+        "en": "A newly initialized task head starts from random weights, so separate training runs can produce somewhat different metrics.",
+        "zh": "新任务头通常随机初始化，因此不同训练运行可能得到略有差异的指标。应区分这种变化与数据集标签含义。"
+      },
+      "hint": {
+        "en": "Think about which newly added model component has randomly initialized weights.",
+        "zh": "思考新增模型组件中哪一部分的权重存在随机初始化。"
+      },
+      "source_kind": "course_adapted",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L134-L134",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L134-L134"
+      },
+      "source_excerpts": {}
+    },
+    {
+      "id": "compare-labels",
+      "topic": "evaluation",
+      "concept_id": "metrics",
+      "difficulty": "standard",
+      "evidence_id": "d82ed3fd41e3edf930f3e85b",
+      "prompt": {
+        "en": "Once model outputs are class IDs, how would you use them to compute a validation metric?",
+        "zh": "模型输出转换成类别 ID 后，怎样用它们计算验证指标？"
+      },
+      "kind": "short_answer",
+      "rubric": [
+        {
+          "en": "Keep predicted IDs aligned to examples in the validation split.",
+          "zh": "保持预测 ID 与验证集中对应样本对齐。"
+        },
+        {
+          "en": "Compare predictions with the ground-truth label IDs to compute a named metric.",
+          "zh": "将预测与真实标签 ID 比较，计算所指定的指标。"
+        }
+      ],
+      "explanation": {
+        "en": "Keep each predicted class aligned with its example's ground-truth label, then compute the chosen metric. Accuracy is the proportion of matching pairs.",
+        "zh": "先保证每个样本的预测类别与真实标签一一对应，再计算指标。准确率等于预测正确的样本数除以总样本数。"
+      },
+      "hint": {
+        "en": "Keep sample alignment, derive a class prediction, then state the comparison and the metric.",
+        "zh": "先保证样本对齐、得到类别预测，再说明比较对象与指标。"
+      },
+      "source_kind": "course_adapted",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L118-L118",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L118-L118"
+      },
+      "source_excerpts": {}
+    },
+    {
+      "id": "logits-example",
+      "topic": "evaluation",
+      "concept_id": "logits",
+      "difficulty": "advanced",
+      "evidence_id": "e2daeff041cd504cac512c94",
+      "prompt": {
+        "en": "A classifier returns logits [-2.0, 0.1, 0.7]. With zero-based IDs, which class does it predict, and why?",
+        "zh": "分类器返回 logits [-2.0, 0.1, 0.7]。类别 ID 从零开始，预测哪一类，为什么？"
+      },
+      "kind": "short_answer",
+      "rubric": [
+        {
+          "en": "The predicted ID is 2.",
+          "zh": "预测 ID 为 2。"
+        },
+        {
+          "en": "The score 0.7 is the largest and is at index 2.",
+          "zh": "0.7 为最大分数，其索引为 2。"
+        }
+      ],
+      "explanation": {
+        "en": "The largest logit is 0.7 at zero-based index 2, so the predicted class ID is 2. The value 0.7 is not the class ID.",
+        "zh": "最大的 logit 是 0.7，位于从零开始的索引 2，因此预测类别 ID 为 2；0.7 本身不是类别编号。"
+      },
+      "hint": {
+        "en": "Index from zero and locate the largest of the three logits.",
+        "zh": "从零开始编号，找到三个 logit 中最大值所在的位置。"
+      },
+      "source_kind": "course_adapted",
+      "source_urls": {
+        "en": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L110-L110",
+        "zh": "https://github.com/huggingface/course/blob/8b893f0ede6c781045692a7f892f25a0c92b4805/chapters/en/chapter3/3.mdx#L110-L110"
+      },
+      "source_excerpts": {}
+    }
+  ]
+}

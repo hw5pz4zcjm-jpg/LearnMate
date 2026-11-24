@@ -75,6 +75,30 @@
       "locale": "zh",
       "path": "chapters/zh-CN/chapter3/4.mdx",
       "sha256": "31458d7bf0094f89737f8cc5837df32a960e4752e16cdc91e3a91f7e726d2bdc"
+    },
+    {
+      "path": "chapters/en/chapter2/2.mdx",
+      "topic": "classification",
+      "locale": "en",
+      "sha256": "b931713f94cf2a00a8640f4723dd6a3d45f3f87858a7bd2c065c698f3ac66a1d"
+    },
+    {
+      "path": "chapters/zh-CN/chapter2/2.mdx",
+      "topic": "classification",
+      "locale": "zh",
+      "sha256": "b11b1a37771b0d7e38fbc1a824e70489a6f9572a8d2c579d54a5460a69838367"
+    },
+    {
+      "path": "chapters/en/chapter2/3.mdx",
+      "topic": "classification",
+      "locale": "en",
+      "sha256": "b32cc29b71e53aae157aa28fe3cc8156bb2b9232f8c844209bc9e537746d2d62"
+    },
+    {
+      "path": "chapters/zh-CN/chapter2/3.mdx",
+      "topic": "classification",
+      "locale": "zh",
+      "sha256": "10dd8be313125c44419a90784396610f3d7637ee75e769b3c6cd540e07c708e2"
     }
   ]
 }

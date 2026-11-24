@@ -243,6 +243,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/topics/{topic}/modules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Topic Modules */
+        get: operations["topic_modules_api_topics__topic__modules_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/learning/modules/{module_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Lesson */
+        get: operations["read_lesson_api_learning_modules__module_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/learning/modules/{module_id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark Read */
+        post: operations["mark_read_api_learning_modules__module_id__read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sessions": {
         parameters: {
             query?: never;
@@ -750,6 +801,26 @@ export interface components {
             /** Topics */
             topics: components["schemas"]["TopicSummary"][];
         };
+        /** LessonSource */
+        LessonSource: {
+            /** Id */
+            id: string;
+            /** Note */
+            note: string;
+            /** Markdown */
+            markdown: string;
+            /** Source Url */
+            source_url: string;
+            /** Line Start */
+            line_start: number;
+            /** Line End */
+            line_end: number;
+            /**
+             * Locale
+             * @enum {string}
+             */
+            locale: "en" | "zh";
+        };
         /** LocalizedText */
         LocalizedText: {
             /** En */
@@ -809,6 +880,119 @@ export interface components {
             /** Action Accuracy */
             action_accuracy?: number | null;
         };
+        /** ModuleCard */
+        ModuleCard: {
+            /** Id */
+            id: string;
+            /** Topic */
+            topic: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+            /** Version */
+            version: string;
+            /** Summary */
+            summary: string;
+            /** Order */
+            order: number;
+            /** Minutes */
+            minutes: number;
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Prerequisites */
+            prerequisites: components["schemas"]["ModuleLink"][];
+            progress: components["schemas"]["ModuleProgress"] | null;
+        };
+        /** ModuleDetail */
+        ModuleDetail: {
+            /** Id */
+            id: string;
+            /** Topic */
+            topic: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+            /** Version */
+            version: string;
+            /** Summary */
+            summary: string;
+            /** Order */
+            order: number;
+            /** Minutes */
+            minutes: number;
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Prerequisites */
+            prerequisites: components["schemas"]["ModuleLink"][];
+            progress: components["schemas"]["ModuleProgress"] | null;
+            /** Objectives */
+            objectives: string[];
+            /** Markdown */
+            markdown: string;
+            /** Sources */
+            sources: components["schemas"]["LessonSource"][];
+            next_module?: components["schemas"]["ModuleLink"] | null;
+        };
+        /** ModuleLink */
+        ModuleLink: {
+            /** Id */
+            id: string;
+            /** Topic */
+            topic: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
+        /** ModuleList */
+        ModuleList: {
+            /** Version */
+            version: string;
+            /** Pass Score */
+            pass_score: number;
+            /** Modules */
+            modules: components["schemas"]["ModuleCard"][];
+        };
+        /** ModuleProgress */
+        ModuleProgress: {
+            /**
+             * Reading Done
+             * @default false
+             */
+            reading_done: boolean;
+            /** Read At */
+            read_at?: string | null;
+            /** Assessment Score */
+            assessment_score?: number | null;
+            /**
+             * Assessment Correct
+             * @default 0
+             */
+            assessment_correct: number;
+            /**
+             * Assessment Total
+             * @default 0
+             */
+            assessment_total: number;
+            /**
+             * Passed
+             * @default false
+             */
+            passed: boolean;
+            /**
+             * Complete
+             * @default false
+             */
+            complete: boolean;
+            /** Active Session Id */
+            active_session_id?: string | null;
+        };
         /** Option */
         Option: {
             /** Id */
@@ -851,6 +1035,8 @@ export interface components {
             answer: components["schemas"]["SavedAnswerText"];
             correct_answer: components["schemas"]["LocalizedText"] | null;
             result: components["schemas"]["AttemptResult"];
+            /** Learning Url */
+            learning_url?: string | null;
         };
         /** PracticeSession */
         PracticeSession: {
@@ -900,6 +1086,11 @@ export interface components {
              */
             hint_evidence: components["schemas"]["Evidence"][];
             hint_text?: components["schemas"]["LocalizedText"] | null;
+            /** Module Id */
+            module_id?: string | null;
+            /** Curriculum Version */
+            curriculum_version?: string | null;
+            module_title?: components["schemas"]["LocalizedText"] | null;
         };
         /** Progress */
         Progress: {
@@ -938,6 +1129,11 @@ export interface components {
             version: string;
             /** Published Count */
             published_count: number;
+        };
+        /** ReadModule */
+        ReadModule: {
+            /** Curriculum Version */
+            curriculum_version: string;
         };
         /** Record */
         Record: {
@@ -1243,6 +1439,14 @@ export interface components {
             items: components["schemas"]["PracticeReviewItem"][];
             /** Review Question Ids */
             review_question_ids: string[];
+            /** Module Id */
+            module_id?: string | null;
+            /** Curriculum Version */
+            curriculum_version?: string | null;
+            module_title?: components["schemas"]["LocalizedText"] | null;
+            /** Learning Url */
+            learning_url?: string | null;
+            next_module?: components["schemas"]["ModuleLink"] | null;
         };
         /** StartPractice */
         StartPractice: {
@@ -1268,6 +1472,10 @@ export interface components {
              * @enum {string}
              */
             source: "auto" | "public_course" | "test" | "reviewed";
+            /** Module Id */
+            module_id?: string | null;
+            /** Curriculum Version */
+            curriculum_version?: string | null;
             /** Kind */
             kind?: ("mcq" | "short_answer") | null;
         };
@@ -1809,6 +2017,109 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PassagePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    topic_modules_api_topics__topic__modules_get: {
+        parameters: {
+            query?: {
+                locale?: "en" | "zh";
+                curriculum_version?: string;
+            };
+            header?: never;
+            path: {
+                topic: "preprocessing" | "classification" | "evaluation";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModuleList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_lesson_api_learning_modules__module_id__get: {
+        parameters: {
+            query?: {
+                locale?: "en" | "zh";
+                curriculum_version?: string;
+            };
+            header?: never;
+            path: {
+                module_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModuleDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_read_api_learning_modules__module_id__read_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                module_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReadModule"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModuleProgress"];
                 };
             };
             /** @description Validation Error */

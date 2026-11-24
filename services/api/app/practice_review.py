@@ -8,7 +8,9 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 
+from app.curriculum import catalog_for_bank, get_module, load_catalog, module_url
 from app.identity import CurrentUser, Database, require_role, verify_origin
+from app.learning_routes import ModuleLink, recommended_module
 from app.practice import (
     AttemptResult,
     PracticeSession,
@@ -37,6 +39,7 @@ class PracticeReviewItem(BaseModel):
     answer: SavedAnswerText
     correct_answer: LocalizedText | None
     result: AttemptResult
+    learning_url: str | None = None
 
 
 class ConceptSummary(BaseModel):
@@ -63,6 +66,11 @@ class SessionReview(BaseModel):
     concepts: list[ConceptSummary]
     items: list[PracticeReviewItem]
     review_question_ids: list[str]
+    module_id: str | None = None
+    curriculum_version: str | None = None
+    module_title: LocalizedText | None = None
+    learning_url: str | None = None
+    next_module: ModuleLink | None = None
 
 
 class RetryPractice(BaseModel):
@@ -87,6 +95,10 @@ def build_review(db: Database, row, locale: Locale = "zh") -> SessionReview:
     """), {"id": row["id"]}).mappings().all()
     records = sorted(records, key=lambda r: (r["created_at"], r["question_id"]))
     items, grouped = [], {}
+    catalog = load_catalog(row["curriculum_version"]) if row["module_id"] else None
+    if catalog is None:
+        catalog = catalog_for_bank(row["bank_version"])
+    linked = {qid: module_url(m, catalog.version) + "#lesson" for m in catalog.modules for qid in m.question_ids} if catalog else {}
     for record in records:
         question = questions.get(record["question_id"])
         if question is None:
@@ -100,7 +112,7 @@ def build_review(db: Database, row, locale: Locale = "zh") -> SessionReview:
             question_id=question.id, prompt=result.question_prompt or question.prompt, kind=question.kind,
             answer=SavedAnswerText.model_validate(result.submitted_option.model_dump()) if result.submitted_option
             else SavedAnswerText(en=record["answer"], zh=record["answer"]),
-            correct_answer=correct_answer, result=result,
+            correct_answer=correct_answer, result=result, learning_url=linked.get(question.id),
         ))
         concept = grouped.setdefault(question.concept_id, {
             "concept_id": question.concept_id,
@@ -125,6 +137,10 @@ def build_review(db: Database, row, locale: Locale = "zh") -> SessionReview:
         finished_at=max(r["created_at"] for r in records),
         concepts=concepts, items=items,
         review_question_ids=[item.question_id for item in items if not item.result.correct],
+        module_id=row["module_id"], curriculum_version=row["curriculum_version"],
+        module_title=get_module(row["module_id"], row["curriculum_version"]).title if row["module_id"] else None,
+        learning_url=module_url(get_module(row["module_id"], row["curriculum_version"]), row["curriculum_version"]) if row["module_id"] else None,
+        next_module=recommended_module(db, row["user_id"], catalog, locale) if row["module_id"] else None,
     )
 
 
@@ -153,12 +169,12 @@ def retry_practice(session_id: UUID, db: Database, user: CurrentUser, request: R
         ids = report.review_question_ids or [item.question_id for item in report.items]
         row = db.execute(text("""
             INSERT INTO learning_sessions
-                (id, user_id, topic, bank_version, locale, question_id, kind, question_ids, source_session_id)
-            VALUES (:id, :user, :topic, :version, :locale, :question, :kind, CAST(:ids AS jsonb), :source)
+                (id, user_id, topic, bank_version, locale, question_id, kind, question_ids, source_session_id, module_id, curriculum_version)
+            VALUES (:id, :user, :topic, :version, :locale, :question, :kind, CAST(:ids AS jsonb), :source, :module, :curriculum)
             RETURNING *
         """), {"id": uuid4(), "user": user.id, "topic": source["topic"], "version": source["bank_version"],
                "locale": locale, "question": ids[0], "kind": source["kind"],
-               "ids": json.dumps(ids), "source": session_id}).mappings().one()
+               "ids": json.dumps(ids), "source": session_id, "module": source["module_id"], "curriculum": source["curriculum_version"]}).mappings().one()
     result = view_session(db, row, session_questions(db, row), settings, locale)
     db.commit()
     return result

@@ -1,3 +1,4 @@
+import json
 from datetime import datetime
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
@@ -8,6 +9,7 @@ from sqlalchemy import text
 
 from app.config import Settings
 from app.course import Evidence, exact_evidence
+from app.curriculum import CURRENT_CURRICULUM, get_module, registered_catalog
 from app.identity import CurrentUser, Database, require_role, verify_origin
 from app.model_gateway import ModelGateway, ModelMode
 from app.practice_fixtures import FIXTURES, TEST_VERSION
@@ -32,6 +34,8 @@ class StartPractice(BaseModel):
     locale: Locale = "zh"
     use_test: bool = False
     source: Literal["auto", "public_course", "test", "reviewed"] = "auto"
+    module_id: Slug | None = None
+    curriculum_version: Slug | None = None
     kind: Literal["mcq", "short_answer"] | None = None
 
 
@@ -49,6 +53,9 @@ class PracticeSession(BaseModel):
     question: StudentQuestion | None
     hint_evidence: list[Evidence] = []
     hint_text: LocalizedText | None = None
+    module_id: str | None = None
+    curriculum_version: str | None = None
+    module_title: LocalizedText | None = None
 
 
 class HintRequest(BaseModel):
@@ -160,6 +167,8 @@ def view_session(db: Database, row, questions: list[PracticeQuestion], settings:
         question=student_question(question, version, locale or row["locale"], order_seed=str(row["id"])) if question else None,
         hint_evidence=question_hint_evidence(db, question, locale or row["locale"]) if question and row["hints"] else [],
         hint_text=question.hint if question and row["hints"] else None,
+        module_id=row["module_id"], curriculum_version=row["curriculum_version"],
+        module_title=get_module(row["module_id"], row["curriculum_version"]).title if row["module_id"] else None,
     )
 
 
@@ -168,37 +177,62 @@ def start_practice(payload: StartPractice, db: Database, user: CurrentUser, requ
     check_student(db, user)
     settings = request.app.state.settings
     use_test = payload.use_test or payload.source == "test"
-    version = None
-    if not use_test and payload.source in ("auto", "reviewed"):
+    module = None
+    curriculum_version = None
+    if payload.curriculum_version and not payload.module_id:
+        raise HTTPException(422, "A curriculum version requires a module")
+    if payload.module_id:
+        if use_test or payload.source not in ("auto", "public_course"):
+            raise HTTPException(422, "Module practice uses its fixed course question bank")
+        try:
+            catalog = registered_catalog(db, payload.curriculum_version or CURRENT_CURRICULUM)
+        except (ValueError, FileNotFoundError) as exc:
+            raise HTTPException(503, "Curriculum is unavailable") from exc
+        try:
+            module = get_module(payload.module_id, catalog.version)
+        except ValueError as exc:
+            raise HTTPException(404, "Learning module not found") from exc
+        if module.topic != payload.topic:
+            raise HTTPException(422, "Module does not belong to this topic")
+        curriculum_version = catalog.version
+    kind = payload.kind or ("mcq" if module else None)
+    version = catalog.question_bank_version if module else None
+    if not module and not use_test and payload.source in ("auto", "reviewed"):
         version = db.scalar(text("""
             SELECT b.version FROM question_banks b JOIN questions q ON q.version = b.version
             WHERE q.topic = :topic AND (CAST(:kind AS text) IS NULL OR q.payload->>'kind' = CAST(:kind AS text))
             ORDER BY b.publication_order DESC LIMIT 1
-        """), {"topic": payload.topic, "kind": payload.kind})
-    if not use_test and version is None and payload.source in ("auto", "public_course"):
+        """), {"topic": payload.topic, "kind": kind})
+    if not module and not use_test and version is None and payload.source in ("auto", "public_course"):
         candidates = db.scalars(text("SELECT version FROM public_question_banks ORDER BY created_at DESC, version DESC"))
-        version = next((v for v in candidates if bank_questions(db, v, payload.topic, payload.kind)), None)
+        version = next((v for v in candidates if bank_questions(db, v, payload.topic, kind)), None)
     if version is None and settings.test_practice_available and payload.source in ("auto", "test"):
         version = TEST_VERSION
     if version is None:
         raise HTTPException(404, "No published questions are available")
-    questions = bank_questions(db, version, payload.topic, payload.kind)
+    questions = bank_questions(db, version, payload.topic, kind)
+    if module:
+        questions = [q for q in questions if q.id in module.question_ids]
     if not questions:
-        raise HTTPException(404, "No questions are available for this topic")
+        raise HTTPException(404, "No questions are available for this activity")
     row = db.execute(text("""
         SELECT * FROM learning_sessions
         WHERE user_id = :user AND topic = :topic AND bank_version = :version AND question_id IS NOT NULL
           AND kind IS NOT DISTINCT FROM :kind AND source_session_id IS NULL
+          AND module_id IS NOT DISTINCT FROM :module AND curriculum_version IS NOT DISTINCT FROM :curriculum
         ORDER BY updated_at DESC LIMIT 1
-    """), {"user": user.id, "topic": payload.topic, "version": version, "kind": payload.kind}).mappings().first()
+    """), {"user": user.id, "topic": payload.topic, "version": version, "kind": kind, "module": payload.module_id, "curriculum": curriculum_version}).mappings().first()
     if row is None:
         first = next((item for item in questions if item.difficulty == "standard"), questions[0])
         row = db.execute(text("""
-            INSERT INTO learning_sessions (id, user_id, topic, bank_version, locale, question_id, kind)
-            VALUES (:id, :user, :topic, :version, :locale, :question, :kind)
+            INSERT INTO learning_sessions
+                (id, user_id, topic, bank_version, locale, question_id, kind, module_id, curriculum_version, question_ids)
+            VALUES (:id, :user, :topic, :version, :locale, :question, :kind, :module, :curriculum, CAST(:ids AS jsonb))
             RETURNING *
         """), {"id": uuid4(), "user": user.id, "topic": payload.topic, "version": version,
-               "locale": payload.locale, "question": first.id, "kind": payload.kind}).mappings().one()
+               "locale": payload.locale, "question": first.id, "kind": kind,
+               "module": payload.module_id, "curriculum": curriculum_version,
+               "ids": json.dumps([q.id for q in questions]) if module else None}).mappings().one()
     result = view_session(db, row, questions, settings, payload.locale)
     db.commit()
     return result

@@ -1,0 +1,737 @@
+{
+  "version": "nlp-foundations-v2",
+  "question_bank_version": "public-hf-course-v4",
+  "pass_score": 80,
+  "content_status": "project-authored, source-grounded; independent human review pending",
+  "modules": [
+    {
+      "id": "token-vocabulary",
+      "topic": "preprocessing",
+      "title": {
+        "zh": "词元、词表与输入 ID",
+        "en": "Tokens, vocabulary and input IDs"
+      },
+      "summary": {
+        "zh": "从原始文本出发，建立模型输入的基本概念。",
+        "en": "Follow raw text into a model's numeric inputs."
+      },
+      "objectives": [
+        {
+          "zh": "区分文本、词元、输入 ID 与类别标签。",
+          "en": "Distinguish text, tokens, IDs and class labels."
+        },
+        {
+          "zh": "解释词表外单词与未知词元。",
+          "en": "Explain out-of-vocabulary words and unknown tokens."
+        }
+      ],
+      "prerequisites": [],
+      "order": 1,
+      "minutes": 12,
+      "question_ids": [
+        "token-ids",
+        "unknown-token",
+        "hf-c2-q1"
+      ],
+      "lessons": {
+        "zh": {
+          "file": "token-vocabulary.zh.md",
+          "sha256": "23f2cbe25fb9b874761a41a03ca593557bd5cc7c3cd1a8b0f0f56ee74a19a85a"
+        },
+        "en": {
+          "file": "token-vocabulary.en.md",
+          "sha256": "5ed65800f12dcd6f8b2e0e3e108f4dd88ec3d6ac7806f8123d99b7d4296c8a27"
+        }
+      },
+      "sources": {
+        "en": [
+          {
+            "path": "chapters/en/chapter2/4.mdx",
+            "revision": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+            "sha256": "f8cd746a4e6da527c9a24fc9082857e7d813d032ece84e7c1b43d9849bde2b82",
+            "start": 3,
+            "end": 57,
+            "excerpt_sha256": "32de517b341072aa192ac1ffe0ac18b541980b2bf7ba5e25e46e5e3266fcf1b7",
+            "note": "Numeric inputs, word tokenization, IDs and unknown tokens."
+          }
+        ],
+        "zh": [
+          {
+            "path": "chapters/zh-CN/chapter2/4.mdx",
+            "revision": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+            "sha256": "e8852d34644a4e4f5c35bc56cc3d66db08bd34eccdf14da64fec5fb3f4a471d3",
+            "start": 3,
+            "end": 70,
+            "excerpt_sha256": "7053e8caa5026ee386cf9150badf006c884a36a7aa02fbfe244549b7f0643504",
+            "note": "数字输入、整词分词、词元 ID 与未知词元。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tokenization-tradeoffs",
+      "topic": "preprocessing",
+      "title": {
+        "zh": "整词、字符与子词",
+        "en": "Word, character and subword trade-offs"
+      },
+      "summary": {
+        "zh": "比较词表大小、序列长度和罕见词覆盖。",
+        "en": "Compare inventory size, sequence length and coverage."
+      },
+      "objectives": [
+        {
+          "zh": "解释字符分词的收益与代价。",
+          "en": "Explain character tokenization's trade-offs."
+        },
+        {
+          "zh": "说明高频词与罕见词的处理。",
+          "en": "Describe frequent and rare word handling."
+        }
+      ],
+      "prerequisites": [
+        "token-vocabulary"
+      ],
+      "order": 2,
+      "minutes": 12,
+      "question_ids": [
+        "character-vocabulary",
+        "character-cost",
+        "rare-subwords",
+        "common-subwords",
+        "subword-explain",
+        "character-explain"
+      ],
+      "lessons": {
+        "zh": {
+          "file": "tokenization-tradeoffs.zh.md",
+          "sha256": "c651785b0b033b7380525ffdde8460518ffa012932e3476db26d5f2aaa528b8c"
+        },
+        "en": {
+          "file": "tokenization-tradeoffs.en.md",
+          "sha256": "0062e754d6ec2c9d28ea3cd3b5df85b1a200095d86ca4b2f1e17e55be3f887d4"
+        }
+      },
+      "sources": {
+        "en": [
+          {
+            "path": "chapters/en/chapter2/4.mdx",
+            "revision": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+            "sha256": "f8cd746a4e6da527c9a24fc9082857e7d813d032ece84e7c1b43d9849bde2b82",
+            "start": 58,
+            "end": 98,
+            "excerpt_sha256": "fd9a732ac705f0d9704afcfc8c7a02b7c3dc4d4347d2a37e600fb0dd14fcfc5b",
+            "note": "Character and subword tokenization with rare-word examples."
+          }
+        ],
+        "zh": [
+          {
+            "path": "chapters/zh-CN/chapter2/4.mdx",
+            "revision": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+            "sha256": "e8852d34644a4e4f5c35bc56cc3d66db08bd34eccdf14da64fec5fb3f4a471d3",
+            "start": 71,
+            "end": 111,
+            "excerpt_sha256": "cd768b0281cdf83f48b3352bf072bbe15f61bbe18964194b87b8f7dca3bfc816",
+            "note": "字符与子词分词，以及罕见词拆分例子。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "encoding-decoding",
+      "topic": "preprocessing",
+      "title": {
+        "zh": "编码、解码与配置兼容",
+        "en": "Encoding, decoding and compatibility"
+      },
+      "summary": {
+        "zh": "读懂分词器调用，区分词元字符串与 ID。",
+        "en": "Read tokenizer calls and distinguish strings from IDs."
+      },
+      "objectives": [
+        {
+          "zh": "识别切分、ID转换和解码的输出。",
+          "en": "Identify tokenization, ID conversion and decoding outputs."
+        },
+        {
+          "zh": "核对分词器与模型的兼容性。",
+          "en": "Check tokenizer and model compatibility."
+        }
+      ],
+      "prerequisites": [
+        "tokenization-tradeoffs"
+      ],
+      "order": 3,
+      "minutes": 12,
+      "question_ids": [
+        "token-output",
+        "decode-direction",
+        "hf-c2-q8",
+        "hf-c2-q9",
+        "hf-c2-q10"
+      ],
+      "lessons": {
+        "zh": {
+          "file": "encoding-decoding.zh.md",
+          "sha256": "59492995d07f103e54755522e943dc56c5cbe2d079f205da95494fbab228a899"
+        },
+        "en": {
+          "file": "encoding-decoding.en.md",
+          "sha256": "0039c3d9255d5596254d7c2687c17c9fdae0a43ed8d5e9d75067438acba05310"
+        }
+      },
+      "sources": {
+        "en": [
+          {
+            "path": "chapters/en/chapter2/4.mdx",
+            "revision": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+            "sha256": "f8cd746a4e6da527c9a24fc9082857e7d813d032ece84e7c1b43d9849bde2b82",
+            "start": 149,
+            "end": 214,
+            "excerpt_sha256": "b1025aebd24a3727e10eb9c1b89660ddd4adc130c63058bc5487a907b4af6975",
+            "note": "Tokenization, vocabulary conversion and decoding code."
+          }
+        ],
+        "zh": [
+          {
+            "path": "chapters/zh-CN/chapter2/4.mdx",
+            "revision": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+            "sha256": "e8852d34644a4e4f5c35bc56cc3d66db08bd34eccdf14da64fec5fb3f4a471d3",
+            "start": 170,
+            "end": 235,
+            "excerpt_sha256": "d14851850255ac14ae716f01ddb3a9aacf083a868c06792266c891b3ac2312a2",
+            "note": "词元切分、词表映射与解码的代码上下文。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tasks-labels",
+      "topic": "classification",
+      "title": {
+        "zh": "任务、数据划分与标签",
+        "en": "Tasks, dataset splits and labels"
+      },
+      "summary": {
+        "zh": "从任务定义出发，读懂数据集和标签映射。",
+        "en": "Start with the task and inspect dataset and label metadata."
+      },
+      "objectives": [
+        {
+          "zh": "区分数据集、评测基准与数据划分。",
+          "en": "Distinguish datasets, benchmarks and splits."
+        },
+        {
+          "zh": "依据元数据解释类别标签。",
+          "en": "Interpret class IDs using metadata."
+        }
+      ],
+      "prerequisites": [
+        "encoding-decoding"
+      ],
+      "order": 4,
+      "minutes": 12,
+      "question_ids": [
+        "mrpc-label",
+        "glue-benchmark",
+        "dataset-splits",
+        "mrpc-not-equivalent",
+        "label-meaning",
+        "hf-c3-q2"
+      ],
+      "lessons": {
+        "zh": {
+          "file": "tasks-labels.zh.md",
+          "sha256": "ff983f82bd55a864bd44af7e350db01c266e3a0de23da82e66e6d33b7737bec9"
+        },
+        "en": {
+          "file": "tasks-labels.en.md",
+          "sha256": "5fdbfe2b2e60dadae1ef7fcd24a293d7f8f99ab6536f2ec07b29eefba73d4af0"
+        }
+      },
+      "sources": {
+        "en": [
+          {
+            "path": "chapters/en/chapter3/2.mdx",
+            "revision": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+            "sha256": "1fe2326dbb5a6e997f92048caa227be78619e12f567b6392a2b109a91e40e6a8",
+            "start": 38,
+            "end": 111,
+            "excerpt_sha256": "20157de89fa1df0c468b7b479f4514de97a8ecaadebdadf58ccd8324676a59e8",
+            "note": "MRPC task definition, GLUE loading, splits and label metadata."
+          }
+        ],
+        "zh": [
+          {
+            "path": "chapters/zh-CN/chapter3/2.mdx",
+            "revision": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+            "sha256": "e099e450750311ff05489b3f01232c3dcc4404882b1d6bb77e026543fe1ac40d",
+            "start": 82,
+            "end": 163,
+            "excerpt_sha256": "24cfd4d6f829cca1135d5d58c81e506fae6ce48dd2e5c93cc71ef64ddfd2d0ec",
+            "note": "MRPC任务定义、GLUE加载、数据划分与标签元数据。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sentence-pairs",
+      "topic": "classification",
+      "title": {
+        "zh": "句对编码与特殊词元",
+        "en": "Sentence-pair encoding"
+      },
+      "summary": {
+        "zh": "保留两句话的关系，理解BERT的句对输入。",
+        "en": "Preserve both sentences in BERT's paired input."
+      },
+      "objectives": [
+        {
+          "zh": "说明成对处理的原因。",
+          "en": "Explain why sentences are processed together."
+        },
+        {
+          "zh": "识别分隔词元与词元类型ID。",
+          "en": "Identify separators and token-type IDs."
+        }
+      ],
+      "prerequisites": [
+        "tasks-labels"
+      ],
+      "order": 5,
+      "minutes": 12,
+      "question_ids": [
+        "pair-input",
+        "type-id",
+        "pair-preprocess",
+        "hf-c3-q3"
+      ],
+      "lessons": {
+        "zh": {
+          "file": "sentence-pairs.zh.md",
+          "sha256": "5f486a301e0dba6af2efd24f0e20420f0ef5aeebb41f8459c3e7f954986b47a7"
+        },
+        "en": {
+          "file": "sentence-pairs.en.md",
+          "sha256": "96f9a6bd8cf9b51a5042b7f1800f00bbc3b1c4e6405ab56b495ea5bbc484e668"
+        }
+      },
+      "sources": {
+        "en": [
+          {
+            "path": "chapters/en/chapter3/2.mdx",
+            "revision": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+            "sha256": "1fe2326dbb5a6e997f92048caa227be78619e12f567b6392a2b109a91e40e6a8",
+            "start": 112,
+            "end": 289,
+            "excerpt_sha256": "94bfa6339769e4657a28d5145027e0fa0d9aa669fb32ecc8c8396398ce917403",
+            "note": "Pair tokenization, special-token layout and sentence membership."
+          }
+        ],
+        "zh": [
+          {
+            "path": "chapters/zh-CN/chapter3/2.mdx",
+            "revision": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+            "sha256": "e099e450750311ff05489b3f01232c3dcc4404882b1d6bb77e026543fe1ac40d",
+            "start": 164,
+            "end": 338,
+            "excerpt_sha256": "f137f2132229d78d0b4e3c9e843b85a310a34d681769553fde63cef83f19e714",
+            "note": "句对分词、特殊词元结构与句子归属标记。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "representations-heads",
+      "topic": "classification",
+      "title": {
+        "zh": "模型表示与任务头",
+        "en": "Representations and task heads"
+      },
+      "summary": {
+        "zh": "把基础模型输出与任务预测连接起来。",
+        "en": "Connect base-model representations with task predictions."
+      },
+      "objectives": [
+        {
+          "zh": "识别隐藏状态张量的三个维度。",
+          "en": "Identify the dimensions of hidden states."
+        },
+        {
+          "zh": "区分AutoModel、任务头与新初始化权重。",
+          "en": "Distinguish AutoModel, task heads and new weights."
+        }
+      ],
+      "prerequisites": [
+        "sentence-pairs"
+      ],
+      "order": 6,
+      "minutes": 12,
+      "question_ids": [
+        "hf-c2-q2",
+        "hf-c2-q4",
+        "hf-c2-q5",
+        "hf-c3-q7"
+      ],
+      "lessons": {
+        "zh": {
+          "file": "representations-heads.zh.md",
+          "sha256": "9623c1142e672bb9cebba7fbe81450696a5ebaa4184da73bdc3302cbd238cb80"
+        },
+        "en": {
+          "file": "representations-heads.en.md",
+          "sha256": "fb8749b088d2d8b7df582bd939ec39c6d053026825fa22414897bba545dcf19c"
+        }
+      },
+      "sources": {
+        "en": [
+          {
+            "path": "chapters/en/chapter2/2.mdx",
+            "revision": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+            "sha256": "b931713f94cf2a00a8640f4723dd6a3d45f3f87858a7bd2c065c698f3ac66a1d",
+            "start": 97,
+            "end": 184,
+            "excerpt_sha256": "81bb20bcf89aaf2fc58405199cd35b7e52ce32f6039a33639c5d6856c7fc6e85",
+            "note": "Hidden states, tensor dimensions and classification heads."
+          },
+          {
+            "path": "chapters/en/chapter2/3.mdx",
+            "revision": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+            "sha256": "b32cc29b71e53aae157aa28fe3cc8156bb2b9232f8c844209bc9e537746d2d62",
+            "start": 16,
+            "end": 97,
+            "excerpt_sha256": "add1896be47f205a5f1356254fb2ffd3ee05b108b865fb2253a953b4efe43edd",
+            "note": "Model configuration, architecture selection and loading pretrained weights."
+          }
+        ],
+        "zh": [
+          {
+            "path": "chapters/zh-CN/chapter2/2.mdx",
+            "revision": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+            "sha256": "b11b1a37771b0d7e38fbc1a824e70489a6f9572a8d2c579d54a5460a69838367",
+            "start": 152,
+            "end": 290,
+            "excerpt_sha256": "7083d6684ff1dfc972bc966d0a380ae9686266bda88e4ce0431bc0c062531c4f",
+            "note": "隐藏状态、张量维度与分类头。注意讲义中的中文翻译校正。"
+          },
+          {
+            "path": "chapters/zh-CN/chapter2/3.mdx",
+            "revision": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+            "sha256": "10dd8be313125c44419a90784396610f3d7637ee75e769b3c6cd540e07c708e2",
+            "start": 47,
+            "end": 186,
+            "excerpt_sha256": "dcc3bf4fcbb2a66eab5aa93583df31e67cbd7777ef444927afb0d991fd5b3173",
+            "note": "模型配置、架构选择与预训练权重加载。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "batches-training",
+      "topic": "classification",
+      "title": {
+        "zh": "批次、动态填充与训练工具",
+        "en": "Batches, dynamic padding and training tools"
+      },
+      "summary": {
+        "zh": "组织不同长度样本，区分collator与训练工具的职责。",
+        "en": "Batch variable-length inputs and separate training-tool responsibilities."
+      },
+      "objectives": [
+        {
+          "zh": "计算动态填充的长度与开销。",
+          "en": "Compute batch padding lengths and cost."
+        },
+        {
+          "zh": "区分预处理、collate与Accelerate。",
+          "en": "Distinguish preprocessing, collating and Accelerate."
+        }
+      ],
+      "prerequisites": [
+        "representations-heads"
+      ],
+      "order": 7,
+      "minutes": 12,
+      "question_ids": [
+        "dynamic-padding",
+        "padding-explain",
+        "hf-c3-q5",
+        "hf-c3-q6",
+        "hf-c3-q9"
+      ],
+      "lessons": {
+        "zh": {
+          "file": "batches-training.zh.md",
+          "sha256": "7a6a60557f7d5e2bc2a18926ee1a42f3368f294cef2f67b1939491c4c931cb4d"
+        },
+        "en": {
+          "file": "batches-training.en.md",
+          "sha256": "fa1d2061104389aca14a14e483e85b94d0b972ffb5f73eb89520d31d1129be9d"
+        }
+      },
+      "sources": {
+        "en": [
+          {
+            "path": "chapters/en/chapter3/2.mdx",
+            "revision": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+            "sha256": "1fe2326dbb5a6e997f92048caa227be78619e12f567b6392a2b109a91e40e6a8",
+            "start": 112,
+            "end": 289,
+            "excerpt_sha256": "94bfa6339769e4657a28d5145027e0fa0d9aa669fb32ecc8c8396398ce917403",
+            "note": "Preprocessing and dynamic-padding collator examples; focus on the batch assembly part."
+          },
+          {
+            "path": "chapters/en/chapter3/4.mdx",
+            "revision": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+            "sha256": "e312671461dd95ae381bf6a66b65c71d212bce4125c4b9d1ba258928a4277abf",
+            "start": 227,
+            "end": 347,
+            "excerpt_sha256": "40171a24c3dad75c65fdc773aa74a1d9f4a464df0dd41ad50c05933cc50bb331",
+            "note": "How Accelerate adapts an existing training loop to hardware."
+          }
+        ],
+        "zh": [
+          {
+            "path": "chapters/zh-CN/chapter3/2.mdx",
+            "revision": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+            "sha256": "e099e450750311ff05489b3f01232c3dcc4404882b1d6bb77e026543fe1ac40d",
+            "start": 339,
+            "end": 447,
+            "excerpt_sha256": "c45330c2fad69a290c8910bfedd6a4aa4c8afcf8aa7ec8603f15b27fc4b0d6cc",
+            "note": "动态填充与批次组织代码。 原文有重复代码围栏，显示时仅修复该格式标记，代码内容保留。"
+          },
+          {
+            "path": "chapters/zh-CN/chapter3/4.mdx",
+            "revision": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+            "sha256": "31458d7bf0094f89737f8cc5837df32a960e4752e16cdc91e3a91f7e726d2bdc",
+            "start": 203,
+            "end": 357,
+            "excerpt_sha256": "b4eaaf9fa29595155b22b677d122731af9df4a03565344c9854a8f72c373bec9",
+            "note": "Accelerate如何使已有训练循环适配硬件与分布式环境。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "validation-protocol",
+      "topic": "evaluation",
+      "title": {
+        "zh": "验证流程与评估时机",
+        "en": "Validation protocol and evaluation timing"
+      },
+      "summary": {
+        "zh": "用留出数据检查模型，理解评估配置与运行差异。",
+        "en": "Use held-out examples and interpret evaluation settings."
+      },
+      "objectives": [
+        {
+          "zh": "解释训练损失与留出集表现的区别。",
+          "en": "Distinguish training loss from held-out performance."
+        },
+        {
+          "zh": "识别评估策略与随机初始化影响。",
+          "en": "Identify evaluation schedules and initialization effects."
+        }
+      ],
+      "prerequisites": [
+        "batches-training"
+      ],
+      "order": 8,
+      "minutes": 12,
+      "question_ids": [
+        "training-loss",
+        "eval-frequency",
+        "run-variation"
+      ],
+      "lessons": {
+        "zh": {
+          "file": "validation-protocol.zh.md",
+          "sha256": "1f9440b8104f6e815695a2f44c0cdc7a7a92f6e634fb81761ee642900b08306b"
+        },
+        "en": {
+          "file": "validation-protocol.en.md",
+          "sha256": "2e9482f42c6d0492559ebf97943d7ade9c3fdeff3e242205f3a7b1253d293862"
+        }
+      },
+      "sources": {
+        "en": [
+          {
+            "path": "chapters/en/chapter3/3.mdx",
+            "revision": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+            "sha256": "b3650e24ef8218a031234beaf3c8e7ed9870a1a73a44b73cc31c76466212ffd0",
+            "start": 3,
+            "end": 94,
+            "excerpt_sha256": "6b10223b4209e159383f7f92495044279b5cbcd75ed2b9b0949ee0d5a9bcb186",
+            "note": "Trainer setup, training loss and evaluation configuration."
+          },
+          {
+            "path": "chapters/en/chapter3/3.mdx",
+            "revision": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+            "sha256": "b3650e24ef8218a031234beaf3c8e7ed9870a1a73a44b73cc31c76466212ffd0",
+            "start": 134,
+            "end": 170,
+            "excerpt_sha256": "46211ae20a4d0e4596a58defc44ac26666c40424bbc8d8c7ec4f854c131fe6b9",
+            "note": "Metric variation and reporting evaluation during training."
+          }
+        ],
+        "zh": [
+          {
+            "path": "chapters/zh-CN/chapter3/3.mdx",
+            "revision": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+            "sha256": "91906b55cfff813c232085870cabd3c1f48f331895de4fd51c02a6040ff82975",
+            "start": 3,
+            "end": 86,
+            "excerpt_sha256": "86638b745ac868f6a014f7b21071db42fea2d1939f822ae5a0e33ab2873aa8b9",
+            "note": "Trainer设置、训练损失与评估配置。"
+          },
+          {
+            "path": "chapters/zh-CN/chapter3/3.mdx",
+            "revision": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+            "sha256": "91906b55cfff813c232085870cabd3c1f48f331895de4fd51c02a6040ff82975",
+            "start": 121,
+            "end": 162,
+            "excerpt_sha256": "def11c12ad391957208a2306ed7a11072af6ec9fdb318ef0dfa440aa34787d42",
+            "note": "随机初始化导致的运行差异，以及训练期间报告评估结果。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "predictions-logits",
+      "topic": "evaluation",
+      "title": {
+        "zh": "从logits到类别预测",
+        "en": "From logits to class predictions"
+      },
+      "summary": {
+        "zh": "读懂预测输出，正确选择类别索引。",
+        "en": "Inspect prediction outputs and choose class indices correctly."
+      },
+      "objectives": [
+        {
+          "zh": "识别predictions、label_ids与metrics。",
+          "en": "Identify predictions, label_ids and metrics."
+        },
+        {
+          "zh": "按样本计算argmax类别索引。",
+          "en": "Compute class indices with per-example argmax."
+        }
+      ],
+      "prerequisites": [
+        "validation-protocol"
+      ],
+      "order": 9,
+      "minutes": 12,
+      "question_ids": [
+        "predict-payload",
+        "logit-to-label",
+        "logits-example"
+      ],
+      "lessons": {
+        "zh": {
+          "file": "predictions-logits.zh.md",
+          "sha256": "fd0cacac3dcd472ed28c7a8ccad23758823cdb928ff3ebb5b91e4b438ca17d1a"
+        },
+        "en": {
+          "file": "predictions-logits.en.md",
+          "sha256": "d72aae491e3814e4ed245f0e7668559997d2a60f650603518b6da93c8eee2dea"
+        }
+      },
+      "sources": {
+        "en": [
+          {
+            "path": "chapters/en/chapter3/3.mdx",
+            "revision": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+            "sha256": "b3650e24ef8218a031234beaf3c8e7ed9870a1a73a44b73cc31c76466212ffd0",
+            "start": 95,
+            "end": 117,
+            "excerpt_sha256": "31be48da04b4b68b6e9175fde65cb00ac59db4988836e9619bc2aa94a6a3c175",
+            "note": "Prediction output fields and logits-to-label conversion."
+          }
+        ],
+        "zh": [
+          {
+            "path": "chapters/zh-CN/chapter3/3.mdx",
+            "revision": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+            "sha256": "91906b55cfff813c232085870cabd3c1f48f331895de4fd51c02a6040ff82975",
+            "start": 87,
+            "end": 107,
+            "excerpt_sha256": "877bc17537b93ab38a87b8a782839302f4967f06f4c44df4f77dcbf9ae5b2a9d",
+            "note": "预测结果字段与从logits转换为类别的过程。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "metrics-comparison",
+      "topic": "evaluation",
+      "title": {
+        "zh": "指标计算与结果解释",
+        "en": "Metrics and result interpretation"
+      },
+      "summary": {
+        "zh": "把预测与真实标签对齐，计算并解释准确率和F1。",
+        "en": "Align predictions and references to calculate and interpret metrics."
+      },
+      "objectives": [
+        {
+          "zh": "手算准确率与二分类F1。",
+          "en": "Calculate accuracy and binary F1."
+        },
+        {
+          "zh": "理解compute_metrics的输入与返回结构。",
+          "en": "Understand compute_metrics inputs and outputs."
+        }
+      ],
+      "prerequisites": [
+        "predictions-logits"
+      ],
+      "order": 10,
+      "minutes": 12,
+      "question_ids": [
+        "compute-inputs",
+        "compute-output",
+        "mrpc-metrics",
+        "compare-labels"
+      ],
+      "lessons": {
+        "zh": {
+          "file": "metrics-comparison.zh.md",
+          "sha256": "662596ca184b8831efffd4a5672f67c0e1831fdd2f4b6a35c269f8de1b0ab219"
+        },
+        "en": {
+          "file": "metrics-comparison.en.md",
+          "sha256": "258a97019cc96504e06d60ebe34e4858de9b78ed150a0f596d8f21c3da6f25ba"
+        }
+      },
+      "sources": {
+        "en": [
+          {
+            "path": "chapters/en/chapter3/3.mdx",
+            "revision": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+            "sha256": "b3650e24ef8218a031234beaf3c8e7ed9870a1a73a44b73cc31c76466212ffd0",
+            "start": 118,
+            "end": 170,
+            "excerpt_sha256": "196b3482346f5e9b45ab8691d7e88f26f07877f20f8790d0ba44abbbc2ec490c",
+            "note": "Direct comparison of predictions and labels, named metric outputs and MRPC example results."
+          }
+        ],
+        "zh": [
+          {
+            "path": "chapters/zh-CN/chapter3/3.mdx",
+            "revision": "8b893f0ede6c781045692a7f892f25a0c92b4805",
+            "sha256": "91906b55cfff813c232085870cabd3c1f48f331895de4fd51c02a6040ff82975",
+            "start": 108,
+            "end": 162,
+            "excerpt_sha256": "61197e4fcc3c0ce65fdb82df85cef4503b9ce0d693c4eb816089891c6f07b580",
+            "note": "直接比较预测与标签、返回命名指标，以及MRPC示例结果。"
+          }
+        ]
+      }
+    }
+  ],
+  "question_bank": {
+    "file": "question-bank.json",
+    "sha256": "dec909cc77eeebddc059a9b5c3f8d4601f5a1255a4dcef0434279966cbd88ddf"
+  }
+}

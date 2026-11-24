@@ -33,6 +33,12 @@ def engine(settings):
     with Session(engine) as session, session.begin():
         seed_demo(session)
         seed_demo(session)
+        # Reset only this project's explicitly isolated test database, never application data.
+        assert engine.url.database == "learnmate_test"
+        users = [DEMO_ACCOUNTS[handle][0] for handle in ("student-a", "student-b")]
+        session.execute(text("DELETE FROM learning_sessions WHERE user_id = ANY(:users)"), {"users": users})
+        session.execute(text("DELETE FROM module_readings WHERE user_id = ANY(:users)"), {"users": users})
+        session.execute(text("DELETE FROM mastery_states WHERE user_id = ANY(:users)"), {"users": users})
         session.merge(MasteryState(user_id=DEMO_ACCOUNTS["student-a"][0], concept_id="tokenize", score=30))
         session.merge(MasteryState(user_id=DEMO_ACCOUNTS["student-b"][0], concept_id="evaluation", score=90))
     yield engine

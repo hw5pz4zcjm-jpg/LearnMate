@@ -6,8 +6,9 @@ import { Button } from "./ui/button";
 import type { Locale, Messages } from "@/lib/i18n";
 import type { Topic } from "@/lib/topics";
 
-export function StartPractice({ topic, kind, locale, messages }: {
+export function StartPractice({ topic, kind, locale, messages, moduleId, curriculumVersion, label }: {
   topic: Topic; kind: "mcq" | "short_answer"; locale: Locale; messages: Messages;
+  moduleId?: string; curriculumVersion?: string; label?: string;
 }) {
   const router = useRouter();
   const [error, setError] = useState(false);
@@ -20,7 +21,7 @@ export function StartPractice({ topic, kind, locale, messages }: {
       const response = await fetch("/api/sessions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ topic, kind, locale }),
+        body: JSON.stringify({ topic, kind, locale, module_id: moduleId, curriculum_version: curriculumVersion }),
       });
       if (!response.ok) throw new Error();
       const session = await response.json();
@@ -34,7 +35,7 @@ export function StartPractice({ topic, kind, locale, messages }: {
   return (
     <div className="grid justify-items-start gap-3">
       <Button variant="default" disabled={pending} onClick={start}>
-        {pending ? messages.practiceLoading : messages.practiceStarts[kind]}
+        {pending ? messages.practiceLoading : label ?? messages.practiceStarts[kind]}
       </Button>
       {error && <span role="alert" className="text-sm text-muted-foreground">{messages.practiceUnavailable}</span>}
     </div>
