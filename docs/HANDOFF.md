@@ -132,3 +132,5 @@
 续工读取本节和最新Git记录；CH-02真实人工审核仍为独立内容待办，不阻断工程。研究型主动诊断尚未实现；当前可继续收集真实审核与教学评估数据。请勿将本轮UI脚本结果当作学习效果。
 
 本轮数据库备份：backups/learnmate-20261125-014128-e68ea16c.dump，650518字节。OpenSpec已同步至 practice-session-review 并归档为2026-11-25-ch-03-continuous-practice。
+
+本轮已验证实现提交：58b24e4（continuous course practice and grounded session reports）。上游原始文件已设置 -text 保留字节，并核对 Git 暂存区内的题源及许可哈希。
