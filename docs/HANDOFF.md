@@ -189,3 +189,5 @@ OpenSpec已同步 modular-curriculum 并归档至 openspec/changes/archive/2026-
 后续优先：真实教师复核题库/讲义；以独立学生记录校准知识/难度参数；用独立人工标注测试诊断与动作质量。当前1144道知识题、10模块保持原范围，1101道扩展题仅上游AI检查，CH-02仍6/8等待真实人审。不要将候选词项检索称为语义重排，不宣称LLM每次一定给出准确教学建议。API最多两次本地推理，失败显示规则降级，无付费调用或公开部署。
 
 恢复先看本节、最新git log和openspec list，不重复读取全套文档或重跑未受影响测试。已完成本轮工程切片，后续内容审核及真实教学效果需要真实证据。提交和归档记录在本节后续补充。
+
+本轮已验证功能提交171f55d（persistent personalized learning agent and local 4B runtime）。规格已同步至openspec/specs/personalized-learning，变更归档至openspec/changes/archive/2026-11-25-ch-03-personalized-agent；17项主规格严格校验全部通过。当前未归档项只剩CH-02人工审核6/8。后续提交仅保存本段交接与归档文件，不再重复已通过的产品测试。

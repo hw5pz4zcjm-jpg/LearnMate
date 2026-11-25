@@ -2,7 +2,7 @@
 **Goal:** 从个人知识证据到可检查、可执行的模型教学计划。
 **Architecture:** 隔离BKT状态与偏好，独立有界LangGraph决策，冻结计划及单题执行。
 **Tech Stack:** 现有FastAPI/PostgreSQL/Next.js/LangGraph；免费本地GGUF。
-**Spec:** openspec/changes/ch-03-personalized-agent/design.md
+**Spec:** openspec/changes/archive/2026-11-25-ch-03-personalized-agent/design.md
 ## Global Constraints
 无付费API；原题与成绩保留；规则降级明确标注；未校准估计不称教学能力真值。
 ## Review Focus
