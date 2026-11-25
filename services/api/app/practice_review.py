@@ -11,6 +11,7 @@ from sqlalchemy import text
 from app.curriculum import catalog_for_bank, get_module, load_catalog, module_url
 from app.identity import CurrentUser, Database, require_role, verify_origin
 from app.learning_routes import ModuleLink, recommended_module
+from app.open_bank import stem_key, stored_open_bank
 from app.practice import (
     AttemptResult,
     PracticeSession,
@@ -22,7 +23,8 @@ from app.practice import (
     view_session,
 )
 from app.practice_fixtures import TEST_VERSION
-from app.question_bank import Locale, LocalizedText
+from app.question_bank import Locale, LocalizedContent, LocalizedText
+from app.remediation import Recommendation, choose_recommendation
 
 router = APIRouter(prefix="/api/sessions")
 
@@ -34,12 +36,13 @@ class SavedAnswerText(BaseModel):
 
 class PracticeReviewItem(BaseModel):
     question_id: str
-    prompt: LocalizedText
+    prompt: LocalizedContent | LocalizedText
     kind: str
     answer: SavedAnswerText
     correct_answer: LocalizedText | None
     result: AttemptResult
     learning_url: str | None = None
+    recommendation: Recommendation | None = None
 
 
 class ConceptSummary(BaseModel):
@@ -99,6 +102,26 @@ def build_review(db: Database, row, locale: Locale = "zh") -> SessionReview:
     if catalog is None:
         catalog = catalog_for_bank(row["bank_version"])
     linked = {qid: module_url(m, catalog.version) + "#lesson" for m in catalog.modules for qid in m.question_ids} if catalog else {}
+    try:
+        open_bank = stored_open_bank(db)
+        candidates = open_bank.questions
+    except ValueError:
+        candidates = []
+    done = db.execute(text("""
+        SELECT a.question_id, a.result->'question_prompt'->>'en' AS prompt
+        FROM attempts a JOIN learning_sessions s ON s.id=a.session_id WHERE s.user_id=:user
+    """), {"user": row["user_id"]}).mappings().all()
+    seen_ids = {r["question_id"] for r in done}
+    seen_stems = {stem_key(r["prompt"]) for r in done if r["prompt"]}
+    pending = db.execute(text("""
+        SELECT id,question_id,remediation_origin_question FROM learning_sessions
+        WHERE source_session_id=:source AND user_id=:user AND question_id IS NOT NULL
+          AND remediation_origin_question IS NOT NULL
+    """), {"source": row["id"], "user": row["user_id"]}).mappings().all()
+    active = {r["remediation_origin_question"]: r for r in pending}
+    answered_ids = set(seen_ids)
+    seen_ids.update(r["question_id"] for r in pending)
+
     for record in records:
         question = questions.get(record["question_id"])
         if question is None:
@@ -108,11 +131,21 @@ def build_review(db: Database, row, locale: Locale = "zh") -> SessionReview:
         result.explanation = question.explanation or result.explanation
         result.selected_explanation = question.option_explanations.get(record["answer"]) or result.selected_explanation
         correct_answer = next((o.text for o in question.options if o.id == result.correct_option), None)
+        recommendation = None
+        if not result.correct:
+            active_row = active.get(question.id)
+            pool = [q for q in candidates if q.id == active_row["question_id"]] if active_row else candidates
+            recommendation = choose_recommendation(question, record["answer"], pool, answered_ids if active_row else seen_ids, seen_stems)
+            if active_row and recommendation.status == "available":
+                recommendation.resume_session_id = active_row["id"]
+            if recommendation.question_id:
+                seen_ids.add(recommendation.question_id)
+
         items.append(PracticeReviewItem(
             question_id=question.id, prompt=result.question_prompt or question.prompt, kind=question.kind,
             answer=SavedAnswerText.model_validate(result.submitted_option.model_dump()) if result.submitted_option
             else SavedAnswerText(en=record["answer"], zh=record["answer"]),
-            correct_answer=correct_answer, result=result, learning_url=linked.get(question.id),
+            correct_answer=correct_answer, result=result, learning_url=linked.get(question.id), recommendation=recommendation,
         ))
         concept = grouped.setdefault(question.concept_id, {
             "concept_id": question.concept_id,
@@ -163,6 +196,7 @@ def retry_practice(session_id: UUID, db: Database, user: CurrentUser, request: R
     row = db.execute(text("""
         SELECT * FROM learning_sessions
         WHERE source_session_id = :source AND user_id = :user AND question_id IS NOT NULL
+          AND remediation_origin_question IS NULL
         ORDER BY updated_at DESC LIMIT 1
     """), {"source": session_id, "user": user.id}).mappings().first()
     if row is None:
@@ -176,5 +210,47 @@ def retry_practice(session_id: UUID, db: Database, user: CurrentUser, request: R
                "locale": locale, "question": ids[0], "kind": source["kind"],
                "ids": json.dumps(ids), "source": session_id, "module": source["module_id"], "curriculum": source["curriculum_version"]}).mappings().one()
     result = view_session(db, row, session_questions(db, row), settings, locale)
+    db.commit()
+    return result
+
+
+class StartRecommendation(BaseModel):
+    question_id: str
+    locale: Locale = "zh"
+
+
+@router.post("/{session_id}/recommendation", response_model=PracticeSession, status_code=201,
+             dependencies=[Depends(verify_origin)])
+def recommended_practice(session_id: UUID, payload: StartRecommendation, db: Database,
+                         user: CurrentUser, request: Request):
+    check_student(db, user)
+    settings = request.app.state.settings
+    source = get_session(db, user.id, session_id, settings)
+    # Serialize creation for this report; concurrent clicks restore the same child.
+    db.execute(text("SELECT id FROM learning_sessions WHERE id=:id AND user_id=:user FOR UPDATE"),
+               {"id": session_id, "user": user.id})
+    report = build_review(db, source, payload.locale)
+    item = next((i for i in report.items if i.question_id == payload.question_id and not i.result.correct), None)
+    if item is None:
+        raise HTTPException(422, "Choose a saved incorrect question")
+    recommendation = item.recommendation
+    if recommendation is None or recommendation.status != "available":
+        raise HTTPException(409, "No suitable unseen question is available")
+    if recommendation.resume_session_id:
+        row = get_session(db, user.id, recommendation.resume_session_id, settings)
+    else:
+        question = next(q for q in stored_open_bank(db, recommendation.version).questions if q.id == recommendation.question_id)
+        row = db.execute(text("""
+            INSERT INTO learning_sessions
+                (id,user_id,topic,bank_version,locale,question_id,kind,question_ids,source_session_id,
+                 module_id,curriculum_version,open_skill,remediation_origin_question)
+            VALUES (:id,:user,:topic,:version,:locale,:question,'mcq',CAST(:ids AS jsonb),:source,
+                    :module,:curriculum,:skill,:origin)
+            RETURNING *
+        """), {"id": uuid4(), "user": user.id, "topic": question.topic, "version": recommendation.version,
+               "locale": payload.locale, "question": question.id, "ids": json.dumps([question.id]),
+               "source": session_id, "module": source["module_id"], "curriculum": source["curriculum_version"],
+               "skill": question.skill, "origin": payload.question_id}).mappings().one()
+    result = view_session(db, row, session_questions(db, row), settings, payload.locale)
     db.commit()
     return result

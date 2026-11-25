@@ -1,10 +1,12 @@
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
 
 export function LessonMarkdown({ content }: { content: string }) {
   return (
     <div className="lesson-prose">
-      <Markdown skipHtml remarkPlugins={[remarkGfm]} components={{
+      <Markdown skipHtml remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[[rehypeKatex, { trust: false, strict: "ignore" }]]} components={{
         h1: ({ children }) => <h3>{children}</h3>,
         h2: ({ children }) => <h3>{children}</h3>,
         h3: ({ children }) => <h4>{children}</h4>,

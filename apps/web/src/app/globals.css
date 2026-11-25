@@ -1,3 +1,4 @@
+@import "katex/dist/katex.min.css";
 @import "tailwindcss";
 
 @theme inline {
@@ -583,3 +584,12 @@ body {
  .lesson-prose pre { padding: 13px; }
  .module-content { gap: 18px; }
 }
+
+.lesson-prose { min-width: 0; max-width: 100%; overflow-x: auto; }
+.lesson-prose .katex-display { overflow-x: auto; overflow-y: hidden; padding-block: .4rem; }
+.practice-option .lesson-prose { font-size: inherit; line-height: inherit; }
+.practice-option .lesson-prose p { margin-block: 0; }
+
+.page-stack { display: grid; gap: 2rem; }
+.page-header { display: grid; gap: 1rem; }
+.open-question-controls { position: static; }

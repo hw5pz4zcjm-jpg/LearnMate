@@ -380,6 +380,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/open-bank": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Directory */
+        get: operations["directory_api_open_bank_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sessions/{session_id}/summary": {
         parameters: {
             query?: never;
@@ -408,6 +425,23 @@ export interface paths {
         put?: never;
         /** Retry Practice */
         post: operations["retry_practice_api_sessions__session_id__retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}/recommendation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Recommended Practice */
+        post: operations["recommended_practice_api_sessions__session_id__recommendation_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -540,8 +574,10 @@ export interface components {
     schemas: {
         /** AttemptResult */
         AttemptResult: {
-            explanation?: components["schemas"]["LocalizedText"] | null;
-            selected_explanation?: components["schemas"]["LocalizedText"] | null;
+            /** Explanation */
+            explanation?: components["schemas"]["LocalizedContent"] | components["schemas"]["LocalizedText"] | null;
+            /** Selected Explanation */
+            selected_explanation?: components["schemas"]["LocalizedContent"] | components["schemas"]["LocalizedText"] | null;
             /** Score */
             score: number;
             /** Correct */
@@ -560,6 +596,8 @@ export interface components {
              * @enum {string}
              */
             error_label: "correct" | "concept_confusion" | "missing_key_point" | "unsupported_claim" | "ambiguous";
+            /** Misconception */
+            misconception?: components["schemas"]["LocalizedContent"] | components["schemas"]["LocalizedText"] | null;
             /**
              * Next Action
              * @enum {string}
@@ -581,7 +619,7 @@ export interface components {
              * @default reviewed
              * @enum {string}
              */
-            source: "reviewed" | "public_course" | "test";
+            source: "reviewed" | "public_course" | "open_bank" | "test";
             /**
              * Id
              * Format: uuid
@@ -594,7 +632,9 @@ export interface components {
             /** Hints */
             hints: number;
             next_question: components["schemas"]["StudentQuestion"] | null;
-            question_prompt?: components["schemas"]["LocalizedText"] | null;
+            origin?: components["schemas"]["QuestionOrigin"] | null;
+            /** Question Prompt */
+            question_prompt?: components["schemas"]["LocalizedContent"] | components["schemas"]["LocalizedText"] | null;
             submitted_option?: components["schemas"]["LocalizedText"] | null;
         };
         /** ConceptSummary */
@@ -821,6 +861,16 @@ export interface components {
              */
             locale: "en" | "zh";
         };
+        /**
+         * LocalizedContent
+         * @description Learning content retains full source prose; names keep their short limits.
+         */
+        LocalizedContent: {
+            /** En */
+            en: string;
+            /** Zh */
+            zh: string;
+        };
         /** LocalizedText */
         LocalizedText: {
             /** En */
@@ -993,6 +1043,39 @@ export interface components {
             /** Active Session Id */
             active_session_id?: string | null;
         };
+        /** OpenDirectory */
+        OpenDirectory: {
+            /** Version */
+            version: string;
+            /** Total */
+            total: number;
+            /**
+             * Language
+             * @default en
+             */
+            language: string;
+            /**
+             * Review Status
+             * @default independent_local_review_pending
+             */
+            review_status: string;
+            /** Skills */
+            skills: components["schemas"]["OpenSkill"][];
+        };
+        /** OpenSkill */
+        OpenSkill: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /**
+             * Topic
+             * @enum {string}
+             */
+            topic: "preprocessing" | "classification" | "evaluation";
+            /** Count */
+            count: number;
+        };
         /** Option */
         Option: {
             /** Id */
@@ -1019,7 +1102,8 @@ export interface components {
         };
         /** PracticeHint */
         PracticeHint: {
-            text?: components["schemas"]["LocalizedText"] | null;
+            /** Text */
+            text?: components["schemas"]["LocalizedContent"] | components["schemas"]["LocalizedText"] | null;
             /** Hints */
             hints: number;
             /** Evidence */
@@ -1029,7 +1113,8 @@ export interface components {
         PracticeReviewItem: {
             /** Question Id */
             question_id: string;
-            prompt: components["schemas"]["LocalizedText"];
+            /** Prompt */
+            prompt: components["schemas"]["LocalizedContent"] | components["schemas"]["LocalizedText"];
             /** Kind */
             kind: string;
             answer: components["schemas"]["SavedAnswerText"];
@@ -1037,6 +1122,7 @@ export interface components {
             result: components["schemas"]["AttemptResult"];
             /** Learning Url */
             learning_url?: string | null;
+            recommendation?: components["schemas"]["Recommendation"] | null;
         };
         /** PracticeSession */
         PracticeSession: {
@@ -1057,7 +1143,7 @@ export interface components {
              * @default reviewed
              * @enum {string}
              */
-            source: "reviewed" | "public_course" | "test";
+            source: "reviewed" | "public_course" | "open_bank" | "test";
             /** Is Test */
             is_test: boolean;
             /**
@@ -1085,7 +1171,8 @@ export interface components {
              * @default []
              */
             hint_evidence: components["schemas"]["Evidence"][];
-            hint_text?: components["schemas"]["LocalizedText"] | null;
+            /** Hint Text */
+            hint_text?: components["schemas"]["LocalizedContent"] | components["schemas"]["LocalizedText"] | null;
             /** Module Id */
             module_id?: string | null;
             /** Curriculum Version */
@@ -1130,10 +1217,65 @@ export interface components {
             /** Published Count */
             published_count: number;
         };
+        /** QuestionOrigin */
+        QuestionOrigin: {
+            /** Language */
+            language: string;
+            /** License */
+            license: string;
+            /** Source Id */
+            source_id: string;
+            /** Source Url */
+            source_url: string;
+            /** Snapshot Url */
+            snapshot_url: string;
+            /** Review Status */
+            review_status: string;
+            /** Reviewed By */
+            reviewed_by: string;
+            /** References */
+            references: {
+                [key: string]: string;
+            }[];
+        };
         /** ReadModule */
         ReadModule: {
             /** Curriculum Version */
             curriculum_version: string;
+        };
+        /** Recommendation */
+        Recommendation: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "exhausted" | "unsupported";
+            /** Question Id */
+            question_id?: string | null;
+            /**
+             * Version
+             * @default open-ml-recall-v2
+             */
+            version: string;
+            prompt?: components["schemas"]["LocalizedContent"] | null;
+            /** Skill */
+            skill?: string | null;
+            /** Skill Title */
+            skill_title?: string | null;
+            diagnosis?: components["schemas"]["LocalizedContent"] | null;
+            /**
+             * Match Basis
+             * @default none
+             * @enum {string}
+             */
+            match_basis: "option_explanation" | "same_skill" | "none";
+            /**
+             * Matched Terms
+             * @default []
+             */
+            matched_terms: string[];
+            /** Resume Session Id */
+            resume_session_id?: string | null;
         };
         /** Record */
         Record: {
@@ -1220,18 +1362,21 @@ export interface components {
              * @enum {string}
              */
             kind: "mcq" | "short_answer";
-            prompt: components["schemas"]["LocalizedText"];
+            /** Prompt */
+            prompt: components["schemas"]["LocalizedContent"] | components["schemas"]["LocalizedText"];
             /** Evidence Id */
             evidence_id: string;
             /** Options */
             options?: components["schemas"]["Option"][];
             /** Correct Option */
             correct_option?: string | null;
-            explanation?: components["schemas"]["LocalizedText"] | null;
-            hint?: components["schemas"]["LocalizedText"] | null;
+            /** Explanation */
+            explanation?: components["schemas"]["LocalizedContent"] | components["schemas"]["LocalizedText"] | null;
+            /** Hint */
+            hint?: components["schemas"]["LocalizedContent"] | components["schemas"]["LocalizedText"] | null;
             /** Option Explanations */
             option_explanations?: {
-                [key: string]: components["schemas"]["LocalizedText"];
+                [key: string]: components["schemas"]["LocalizedContent"] | components["schemas"]["LocalizedText"];
             };
             /** Evidence Ids */
             evidence_ids?: {
@@ -1471,13 +1616,26 @@ export interface components {
              * @default auto
              * @enum {string}
              */
-            source: "auto" | "public_course" | "test" | "reviewed";
+            source: "auto" | "public_course" | "open_bank" | "test" | "reviewed";
             /** Module Id */
             module_id?: string | null;
             /** Curriculum Version */
             curriculum_version?: string | null;
+            /** Skill */
+            skill?: string | null;
             /** Kind */
             kind?: ("mcq" | "short_answer") | null;
+        };
+        /** StartRecommendation */
+        StartRecommendation: {
+            /** Question Id */
+            question_id: string;
+            /**
+             * Locale
+             * @default zh
+             * @enum {string}
+             */
+            locale: "en" | "zh";
         };
         /** StudentOption */
         StudentOption: {
@@ -1506,6 +1664,7 @@ export interface components {
             prompt: string;
             /** Options */
             options: components["schemas"]["StudentOption"][];
+            origin?: components["schemas"]["QuestionOrigin"] | null;
         };
         /** StudentSummary */
         StudentSummary: {
@@ -2318,6 +2477,26 @@ export interface operations {
             };
         };
     };
+    directory_api_open_bank_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenDirectory"];
+                };
+            };
+        };
+    };
     session_review_api_sessions__session_id__summary_get: {
         parameters: {
             query?: {
@@ -2363,6 +2542,41 @@ export interface operations {
         requestBody?: {
             content: {
                 "application/json": components["schemas"]["RetryPractice"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PracticeSession"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recommended_practice_api_sessions__session_id__recommendation_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartRecommendation"];
             };
         };
         responses: {

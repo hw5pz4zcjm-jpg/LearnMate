@@ -63,6 +63,7 @@ export default async function LearnTopic({ params, searchParams }: Props) {
           {view === "overview" && (
             <section className="grid gap-5 enter">
               <CourseModules topic={topic} locale={locale} messages={messages} />
+              <Link className="surface grid gap-2 p-5 text-sm" href="/question-bank"><strong className="text-primary">{messages.openBankTitle} ↗</strong><span className="text-muted-foreground">{messages.openBankIntro}</span></Link>
               <h2 className="section-heading mt-3">{messages.topicPractice}</h2>
               <div className="grid gap-4 sm:grid-cols-2">
                 {(["mcq", "short_answer"] as const).map((kind) => (

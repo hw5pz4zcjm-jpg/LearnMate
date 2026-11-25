@@ -75,7 +75,7 @@ def import_teaching(db: Session, data: TeachingDataset) -> dict:
     rows = db.scalars(text("SELECT payload FROM questions"))
     for row in rows:
         learning_stems.update(normalized(row["prompt"][locale]) for locale in ("en", "zh"))
-    public_banks = db.scalars(text("SELECT payload FROM public_question_banks"))
+    public_banks = db.scalars(text("SELECT payload FROM public_question_banks UNION ALL SELECT payload FROM open_question_banks"))
     for bank in public_banks:
         learning_stems.update(normalized(q["prompt"][locale])
                               for q in bank["questions"] for locale in ("en", "zh"))

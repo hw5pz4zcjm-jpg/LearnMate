@@ -6,9 +6,9 @@ import { Button } from "./ui/button";
 import type { Locale, Messages } from "@/lib/i18n";
 import type { Topic } from "@/lib/topics";
 
-export function StartPractice({ topic, kind, locale, messages, moduleId, curriculumVersion, label }: {
+export function StartPractice({ topic, kind, locale, messages, moduleId, curriculumVersion, label, skill }: {
   topic: Topic; kind: "mcq" | "short_answer"; locale: Locale; messages: Messages;
-  moduleId?: string; curriculumVersion?: string; label?: string;
+  moduleId?: string; curriculumVersion?: string; label?: string; skill?: string;
 }) {
   const router = useRouter();
   const [error, setError] = useState(false);
@@ -21,7 +21,7 @@ export function StartPractice({ topic, kind, locale, messages, moduleId, curricu
       const response = await fetch("/api/sessions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ topic, kind, locale, module_id: moduleId, curriculum_version: curriculumVersion }),
+        body: JSON.stringify({ topic, kind, locale, module_id: moduleId, curriculum_version: curriculumVersion, source: skill ? "open_bank" : "auto", skill }),
       });
       if (!response.ok) throw new Error();
       const session = await response.json();

@@ -29,6 +29,13 @@ class LocalizedText(BaseModel):
     zh: ShortText
 
 
+class LocalizedContent(LocalizedText):
+    """Learning content retains full source prose; names keep their short limits."""
+
+    en: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
+    zh: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
+
+
 class Option(BaseModel):
     id: Slug
     text: LocalizedText
@@ -50,13 +57,13 @@ class PracticeQuestion(BaseModel):
     concept_id: Slug
     difficulty: Literal["foundation", "standard", "advanced"]
     kind: Literal["mcq", "short_answer"]
-    prompt: LocalizedText
+    prompt: LocalizedContent | LocalizedText
     evidence_id: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{24}$")] | None = None
     options: list[Option] = Field(default_factory=list, max_length=8)
     correct_option: Slug | None = None
-    explanation: LocalizedText | None = None
-    hint: LocalizedText | None = None
-    option_explanations: dict[str, LocalizedText] = Field(default_factory=dict)
+    explanation: LocalizedContent | LocalizedText | None = None
+    hint: LocalizedContent | LocalizedText | None = None
+    option_explanations: dict[str, LocalizedContent | LocalizedText] = Field(default_factory=dict)
     evidence_ids: dict[Locale, str] = Field(default_factory=dict)
     rubric: list[LocalizedText] = Field(default_factory=list, max_length=12)
 
@@ -106,6 +113,17 @@ class StudentOption(BaseModel):
     text: str
 
 
+class QuestionOrigin(BaseModel):
+    language: str
+    license: str
+    source_id: str
+    source_url: str
+    snapshot_url: str
+    review_status: str
+    reviewed_by: str
+    references: list[dict[str, str]]
+
+
 class StudentQuestion(BaseModel):
     id: str
     version: str
@@ -113,12 +131,25 @@ class StudentQuestion(BaseModel):
     difficulty: Literal["foundation", "standard", "advanced"]
     prompt: str
     options: list[StudentOption]
+    origin: QuestionOrigin | None = None
+
+    @model_serializer(mode="wrap")
+    def serialize_compatible(self, handler):
+        data = handler(self)
+        if data.get("origin") is None:
+            data.pop("origin", None)
+        return data
 
 
 def student_question(question: PracticeQuestion, version: str, locale: Locale, *, order_seed: str = "") -> StudentQuestion:
     choices = sorted(question.options, key=lambda option: sha256(
         f"{version}:{question.id}:{order_seed}:{option.id}".encode()
     ).digest())
+    # Respect source questions whose choices refer to their original positions.
+    if hasattr(question, "origin"):
+        from app.open_bank import fixed_order_ids
+        if question.id in fixed_order_ids():
+            choices = question.options
     return StudentQuestion(
         id=question.id,
         version=version,
@@ -126,6 +157,7 @@ def student_question(question: PracticeQuestion, version: str, locale: Locale, *
         difficulty=question.difficulty,
         prompt=getattr(question.prompt, locale),
         options=[StudentOption(id=o.id, text=getattr(o.text, locale)) for o in choices],
+        origin=QuestionOrigin.model_validate(question.origin.model_dump()) if hasattr(question, "origin") else None,
     )
 
 

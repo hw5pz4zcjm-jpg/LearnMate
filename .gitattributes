@@ -1,3 +1,4 @@
 # Preserve vendored upstream bytes for SHA-256 verification.
 datasets/upstream/hf-course-quiz/* -text
 datasets/curriculum/** -text whitespace=cr-at-eol
+datasets/open-bank/** -text whitespace=cr-at-eol

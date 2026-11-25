@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { components } from "@/lib/api-schema";
 import type { Locale, Messages } from "@/lib/i18n";
+import { RemediationCard } from "./remediation-card";
 import { PracticeFeedback } from "./practice-feedback";
 import { Button } from "./ui/button";
 
@@ -75,6 +76,14 @@ export function PracticeReport({ report, messages, locale }: { report: Report; m
         </ul>}
         {error && <p role="alert" className="text-sm text-primary">{messages.practiceUnavailable}</p>}
       </section>
+
+      {report.items.some((item) => item.recommendation) && <section className="surface grid gap-4 p-5 sm:p-7">
+        <h2 className="section-heading">{messages.differentQuestionTitle}</h2>
+        {report.items.filter((item) => item.recommendation).map((item) => <div className="grid gap-3" key={item.question_id}>
+          <p className="text-xs leading-6 text-muted-foreground">{messages.basedOnMistake} · {item.prompt[locale]}</p>
+          <RemediationCard recommendation={item.recommendation!} sessionId={report.id} questionId={item.question_id} locale={locale} messages={messages} />
+        </div>)}
+      </section>}
 
       <section className="surface p-5 sm:p-7">
         <h2 className="section-heading mb-5">{messages.conceptPerformance}</h2>

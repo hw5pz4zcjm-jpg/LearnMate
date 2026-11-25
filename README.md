@@ -2,6 +2,8 @@
 
 LearnMate 是本地启动的中英文 NLP 学习网页。Web 使用 Next.js，API 使用 FastAPI，数据存储在 PostgreSQL/pgvector。
 
+现有1144道去重可用知识题：43道双语课程题和1101道英文扩展题。学生可打开 /question-bank 按32个细分知识点练习，每轮最多10题；错题报告可推荐一道未做的不同同类题。公开社区题包含整理/改编，扩展题当前仅有上游AI检查记录，独立教师复核待完成。范围、来源、混合许可与真实推荐规则见 [扩展题库说明](docs/OPEN_BANK.md)。
+
 学生现在可以从主题目录按模块学习：阅读目标、双语讲解和例题，对照保留代码的课程原文，再完成本模块的选择题检测。报告可以直接返回对应知识模块或进入下一模块。
 
 ## Windows 本地启动
@@ -20,6 +22,7 @@ uv run --directory services/api --locked python -m app.seed
 uv run --directory services/api --locked python -m app.course
 uv run --directory services/api --locked python -m app.public_bank
 uv run --directory services/api --locked python -m app.curriculum
+uv run --directory services/api --locked python -m app.open_bank
 ```
 
 在两个终端中分别启动 API 和 Web。在浏览器打开 http://127.0.0.1:3100。API 文档位于 http://127.0.0.1:8000/docs。

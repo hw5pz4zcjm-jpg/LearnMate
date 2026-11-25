@@ -1,0 +1,4 @@
+CC-BY-SA-3.0
+Canonical license and legal code: https://creativecommons.org/licenses/by-sa/3.0/legalcode
+Attribution: see ../THIRD_PARTY_NOTICES.md and each question origin.
+Changes: format conversion only; see ../manifest.json.

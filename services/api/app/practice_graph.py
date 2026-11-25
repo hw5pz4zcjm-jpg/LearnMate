@@ -7,7 +7,13 @@ from pydantic import BaseModel
 from app.course import Evidence, terms
 from app.model_gateway import ModelGateway, ModelIssue, ModelMode
 from app.practice_fixtures import TestQuestion
-from app.question_bank import Locale, LocalizedText, PracticeQuestion, grade_mcq
+from app.question_bank import (
+    Locale,
+    LocalizedContent,
+    LocalizedText,
+    PracticeQuestion,
+    grade_mcq,
+)
 
 ErrorLabel = Literal["correct", "concept_confusion", "missing_key_point", "unsupported_claim", "ambiguous"]
 Action = Literal["hint", "foundation", "similar", "advance", "clarify"]
@@ -19,14 +25,15 @@ class Criterion(BaseModel):
 
 
 class Verdict(BaseModel):
-    explanation: LocalizedText | None = None
-    selected_explanation: LocalizedText | None = None
+    explanation: LocalizedContent | LocalizedText | None = None
+    selected_explanation: LocalizedContent | LocalizedText | None = None
     score: int
     correct: bool
     criteria: list[Criterion] = []
     correct_option: str | None = None
     evidence: list[Evidence]
     error_label: ErrorLabel
+    misconception: LocalizedContent | LocalizedText | None = None
     next_action: Action
     mode: ModelMode
     degraded: bool
@@ -49,6 +56,7 @@ class PracticeState(TypedDict):
     correct: NotRequired[bool]
     correct_option: NotRequired[str | None]
     criteria: NotRequired[list[Criterion]]
+    misconception: NotRequired[LocalizedContent | LocalizedText | None]
     model_issue: NotRequired[ModelIssue | None]
     error_label: NotRequired[ErrorLabel]
     next_action: NotRequired[Action]
@@ -113,7 +121,7 @@ def diagnostician(state: PracticeState):
         label = "ambiguous"
     else:
         label = "missing_key_point"
-    return {"error_label": label, "trace": [*state["trace"], "diagnostician"]}
+    return {"error_label": label, "misconception": state["question"].option_explanations.get(state["answer"]) if not state["correct"] else None, "trace": [*state["trace"], "diagnostician"]}
 
 
 def planner(state: PracticeState):
@@ -138,7 +146,7 @@ def explainer(state: PracticeState):
         selected_explanation=state["question"].option_explanations.get(state["answer"]),
         score=state["score"], correct=state["correct"], criteria=state["criteria"],
         correct_option=state.get("correct_option"), evidence=state["evidence"],
-        error_label=state["error_label"], next_action=state["next_action"], mode=state["mode"],
+        misconception=state.get("misconception"), error_label=state["error_label"], next_action=state["next_action"], mode=state["mode"],
         degraded=state["degraded"], mastery=state["mastery"], trace=trace,
     )}
 

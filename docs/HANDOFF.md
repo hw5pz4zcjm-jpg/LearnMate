@@ -154,3 +154,18 @@ API8000、Web3100、本地模型8085继续运行。最新备份 backups/learnmat
 OpenSpec已同步 modular-curriculum 并归档至 openspec/changes/archive/2026-11-25-ch-03-modular-learning；14项主规格严格校验通过。Git暂存的两个课程版本共42个讲义/题库文件哈希均与冻结清单一致。
 
 本轮已验证实现提交：ca2fde3（source-grounded modules to learning and assessment）。规格已归档，后续先进行实际内容审核和学生试用，不重复构建同一模块。
+
+## 2026-11-25 千题扩展与错因推荐（当前续工入口）
+当前open-ml-recall-v2新增1101道英文单选/判断，32个细分skill；加43道原课程题，共1144道去重知识题。题库Web页 http://127.0.0.1:3100/question-bank ，每轮≤10题。学生侧边栏和课程概览都有入口。现有Web架构、手机响应式保留，没有开发原生手机App。
+
+公开固定源为ml-recall提交75dab4b8e0f0d65fff03404744ec45f0df7bc756，含Hugging Face/Microsoft/Google/D2L/MMLU等社区整理改编及原创题；全1101题仅有上游AI检查，界面明确英文原题和独立人审待完成。混合许可逐题保留，含NC/SA，当前仅本地非商业课程使用。数据哈希、出处、答案与解释对照见datasets/open-bank，方法见docs/OPEN_BANK.md。33道缺图题已排除，旧v1快照和已存会话保留，不计重复题量。
+
+新增app/open_bank.py、open_practice.py、remediation.py、0014迁移，复用会话和评分。LangGraph诊断保存所选错误选项解释；候选同skill、不同原题、非同文、非该学生已答。按错项解释词项重合优先，再按难度和稳定ID；缺乏具体依据时标“同知识点”，缺题明确说明。原题订正和不同题推荐分开，单题子会话不改变模块完整检测。多个待完成推荐先预留候选，完成其中一道后仍可恢复其他推荐。
+
+冻结数据持久化到open_question_banks；JSONB用排序键计算稳定哈希。启动脚本增加python -m app.open_bank；正常启动无需模型生成题。英文长解析不截断，Markdown/数学可信模式关闭；源题要求不打乱的选项保持原序。旧题面不返回空origin，保留原接口契约。
+
+最终完整pytest44/44。全量浏览器14/15通过，数学脚本缺Origin被403后修正脚本，定向2/2通过。ESLint、生产构建、Ruff通过，npm audit 0漏洞。只读审查两个P2均已用失败/通过回归修复。截图.cache/remediation-mobile.png、open-bank-math-mobile.png，固定答案仅工程验收。备份learnmate-20261125-121320-91724ec1.dump为2156624字节。未付费、未公开部署、未删除用户数据。
+
+下一步优先真实教师复核新旧题库及讲义、补充误区人工标签、真实学生试用；不要将规则匹配称为LLM精准诊断或宣称100%知识正确。原CH-02仍6/8等待真实审核，后续从本节恢复，避免重复全量验证。归档及Git提交记录在本节后续。
+
+补充核查：核心课程的句对/GLUE/数据划分/padding增加知识子项约束，不能仅因同大类推荐无关任务；新增失败/通过测试。英文长题来源说明默认折叠，题面显示英文与AI检查标签，操作按钮不再吸底覆盖正文；浏览器新增不遮挡断言。

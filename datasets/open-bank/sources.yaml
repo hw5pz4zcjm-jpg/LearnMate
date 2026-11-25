@@ -1,0 +1,1087 @@
+# Source registry. Every question's `source.id` and every `references[].source` must be listed here.
+# usage: adapt (import/adapt with attribution) | reference (cite only, write original questions)
+#        | original (written for this repo) | private (own course materials, paraphrase only)
+# Licenses checked 2026-10-09 against each upstream LICENSE / site footer.
+schema_version: 1
+sources:
+  # ------------------------------------------------------------------ internal
+  - id: original
+    title: ml-recall original questions
+    kind: original
+    url: https://github.com/mtoan651/ml-recall
+    license: CC-BY-SA-4.0
+    usage: original
+    notes: Questions written for this repo. Cite what they are based on in `references`.
+
+  - id: ncu-intro-dl
+    title: NCU CE6146 — Introduction to Deep Learning (course materials)
+    kind: lecture
+    license: proprietary
+    usage: private
+    covers: [dl]
+    plan: "v0.2: Exercises 1–3 (51 questions). v0.4: Lectures 1–3 (81 questions, extracted with `mlr extract`, paraphrased, each citing its slides plus an open source). v0.6 exam prep: every content slide of Lectures 1–3 tested (+177) and a twin for each exercise question (+60, refs `exercise-0N/qMM-v2`); 369 in all."
+    notes: Raw slides/exercises live outside the repo (../materials/). Refs like exercise-02/q09; references cite slides as "Lecture 2, slides 24–25" (no quotes from the slides).
+
+  # ------------------------------------------------------------------ adapt (open licenses)
+  - id: hf-llm-course
+    title: Hugging Face LLM Course
+    author: Hugging Face
+    kind: course
+    url: https://huggingface.co/learn/llm-course
+    repo: https://github.com/huggingface/course
+    license: Apache-2.0
+    license_url: https://github.com/huggingface/course/blob/main/LICENSE
+    usage: adapt
+    pinned: 8b893f0ede6c781045692a7f892f25a0c92b4805
+    covers: [transformers, tokenization, nlp-tasks, fine-tuning, alignment, huggingface]
+    plan: "v0.1: imported end-of-chapter quizzes (ch. 1–3, 6, 7, 11, 12) with per-option explanations. v0.3: 106 after the keep-and-fix re-review; 7 API-trivia questions retired, 99 active."
+    notes: Chapters 4, 5, 8, 9, 10 skipped — library/tool-specific (Hub, Datasets, Gradio, Argilla, forums).
+
+  - id: ms-ai-for-beginners
+    title: AI for Beginners
+    author: Microsoft
+    kind: course
+    url: https://microsoft.github.io/AI-For-Beginners/
+    repo: https://github.com/microsoft/AI-For-Beginners
+    license: MIT
+    license_url: https://github.com/microsoft/AI-For-Beginners/blob/main/LICENSE
+    usage: adapt
+    pinned: 392d0df1b2647cbee104942390551f1ed9e072c8
+    covers: [ai, dl, cv, nlp, gen, rl]
+    plan: "v0.1: imported curated pre/post-lecture quizzes (91 of 145 kept). v0.3: 141 after the keep-and-fix re-review of the dropped ones."
+
+  - id: ms-ml-for-beginners
+    title: Machine Learning for Beginners
+    author: Microsoft
+    kind: course
+    url: https://microsoft.github.io/ML-For-Beginners/
+    repo: https://github.com/microsoft/ML-For-Beginners
+    license: MIT
+    license_url: https://github.com/microsoft/ML-For-Beginners/blob/main/LICENSE
+    usage: adapt
+    pinned: de2d4e12236445198213a0711855e348e7253cd4
+    covers: [ml, nlp-basics, time-series, rl-basics]
+    plan: "v0.1: imported curated pre/post-lecture quizzes (60 of 156 kept — many trivial or lesson-specific). v0.3: 112 after the keep-and-fix re-review."
+
+  - id: mmlu-redux
+    title: MMLU-Redux 2.0 — machine_learning, high_school_statistics, college_mathematics, econometrics, college_computer_science
+    author: Gema et al. (2024), re-annotating MMLU by Hendrycks et al. (2021)
+    kind: dataset
+    url: https://huggingface.co/datasets/edinburgh-dawg/mmlu-redux-2.0
+    license: CC-BY-4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    usage: adapt
+    pinned: 372ea425445d51e1ba1188c56e5e893f8138621f
+    covers: [ml, math, dl, statistics, probability, linear-algebra, optimization]
+    plan: "v0.1: machine_learning 90/100 (2 keys fixed). v0.3: high_school_statistics 75/100 (2 keys fixed), college_mathematics 33/100 (linear algebra, probability, optimization only); after the keep-and-fix re-review machine_learning 95, high_school_statistics 97, college_mathematics 59. Keep-lists: econometrics 20, college_computer_science 9."
+    notes: >-
+      Original MMLU questions are MIT-licensed (github.com/hendrycks/test). College-exam style.
+      Selective since 2026-10-11: MMLU's questions were collected from practice tests, course
+      material and books, an acceptable risk for this non-commercial study project; further
+      subsets are imported as keep-lists only (econometrics: general time-series and regression
+      concepts; college_computer_science: search, logic, clustering).
+
+  - id: hf-deep-rl-course
+    title: Hugging Face Deep Reinforcement Learning Course
+    author: Hugging Face
+    kind: course
+    url: https://huggingface.co/learn/deep-rl-course
+    repo: https://github.com/huggingface/deep-rl-class
+    license: Apache-2.0
+    license_url: https://github.com/huggingface/deep-rl-class/blob/main/LICENSE
+    usage: adapt
+    pinned: dbc53d83582884d06fb2a4b9e388405afdd34b18
+    covers: [rl-basics, q-learning, policy-gradient, multi-agent]
+    plan: "v0.3: imported 36 of 48 unit-quiz questions — multiple choice plus open questions with solutions, the open ones converted to fill-ins; 41 with the restored picture questions, 43 after the keep-and-fix re-review."
+    notes: Unit 5 (Unity ML-Agents) skipped as tool-specific; questions whose answer is only an image dropped.
+
+  - id: hf-agents-course
+    title: Hugging Face AI Agents Course
+    author: Hugging Face
+    kind: course
+    url: https://huggingface.co/learn/agents-course
+    repo: https://github.com/huggingface/agents-course
+    license: Apache-2.0
+    license_url: https://github.com/huggingface/agents-course/blob/main/LICENSE
+    usage: adapt
+    pinned: 3c469e773ec04e5f338b727ff20e3a6ea823ff81
+    covers: [rag-agents, llm-basics]
+    plan: "v0.3: imported 19 of 39 quiz questions (agent concepts, observability, evaluation); 26 after the keep-and-fix re-review, one retired as a duplicate (25 active)."
+    notes: Framework units (smolagents, LlamaIndex, LangGraph) are mostly API trivia; only conceptual items kept.
+
+  - id: ms-ds-for-beginners
+    title: Data Science for Beginners
+    author: Microsoft
+    kind: course
+    url: https://microsoft.github.io/Data-Science-For-Beginners/
+    repo: https://github.com/microsoft/Data-Science-For-Beginners
+    license: MIT
+    license_url: https://github.com/microsoft/Data-Science-For-Beginners/blob/main/LICENSE
+    usage: adapt
+    pinned: 4d2ac427ad6f022e73a75c4f46a28bbb7978ec3f
+    covers: [data-prep, probability, statistics]
+    plan: "v0.3: imported 15 of 120 quiz questions (keep-list; the rest is tool trivia or off-scope); 70 after the keep-and-fix re-review."
+
+  - id: openintro-stats
+    title: OpenIntro Statistics (4th ed.)
+    author: Diez, Çetinkaya-Rundel, Barr
+    kind: book
+    url: https://www.openintro.org/book/os/
+    repo: https://github.com/OpenIntroStat/openintro-statistics
+    license: CC-BY-SA-3.0
+    license_url: https://creativecommons.org/licenses/by-sa/3.0/
+    usage: adapt
+    covers: [probability, statistics, linear-regression]
+    pinned: fee25091fb24e89c36296fd67c48c1fcf7a93b6e
+    plan: "v0.5: 59 odd-numbered end-of-chapter exercises with answers printed in the book, adapted into auto-graded questions (probability 19, statistics 30, linear regression 10); keys re-derived with scipy, one plot redrawn from synthetic data."
+    notes: >-
+      BY-SA 3.0 adaptations may be shared under BY-SA 4.0, matching our original-content license.
+      Take the files from the GitHub LaTeX repo only: the openintro.org terms (2026) restrict
+      automated scraping of the website, and full solutions are for verified teachers only, so only
+      the odd-numbered answers printed in the book are usable.
+
+  - id: openstax-intro-stats
+    title: Introductory Statistics 2e
+    author: OpenStax (Illowsky, Dean et al.)
+    kind: book
+    url: https://openstax.org/details/books/introductory-statistics-2e
+    license: CC-BY-NC-SA-4.0
+    license_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+    usage: reference
+    covers: [probability, statistics]
+    plan: "Not used: no import, and no fetching by AI tools (see notes)."
+    notes: >-
+      Registered as CC BY 4.0; now CC BY-NC-SA 4.0 (when that changed was not verified; the page
+      footer reads "© Jul 7, 2026"). Every OpenStax book page now says the book "may not be used in
+      the training of large language models or otherwise be ingested into large language models or
+      generative AI offerings without OpenStax's prior written permission" (checked 2026-10-11).
+      We don't train models, but our pipeline feeds the pages we read to an LLM ("ingested"), so we
+      neither fetch nor cite OpenStax unless OpenStax gives permission.
+
+  - id: d2l
+    title: Dive into Deep Learning
+    author: Zhang, Lipton, Li, Smola
+    kind: book
+    url: https://d2l.ai
+    repo: https://github.com/d2l-ai/d2l-en
+    license: CC-BY-SA-4.0
+    license_url: https://github.com/d2l-ai/d2l-en/blob/master/LICENSE
+    usage: adapt
+    pinned: 23d7a5aecceee57d1292c56e90cce307f183bb0a
+    covers: [dl, cv, nlp, optimization, information-theory, learning-theory]
+    plan: "v0.3: end-of-section exercises turned into auto-graded questions (refs <dir>/<file>#ex<N>); primary citation target for DL explanations."
+    notes: >-
+      Text CC BY-SA 4.0 (sample code MIT-0). Adapted content must stay CC BY-SA — matches our
+      content license. Exercises have no published solutions: answers are worked out and checked
+      against the section text. `pinned` is the d2l-en commit the exercises were read from.
+
+  - id: d2l-vi
+    title: Đắm mình vào Học Sâu (Vietnamese translation of d2l)
+    kind: book
+    url: https://d2l.aivivn.com/
+    repo: https://github.com/d2l-ai/d2l-vi
+    license: CC-BY-SA-4.0
+    license_url: https://github.com/d2l-ai/d2l-vi/blob/main/LICENSE
+    usage: adapt
+    pinned: c775d6b4998e6243ec5d11f950e67679555a2c74
+    covers: [dl]
+    plan: "v0.5: the English–Vietnamese glossary (glossary.md, 458 terms) as src/content/glossary.yaml via `mlr glossary`, shown at /glossary/ and used for the Vietnamese interface."
+
+  - id: google-mlcc
+    title: Machine Learning Crash Course
+    author: Google
+    kind: course
+    url: https://developers.google.com/machine-learning/crash-course
+    license: CC-BY-4.0
+    license_url: https://developers.google.com/site-policies
+    usage: adapt
+    pinned: "2026-10-11"
+    covers: [ml-basics, data-prep, metrics, linear-regression, logistic-regression, neural-networks, text-representation, llm-basics, ai-ethics]
+    plan: "v0.3: imported the page quizzes (`<devsite-multiple-choice>`, per-option feedback)."
+    notes: >-
+      Site content CC BY 4.0, code samples Apache-2.0; the site policies allow reuse with attribution
+      and have no AI-use restriction (checked 2026-10-11). No public repository, so `pinned` is the
+      snapshot date of the cached pages.
+
+  - id: google-ml-courses
+    title: "Google Machine Learning courses: Decision Forests, Clustering, GANs, Problem Framing"
+    author: Google
+    kind: course
+    url: https://developers.google.com/machine-learning
+    license: CC-BY-4.0
+    license_url: https://developers.google.com/site-policies
+    usage: adapt
+    pinned: "2026-10-11"
+    covers: [trees-ensembles, clustering, gans, ml-basics]
+    plan: "v0.3: imported the page quizzes, same format as the Crash Course."
+    notes: Same site and license as google-mlcc; `pinned` is the snapshot date.
+
+  - id: handson-ml3
+    title: Hands-On Machine Learning (3rd ed.) — companion notebooks
+    author: Aurélien Géron
+    kind: book
+    url: https://github.com/ageron/handson-ml3
+    license: Apache-2.0
+    license_url: https://github.com/ageron/handson-ml3/blob/main/LICENSE
+    usage: adapt
+    covers: [ml, dl, practice]
+    pinned: ef1c9f5ab11083584635b9b3a7846f49c58a6084
+    plan: "v0.5: 57 questions written from the Exercise solutions of 18 chapter notebooks (stems in our own words; 22 code-reading, TensorFlow ideas rewritten in PyTorch or scikit-learn), across 24 topics."
+    notes: Only the notebooks are Apache-2.0; the printed book text is copyrighted — do not copy from it.
+
+  - id: llms-from-scratch
+    title: Build a Large Language Model (From Scratch) — code and exercise solutions
+    author: Sebastian Raschka
+    kind: book
+    url: https://github.com/rasbt/LLMs-from-scratch
+    license: Apache-2.0
+    license_url: https://github.com/rasbt/LLMs-from-scratch/blob/main/LICENSE.txt
+    usage: adapt
+    pinned: cdbd33e6d57a71e20ea31434841095fac50cecd8
+    covers: [llm, transformers, tokenization, pytorch]
+    plan: "v0.4: 20 code-reading questions (tokenizer, attention, GPT, generation, LoRA) — code only."
+    notes: Repository is Apache-2.0; the book text is copyrighted.
+
+  - id: tensor-puzzles
+    title: Tensor Puzzles / Autodiff Puzzles / GPU Puzzles
+    author: Sasha Rush
+    kind: puzzles
+    url: https://github.com/srush/Tensor-Puzzles
+    license: MIT
+    license_url: https://github.com/srush/Tensor-Puzzles/blob/main/LICENSE
+    usage: adapt
+    pinned: ad5069f7ef48523f733d445a7f94e93427d64f2d
+    covers: [pytorch, numpy, neural-networks]
+    plan: "v0.4: 12 Tensor Puzzles as code-reading questions (solutions written here)."
+    notes: Sibling repos srush/Autodiff-Puzzles and srush/GPU-Puzzles are also MIT.
+
+  - id: numpy-100
+    title: 100 NumPy exercises
+    author: Nicolas P. Rougier
+    kind: puzzles
+    url: https://github.com/rougier/numpy-100
+    license: MIT
+    license_url: https://github.com/rougier/numpy-100/blob/master/LICENSE.txt
+    usage: adapt
+    pinned: 8ca28aaefca69a32ad3ccbbd01c7c9a785c2d5c1
+    covers: [numpy]
+    plan: "v0.3: imported a keep-list of the exercises (63), converted to fill-ins (a number, a function name or a gap in the solution code); 97 after the keep-and-fix re-review."
+
+  - id: hf-audio-course
+    title: Hugging Face Audio Course
+    author: Hugging Face
+    kind: course
+    url: https://huggingface.co/learn/audio-course
+    repo: https://github.com/huggingface/audio-transformers-course
+    license: Apache-2.0
+    license_url: https://github.com/huggingface/audio-transformers-course/blob/main/LICENSE
+    usage: adapt
+    pinned: 56b6e8334aef7e0efa0137574f068c968f3f6e1c
+    covers: [transformers, data-prep]
+    plan: "v0.3: imported the chapter 1 and 3 quizzes (CTC, seq2seq, Whisper, spectrograms, sampling)."
+
+  - id: ubc-cpsc330
+    title: "UBC CPSC 330: Applied Machine Learning (2025W1)"
+    author: Varada Kolhatkar, Mike Gelbart, Giulia Toti, Firas Moosvi
+    kind: course
+    url: https://ubc-cs.github.io/cpsc330-2025W1
+    repo: https://github.com/UBC-CS/cpsc330-2025W1
+    license: CC-BY-4.0
+    license_url: https://github.com/UBC-CS/cpsc330-2025W1/blob/main/LICENSE.md
+    usage: adapt
+    pinned: a89d6131a0e2ae5f7ab36f207a3809a5b7137aef
+    covers: [ml-basics, data-prep, nonparametric, svm, classification, trees-ensembles, metrics]
+    plan: "v0.3: midterm/final prep MCQs (keys in red) and the lecture iClicker exercises (keys worked out from the notes)."
+    notes: >-
+      "All instructional material in the cpsc330 repository is made available under the Attribution
+      4.0 International (CC BY 4.0)"; code is MIT. Refs: `<file>#q<N>` (prep PDFs) and
+      `<notebook>#ex<N.M>` (iClicker).
+
+  - id: ubc-dsci575
+    title: "UBC MDS DSCI 575: Advanced Machine Learning"
+    author: Varada Kolhatkar, Mike Gelbart
+    kind: course
+    url: https://github.com/UBC-MDS/DSCI_575_adv-mach-learn
+    repo: https://github.com/UBC-MDS/DSCI_575_adv-mach-learn
+    license: CC-BY-4.0
+    license_url: https://github.com/UBC-MDS/DSCI_575_adv-mach-learn/blob/main/LICENSE.md
+    usage: adapt
+    pinned: af9d47c5fdaa26aa9a50e0f50cd991cf325f1972
+    covers: [probabilistic-models, language-models, rnn, transformers, llm-basics]
+    plan: "v0.3: lecture iClicker / \"Questions for you\" exercises (Markov models, HMMs, RNNs, transformers, LLMs)."
+    notes: Instructional material CC BY 4.0. Sibling MDS courses DSCI 563 and 573 use the same licence (later).
+
+  - id: forallx-yyc
+    title: "forall x: Calgary — An Introduction to Formal Logic"
+    author: P. D. Magnus, Tim Button, J. Robert Loftis, Aaron Thomas-Bolduc, Richard Zach
+    kind: book
+    url: https://forallx.openlogicproject.org/
+    repo: https://github.com/rzach/forallx-yyc
+    license: CC-BY-4.0
+    license_url: https://github.com/rzach/forallx-yyc/blob/master/LICENSE.md
+    usage: adapt
+    pinned: 63c92e8cf4bc0714e4b53e38dbf7b6c7d00fccd0
+    covers: [knowledge-rep]
+    plan: "v0.3: keep-list of truth-table, validity, satisfiability and first-order interpretation exercises."
+    notes: Answers are keyed in the LaTeX source comments and the published solutions booklet.
+
+  - id: gutmann-pen-paper
+    title: Pen and Paper Exercises in Machine Learning
+    author: Michael U. Gutmann
+    kind: book
+    url: https://arxiv.org/abs/2206.13446
+    repo: https://github.com/michaelgutmann/ml-pen-and-paper-exercises
+    license: CC-BY-4.0
+    license_url: https://github.com/michaelgutmann/ml-pen-and-paper-exercises/blob/571295dfe49b37d16884b2c5397e62e154ce5f88/README.md
+    usage: adapt
+    pinned: 571295dfe49b37d16884b2c5397e62e154ce5f88
+    covers: [probabilistic-models, statistics, probability, linear-algebra, optimization, autoencoders]
+    plan: "v0.3: worked exercises on graphical models, HMMs, model-based learning, variational inference and sampling turned into auto-graded questions."
+    notes: >-
+      The README and title page say CC BY 4.0 (there is no LICENSE file). Five exercises marked as
+      based on copyrighted books (Barber; Robert & Casella) and the Kalman-filter figure taken from
+      Bishop's PRML are not used. Graphs are redrawn from the TikZ source.
+
+  - id: dsgiitr-ml-interviewqs
+    title: ML-InterviewQs
+    author: Data Science Group, IIT Roorkee
+    kind: website
+    url: https://github.com/dsgiitr/ML-InterviewQs
+    repo: https://github.com/dsgiitr/ML-InterviewQs
+    license: MIT
+    license_url: https://github.com/dsgiitr/ML-InterviewQs/blob/8c6d228b051af7ceb429e6322befda068964e6b5/LICENSE
+    usage: adapt
+    pinned: 8c6d228b051af7ceb429e6322befda068964e6b5
+    covers: [optimization, data-prep, trees-ensembles, rnn, training]
+    plan: "v0.3: the six keyed MCQs in questions/ml.yml and dl.yml."
+
+  - id: dlbook-exercises
+    title: Deep Learning book exercises (dlbook_exercises)
+    author: Ian Goodfellow
+    kind: book
+    url: https://github.com/goodfeli/dlbook_exercises
+    repo: https://github.com/goodfeli/dlbook_exercises
+    license: BSD-3-Clause
+    license_url: https://github.com/goodfeli/dlbook_exercises/blob/5b643c1a41a35da44a61190b35772969c306ca2b/LICENSE
+    usage: adapt
+    pinned: 5b643c1a41a35da44a61190b35772969c306ca2b
+    covers: [linear-algebra]
+    plan: "v0.3: the one contributed exercise (projection onto a line)."
+    notes: The repo is BSD-3; the Deep Learning book itself is not openly licensed.
+
+  - id: ubc-dsci563
+    title: "UBC MDS DSCI 563: Unsupervised Learning"
+    author: Varada Kolhatkar, Prajeet Bajpai, Rodolfo Lourenzutti, Mike Gelbart
+    kind: course
+    url: https://github.com/UBC-MDS/DSCI_563_unsup-learn
+    repo: https://github.com/UBC-MDS/DSCI_563_unsup-learn
+    license: CC-BY-4.0
+    license_url: https://github.com/UBC-MDS/DSCI_563_unsup-learn/blob/3c429ebfd480f72792fa59def4ab9c072dfa1cf1/LICENSE.md
+    usage: adapt
+    pinned: 3c429ebfd480f72792fa59def4ab9c072dfa1cf1
+    covers: [clustering, dim-reduction, text-representation, ml-basics]
+    plan: "v0.4 (batch 2): lecture iClicker exercises (keys in the \"V's Solutions!\" dropdowns) on GMMs, PCA, LSA/NMF, word embeddings, topic models and recommender systems; exercises shared with CPSC 330 skipped as duplicates."
+    notes: >-
+      LICENSE.md: "All instructional material in this repository is made available under the
+      Attribution 4.0 International (CC BY 4.0)"; attribution "Copyright © Varada Kolhatkar, Prajeet
+      Bajpai, Rodolfo Lourenzutti, and Mike Gelbart". Checked 2026-10-11, no AI terms. Refs:
+      `lectures/notes/<notebook>.ipynb#ex<N.M>` (iClicker) or `#<anchor>` for questions written from
+      a worked example in the notes.
+
+
+  - id: ubc-dsci571
+    title: "UBC MDS DSCI 571: Supervised Learning I"
+    author: Varada Kolhatkar, Mike Gelbart
+    kind: course
+    url: https://github.com/UBC-MDS/DSCI_571_sup-learn-1
+    repo: https://github.com/UBC-MDS/DSCI_571_sup-learn-1
+    license: CC-BY-NC-SA-4.0
+    license_url: https://github.com/UBC-MDS/DSCI_571_sup-learn-1/blob/70be2d76ec40e11fe7ddcff2a8c9e602a2698129/LICENSE.md
+    usage: adapt
+    pinned: 70be2d76ec40e11fe7ddcff2a8c9e602a2698129
+    covers: [ml-basics, classification, nonparametric, trees-ensembles]
+    plan: "v0.4 (batch 2): lecture iClicker exercises and worked examples not already covered by the CPSC 330 import (ML-or-not, over/underfitting, prediction certainty, naive Bayes)."
+    notes: >-
+      LICENSE.md text: "All instructional material in this repository is made available under the
+      Attribution 4.0 International (CC BY 4.0)", but the link on that line points to
+      https://creativecommons.org/licenses/by-nc-sa/4.0/ (the summary below it describes CC BY 4.0).
+      Recorded as CC-BY-NC-SA-4.0 to be safe (acceptable: non-commercial repo, no ND). Attribution
+      "Copyright © Varada Kolhatkar and Mike Gelbart". Checked 2026-10-11, no AI terms. Most
+      exercises duplicate CPSC 330 (same instructor) and were skipped. Refs:
+      `lectures/notes/<notebook>.ipynb#ex<N.M>` or `#<anchor>` for worked examples.
+
+
+  - id: ubc-dsci573
+    title: "UBC MDS DSCI 573: Feature and Model Selection"
+    author: Joel Ostblom, Varada Kolhatkar
+    kind: course
+    url: https://github.com/UBC-MDS/DSCI_573_feat-model-select
+    repo: https://github.com/UBC-MDS/DSCI_573_feat-model-select
+    license: CC-BY-4.0
+    license_url: https://github.com/UBC-MDS/DSCI_573_feat-model-select/blob/741d72d4f4dd495a86352d4d6ee990dea41914ac/LICENSE.md
+    usage: adapt
+    pinned: 741d72d4f4dd495a86352d4d6ee990dea41914ac
+    covers: [metrics, linear-regression, data-prep, ml-basics]
+    plan: "v0.4 (batch 2): lecture iClicker exercises (\"V's answers\") and worked examples on classification metrics, feature engineering and selection, L0/L1/L2 regularization and model interpretation; exercises shared with CPSC 330 skipped."
+    notes: >-
+      LICENSE.md: "All instructional material in this repository is made available under the
+      Attribution 4.0 International (CC BY 4.0)"; attribution "Copyright © Joel Ostblom"; software
+      MIT "Copyright (c) Since 2022 Varada Kolhatkar and Joel Ostblom". Checked 2026-10-11, no AI
+      terms. Refs: `lectures/<notebook>.ipynb#ex<N.M>` or `#<anchor>` for worked examples.
+
+
+  - id: trusthlt-nlp
+    title: "Natural Language Processing with Deep Learning (Ruhr University Bochum, 2025/26)"
+    author: Ivan Habernal (Trustworthy Human Language Technologies group)
+    kind: course
+    url: https://github.com/trusthlt/nlp-with-deep-learning-lectures
+    repo: https://github.com/trusthlt/nlp-with-deep-learning-lectures
+    license: CC-BY-SA-4.0
+    license_url: https://github.com/trusthlt/nlp-with-deep-learning-lectures/blob/751182ea7a6a6f2246bbd8313329ecd09d270dbc/README.md
+    usage: adapt
+    pinned: 751182ea7a6a6f2246bbd8313329ecd09d270dbc
+    covers: [metrics, tokenization, language-models, text-representation, rnn, transformers, nlp-basics, rag-agents]
+    plan: "v0.4 (batch 2): the keyed pen-and-paper metrics task of Exercise 1 plus original questions written from the Beamer slide decks (tokenization, n-gram and neural LMs, word2vec, RNN/LSTM, masked and causal attention, IR)."
+    notes: >-
+      README: "The content is licensed under Creative Commons CC BY-SA 4.0 which means that you can
+      re-use, adapt, modify, or publish it further, provided you keep the license and give proper
+      credits." Every deck ends with a "License and credits" frame (Ivan Habernal; ACL Anthology
+      content CC BY). Checked 2026-10-11, no AI terms. Not used: ex11 (LLM-generated dataset),
+      ex12 (scraped game lore). Refs: `exercises/ex01/...#task<N>` and
+      `lectures/lectureNN/nlpwdl2025-lectureNN.tex#<frame-slug>` (cite the PDF handout as reference).
+
+
+  - id: udacity-dl-pytorch
+    title: "Udacity Deep Learning Nanodegree notebooks (deep-learning-v2-pytorch)"
+    author: Udacity
+    kind: course
+    url: https://github.com/udacity/deep-learning-v2-pytorch
+    repo: https://github.com/udacity/deep-learning-v2-pytorch
+    license: MIT
+    license_url: https://github.com/udacity/deep-learning-v2-pytorch/blob/c9404fc86181fc3f0906b368697268257f348535/LICENSE
+    usage: adapt
+    pinned: c9404fc86181fc3f0906b368697268257f348535
+    covers: [gans, autoencoders, transfer-learning, cnn, rnn, text-representation, training, pytorch]
+    plan: "v0.4 (batch 2): no quizzes upstream; original questions written from the solution notebooks (shapes, losses, architecture choices) for GANs, autoencoders, transfer learning, CNNs, RNNs, word2vec and weight initialization."
+    notes: >-
+      LICENSE: MIT, "Copyright (c) 2018 Udacity", repo-wide. Checked 2026-10-11, no AI terms. The
+      Nanodegree classroom quizzes are not in the repo. Refs: `<notebook path>#<anchor>`.
+
+
+  - id: cortal-nlp
+    title: "Natural Language Processing (course slides and notebooks, EPITA)"
+    author: Gustave Cortal
+    kind: course
+    url: https://github.com/gustavecortal/natural-language-processing
+    repo: https://github.com/gustavecortal/natural-language-processing
+    license: MIT
+    license_url: https://github.com/gustavecortal/natural-language-processing/blob/49945d346964022ea6003bf59a64e11966bbb863/LICENSE
+    usage: adapt
+    pinned: 49945d346964022ea6003bf59a64e11966bbb863
+    covers: [tokenization, language-models]
+    plan: "v0.4 (batch 2): original questions from the tokenization (BPE) and n-gram slides and the byte-level BPE notebook."
+    notes: >-
+      LICENSE: MIT, "Copyright (c) 2024 Gustave Cortal". Checked 2026-10-11, no AI terms. The repo
+      has 8 slide PDFs and 3 notebooks, no keyed exercises; the slides follow Jurafsky & Martin and
+      the BPE notebook is adapted from Karpathy's minbpe (MIT). Refs: `<path>#<anchor>`.
+
+
+  - id: hf-mcp-course
+    title: Hugging Face MCP Course
+    author: Hugging Face
+    kind: course
+    url: https://huggingface.co/learn/mcp-course
+    repo: https://github.com/huggingface/mcp-course
+    license: Apache-2.0
+    license_url: https://github.com/huggingface/mcp-course/blob/dbfa79bf6f311ae50256912308e169661996aab1/LICENSE
+    usage: adapt
+    pinned: dbfa79bf6f311ae50256912308e169661996aab1
+    covers: [rag-agents]
+    plan: "v0.4 (batch 2): the conceptual quiz questions of unit 1 (MCP purpose, M×N problem, host/client/server, SDKs, JSON-RPC); unit 3.1 implementation trivia skipped."
+    notes: >-
+      LICENSE file is Apache-2.0 (GitHub API reports Apache-2.0). Checked 2026-10-11, no AI terms.
+      Refs: `units/en/<unit>/quizN.mdx#q<N>` or `units/en/<unit>/<page>.mdx#<anchor>`.
+
+  - id: neuromatch-dl
+    title: "Neuromatch Academy: Deep Learning (course content)"
+    author: Neuromatch Academy
+    kind: course
+    url: https://deeplearning.neuromatch.io
+    repo: https://github.com/NeuromatchAcademy/course-content-dl
+    license: CC-BY-4.0
+    license_url: https://github.com/NeuromatchAcademy/course-content-dl/blob/caba36c513fb8139ac3c9e7503f7a769dadde25e/LICENSE.md
+    usage: adapt
+    pinned: caba36c513fb8139ac3c9e7503f7a769dadde25e
+    covers: [diffusion, autoencoders, gans, transformers, tokenization, language-models, cnn, pytorch, training, transfer-learning, rl-basics, q-learning]
+    plan: "Batch 2: tutorial \"Think!\" prompts (keys from their `to_remove explanation` cells) and coding exercises (keys from the `to_remove solution` cells) turned into choice and numeric questions. Refs: `<tutorial path>#think<N>`, `#ex<N>` or `#sec<N>` for a section's text."
+    notes: >-
+      README "Licensing" (checked 2026-10-11 at the pinned commit): "The contents of this repository
+      are shared under under a Creative Commons Attribution 4.0 International License. Software
+      elements are additionally licensed under the BSD (3-Clause) License." LICENSE.md is the CC BY 4.0
+      legal code, LICENSE-CODE.md the BSD-3 text. No AI-use clause in the repo or on the book site.
+      Questions were written from the instructor notebooks (`tutorials/*/instructor/*.ipynb`); the
+      notebooks were read as JSON, never executed.
+
+
+  - id: neuromatch-cn
+    title: "Neuromatch Academy: Computational Neuroscience (course content)"
+    author: Neuromatch Academy
+    kind: course
+    url: https://compneuro.neuromatch.io
+    repo: https://github.com/NeuromatchAcademy/course-content
+    license: CC-BY-4.0
+    license_url: https://github.com/NeuromatchAcademy/course-content/blob/44634e960df7a14cd0bf7398187f2d209d26b0e8/LICENSE.md
+    usage: adapt
+    pinned: 44634e960df7a14cd0bf7398187f2d209d26b0e8
+    covers: [probabilistic-models, time-series, dim-reduction, rl-basics, q-learning]
+    plan: "Batch 2: a small set from the ML-relevant days only (W1D4 Dimensionality Reduction, W3D2 Bayesian Decisions, W3D3 Hidden Dynamics, W3D4 Reinforcement Learning). Same ref style as neuromatch-dl."
+    notes: >-
+      README "Licensing" (checked 2026-10-11 at the pinned commit): "The contents of this repository
+      are shared under under a Creative Commons Attribution 4.0 International License. Software
+      elements are additionally licensed under the BSD (3-Clause) License." Same licence and layout as
+      neuromatch-dl; only the instructor notebooks of the four days above were fetched (sparse checkout).
+
+  - id: ds-interviews
+    title: Data Science Interviews — theoretical questions
+    author: Alexey Grigorev and community contributors
+    kind: website
+    url: https://github.com/alexeygrigorev/data-science-interviews
+    repo: https://github.com/alexeygrigorev/data-science-interviews
+    license: CC-BY-4.0
+    license_url: https://github.com/alexeygrigorev/data-science-interviews/blob/919f44547ef5ffc2bd59674fd301940529f4c1a8/LICENSE
+    usage: adapt
+    pinned: 919f44547ef5ffc2bd59674fd301940529f4c1a8
+    covers: [ml, metrics, linear-regression, trees-ensembles, time-series, nlp-basics, cnn, clustering]
+    plan: "v0.4: open Q&A in theory.md turned into choice/numeric questions with fact-checked keys."
+    notes: >-
+      README: "This work is licensed under a Creative Commons Attribution 4.0 International License."
+      (LICENSE is the CC BY 4.0 legal code; checked 2026-10-11). The answers are community-written and
+      theory.md itself warns: "The answers here are given by the community. Be careful and double check
+      the answers before using them." Every key was re-derived; wrong community answers were fixed
+      (see the batch notes). Refs `theory.md#q<N>`: N counts the bold questions of theory.md in order,
+      from 1 ("What is supervised machine learning?") to 166 ("What are the problems with using trees for
+      solving time series problems?").
+
+
+  - id: ms-genai-for-beginners
+    title: Generative AI for Beginners
+    author: Microsoft
+    kind: course
+    url: https://microsoft.github.io/generative-ai-for-beginners/
+    repo: https://github.com/microsoft/generative-ai-for-beginners
+    license: MIT
+    license_url: https://github.com/microsoft/generative-ai-for-beginners/blob/d8ec07e31c4b32bd283d565c1abd9b58bb5cf2e8/LICENSE
+    usage: adapt
+    pinned: d8ec07e31c4b32bd283d565c1abd9b58bb5cf2e8
+    covers: [llm-basics, rag-agents, fine-tuning, ai-ethics]
+    plan: "v0.4: the 'Knowledge check' MCQs of lessons 01–06 and 13, rewritten with four options."
+    notes: >-
+      LICENSE: "MIT License — Copyright (c) Microsoft Corporation." (checked 2026-10-11). Refs
+      `<lesson dir>#q1` (one knowledge check per lesson).
+
+
+  - id: ms-ai-agents-for-beginners
+    title: AI Agents for Beginners
+    author: Microsoft
+    kind: course
+    url: https://microsoft.github.io/ai-agents-for-beginners/
+    repo: https://github.com/microsoft/ai-agents-for-beginners
+    license: MIT
+    license_url: https://github.com/microsoft/ai-agents-for-beginners/blob/ff2ba665e088bf51d9959126c5893e089b50da30/LICENSE
+    usage: adapt
+    pinned: ff2ba665e088bf51d9959126c5893e089b50da30
+    covers: [multi-agent, rag-agents]
+    plan: "v0.4: the keyed knowledge checks of lesson 08 and the conceptual knowledge-check items of lessons 15–18."
+    notes: >-
+      LICENSE: "MIT License — Copyright (c) Microsoft Corporation." (checked 2026-10-11). Refs
+      `<lesson dir>#q<N>` with N the number of the item in the lesson's "Knowledge Check" section.
+
+
+  - id: ms-genai-javascript
+    title: Generative AI with JavaScript
+    author: Microsoft
+    kind: course
+    url: https://github.com/microsoft/generative-ai-with-javascript
+    repo: https://github.com/microsoft/generative-ai-with-javascript
+    license: MIT
+    license_url: https://github.com/microsoft/generative-ai-with-javascript/blob/03e41953411ca192bd69d37e6b784a0baaaab65b/LICENSE
+    usage: adapt
+    pinned: 03e41953411ca192bd69d37e6b784a0baaaab65b
+    covers: [llm-basics, rag-agents]
+    plan: "v0.4: the conceptual knowledge-check MCQs (keys in solution-quiz.md), joke distractors replaced."
+    notes: >-
+      LICENSE: "The MIT License (MIT) — Copyright (c) Microsoft Corporation." (checked 2026-10-11). Refs
+      `lessons/<lesson dir>#q<N>` with N the number of the question in the lesson's "Knowledge Check".
+
+
+  - id: learn-pytorch
+    title: Learn PyTorch for Deep Learning — exercises and solutions
+    author: Daniel Bourke
+    kind: course
+    url: https://www.learnpytorch.io/
+    repo: https://github.com/mrdbourke/pytorch-deep-learning
+    license: MIT
+    license_url: https://github.com/mrdbourke/pytorch-deep-learning/blob/a16552001d963d078390d5bbdfc321e7e7c94bd1/LICENSE
+    usage: adapt
+    pinned: a16552001d963d078390d5bbdfc321e7e7c94bd1
+    covers: [pytorch, training, transformers]
+    plan: "v0.4: shape/output/gradient questions built on extras/exercises with the solution notebooks in extras/solutions."
+    notes: >-
+      LICENSE: "MIT License — Copyright (c) 2021 Daniel Bourke" (repo-wide, notebooks included; checked
+      2026-10-11). Refs `extras/solutions/<notebook>#ex<N>` (exercise number in the notebook).
+
+
+  - id: spinning-up
+    title: Spinning Up in Deep RL
+    author: OpenAI (Joshua Achiam)
+    kind: course
+    url: https://spinningup.openai.com/
+    repo: https://github.com/openai/spinningup
+    license: MIT
+    license_url: https://github.com/openai/spinningup/blob/038665d62d569055401d91856abb287263096178/LICENSE
+    usage: adapt
+    pinned: 038665d62d569055401d91856abb287263096178
+    covers: [policy-gradient, q-learning, rl-basics, pytorch]
+    plan: "v0.4: docs/spinningup/exercises.rst (problem sets 1–2 with solutions) and the Intro to RL / policy-gradient derivation pages."
+    notes: >-
+      LICENSE: "The MIT License — Copyright (c) 2018 OpenAI (http://openai.com)"; the documentation
+      sources (docs/*.rst) are in the same repository under the same licence (checked 2026-10-11). Refs
+      `docs/spinningup/<file>.rst#q<N>`; for exercises.rst N counts the exercises (1.1 → q1, 1.2 → q2,
+      1.3 → q3, 2.1 → q4, 2.2 → q5); for the conceptual pages N numbers the questions written from that page.
+
+
+  - id: galaxy-training
+    title: Galaxy Training Network — Statistics and machine learning tutorials
+    author: Galaxy Training Network contributors
+    kind: course
+    url: https://training.galaxyproject.org/training-material/topics/statistics/
+    repo: https://github.com/galaxyproject/training-material
+    license: CC-BY-4.0
+    license_url: https://github.com/galaxyproject/training-material/blob/917e68d1d61c2915c7a970d75468b8494be90c0d/README.md#license
+    usage: adapt
+    pinned: 917e68d1d61c2915c7a970d75468b8494be90c0d
+    covers: [tokenization, language-models, fine-tuning, metrics, nonparametric, linear-regression]
+    plan: "v0.4: the few ML-relevant question/solution boxes of topics/statistics (DNA LLM tutorials, intro to ML)."
+    notes: >-
+      README: "The content of the tutorials and website are licensed under the Creative Commons
+      Attribution 4.0 International License." (the infrastructure code is MIT; checked 2026-10-11).
+      Refs `<tutorial dir>#q<N>` with N the question box number in the tutorial.
+
+  - id: mit-ocw-6034
+    title: MIT OpenCourseWare 6.034 Artificial Intelligence (Fall 2010) — quizzes, finals and tutorial notes
+    author: Patrick Henry Winston (MIT OpenCourseWare)
+    kind: course
+    url: https://ocw.mit.edu/courses/6-034-artificial-intelligence-fall-2010/
+    license: CC-BY-NC-SA-4.0
+    license_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+    usage: adapt
+    pinned: "2026-10-11"
+    covers: [search, knowledge-rep, multi-agent, genetic-algorithms, probabilistic-models, svm, nonparametric, trees-ensembles, neural-networks]
+    plan: "Batch 2: questions adapted from the Fall 2007–2010 quizzes and finals on the Exams page (published without solutions; every key self-derived and checked by simulation) and the tutorial notes."
+    notes: >-
+      Checked 2026-10-11. Course footer and https://ocw.mit.edu/pages/privacy-and-terms-of-use/ :
+      "Creative Commons License — Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)".
+      The terms have a section "Permitted Use of AI Training": "Unless otherwise specified, OCW content may be
+      used to train, develop, and improve artificial intelligence and machine learning models, provided that
+      such use complies fully with the restrictions set forth below and is consistent with the applicable
+      Creative Commons License" (attribution, non-commercial, share-alike). No clause forbids feeding content to
+      AI tools, no clause on scraping/automated access; robots.txt is "User-Agent: * Allow: /". PDFs fetched
+      a few at a time with pauses. NonCommercial + ShareAlike: acceptable for this non-commercial repo; adapted
+      questions stay CC BY-NC-SA 4.0. Refs: `<resource slug>#q<problem><part>`, e.g. mit6_034f10_quiz1_2010#q2b.
+
+  - id: mit-ocw-6034-s05
+    title: MIT OpenCourseWare 6.034 Artificial Intelligence (Spring 2005) — quizzes and quiz reviews with solutions
+    author: Tomás Lozano-Pérez, Leslie Kaelbling (MIT OpenCourseWare)
+    kind: course
+    url: https://ocw.mit.edu/courses/6-034-artificial-intelligence-spring-2005/
+    license: CC-BY-NC-SA-4.0
+    license_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+    usage: adapt
+    pinned: "2026-10-11"
+    covers: [search, multi-agent, svm, nonparametric, trees-ensembles, neural-networks, probabilistic-models]
+    plan: "Batch 2: questions adapted from Quiz 1/2 solutions and the Quiz 1/2 review solutions (which reprint Spring 2003/2004 quizzes)."
+    notes: >-
+      Checked 2026-10-11: course page links https://creativecommons.org/licenses/by-nc-sa/4.0/ (CC BY-NC-SA 4.0);
+      same OCW terms of use as mit-ocw-6034 (AI use permitted under the CC licence, no scraping clause).
+      Refs: `<PDF resource slug>#q<problem><part>`; the review PDFs bundle older quizzes, so their refs carry
+      the year, e.g. quiz1_review_sol#q2-sp04.
+
+  - id: mit-ocw-16410
+    title: MIT OpenCourseWare 16.410/16.413 Principles of Autonomy and Decision Making (Fall 2010) — exams with solutions
+    author: Brian C. Williams, Emilio Frazzoli (MIT OpenCourseWare)
+    kind: course
+    url: https://ocw.mit.edu/courses/16-410-principles-of-autonomy-and-decision-making-fall-2010/
+    license: CC-BY-NC-SA-4.0
+    license_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+    usage: adapt
+    pinned: "2026-10-11"
+    covers: [search, probabilistic-models]
+    plan: "Batch 2: questions adapted from the sample midterm and final exam solutions (uninformed search, CSP, GraphPlan, Bayes nets)."
+    notes: >-
+      Checked 2026-10-11: course page links https://creativecommons.org/licenses/by-nc-sa/4.0/ (CC BY-NC-SA 4.0);
+      same OCW terms of use as mit-ocw-6034. Problem sets have no published solutions and were not used.
+
+  - id: kaggle-learn
+    title: Kaggle Learn courses — exercise and tutorial notebooks (learntools)
+    author: Kaggle
+    kind: course
+    url: https://www.kaggle.com/learn
+    repo: https://github.com/Kaggle/learntools
+    license: Apache-2.0
+    license_url: https://github.com/Kaggle/learntools/blob/e9ba66dc899d3e17b80d3a1b9a5d29f430d310cb/LICENSE
+    usage: adapt
+    pinned: e9ba66dc899d3e17b80d3a1b9a5d29f430d310cb
+    covers: [search, rl-basics, time-series, cnn, cv-basics, transfer-learning, training, data-prep, ml-basics, ai-ethics]
+    plan: >-
+      v0.3 batch 2: the exercise "thought questions" (checkers with a `_solution` text) and numeric
+      checks of the Game AI, Time Series, Computer Vision, Intro to Deep Learning, Feature
+      Engineering, Intermediate ML, ML Explainability and Intro to AI Ethics courses, turned into
+      auto-graded questions. Refs: `<course dir>/ex<N>#q<M>` (course dir as in
+      `notebooks/<course>/raw/`).
+    notes: >-
+      The repository LICENSE is the Apache License 2.0 and covers the whole repo, notebooks included
+      (README: "Everything here is open source"; setup.py: license='Apache 2.0'), checked 2026-10-11.
+      Content is taken from the repository only: notebooks in `notebooks/<course>/raw/*.ipynb`,
+      checkers and solutions in `learntools/<course>/ex*.py`. kaggle.com itself was not fetched — its
+      terms forbid scraping. Pictures in the notebooks are hosted on Kaggle's media server and were
+      not fetched either; questions that depend on them were redrawn as text or tables, or skipped.
+
+  - id: mit-ocw-67960
+    title: MIT OCW 6.7960 Deep Learning (Fall 2024) — homework
+    author: Phillip Isola, Sara Beery, Jeremy Bernstein
+    kind: course
+    url: https://ocw.mit.edu/courses/6-7960-deep-learning-fall-2024/
+    license: CC-BY-NC-SA-4.0
+    license_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+    usage: adapt
+    pinned: "2026-10-11"
+    covers: [neural-networks, training, optimization, linear-algebra, transformers, rnn, language-models, tokenization, architectures, autoencoders, transfer-learning, diffusion, cv-basics, pytorch]
+    plan: "Batch 2: homework 1–5 split into single-answer questions (HW5 has published solutions; keys for HW1–4 worked out and checked with scripts)."
+    notes: >-
+      OCW terms (https://ocw.mit.edu/pages/privacy-and-terms-of-use/, checked 2026-10-11): the material is
+      licensed under "Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)". The
+      terms have no clause against AI/LLM use or automated access; a section "Permitted Use of AI
+      Training" says "OCW content may be used to train, develop, and improve artificial intelligence
+      and machine learning models" under the NC/SA conditions. Figures marked "© ... All rights
+      reserved. This content is excluded from our Creative Commons license" (ViT and DDPM figures in
+      HW3/HW5) were not used. Refs: `<pdf name>#q<N><part>`, e.g. `mit6_7960_f24_hw3#q2a` (HW3 numbers its problems 1–4 with parts (a), (b), ...; HW5 refs point to the solutions PDF).
+
+
+  - id: mit-ocw-6864
+    title: MIT OCW 6.864 Advanced Natural Language Processing (Fall 2005) — problem sets
+    author: Michael Collins, Regina Barzilay
+    kind: course
+    url: https://ocw.mit.edu/courses/6-864-advanced-natural-language-processing-fall-2005/
+    license: CC-BY-NC-SA-4.0
+    license_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+    usage: adapt
+    pinned: "2026-10-11"
+    covers: [language-models, nlp-basics, nlp-tasks, probabilistic-models, information-theory, logistic-regression]
+    plan: "Batch 2: written questions of problem sets 1–5 (PCFGs, smoothing, HMMs, log-linear LMs, tagging, noisy-channel MT); no published solutions, keys worked out."
+    notes: >-
+      Same OCW terms as mit-ocw-67960 (CC BY-NC-SA 4.0, no AI/automated-access ban; checked
+      2026-10-11). Refs: `hw<N>#q<N><part>`.
+
+
+  - id: mit-ocw-18065
+    title: MIT OCW 18.065 Matrix Methods in Data Analysis, Signal Processing, and Machine Learning (Spring 2018) — problem sets
+    author: Gilbert Strang
+    kind: course
+    url: https://ocw.mit.edu/courses/18-065-matrix-methods-in-data-analysis-signal-processing-and-machine-learning-spring-2018/
+    license: CC-BY-NC-SA-4.0
+    license_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+    usage: adapt
+    pinned: "2026-10-11"
+    covers: [linear-algebra, dim-reduction, linear-regression, optimization, neural-networks, cnn, clustering]
+    plan: "Batch 2: ML-relevant problems (SVD, Eckart–Young, least squares, gradient descent, ReLU regions, backprop graph, convolution/circulants); keys worked out."
+    notes: >-
+      The problems come from Strang's "Linear Algebra and Learning from Data"; OCW publishes them in
+      MIT18_065S18PSets.pdf with the standard OCW footer and no exclusion notice, so they fall under
+      the course's CC BY-NC-SA 4.0 licence (terms checked 2026-10-11). Refs:
+      `MIT18_065S18PSets#lec<N>-q<M>` (problem M of the lecture-N set).
+
+
+  - id: mit-ocw-6s890
+    title: MIT OCW 6.S890 Topics in Multiagent Learning (Fall 2024) — homework with solutions
+    author: Gabriele Farina
+    kind: course
+    url: https://ocw.mit.edu/courses/6-s890-topics-in-multiagent-learning-fall-2024/
+    license: CC-BY-NC-SA-4.0
+    license_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+    usage: adapt
+    pinned: "2026-10-11"
+    covers: [multi-agent]
+    plan: "Batch 2: equilibrium and no-regret questions from homework 1–2, keyed by the reference solutions."
+    notes: >-
+      Same OCW terms (CC BY-NC-SA 4.0, no AI/automated-access ban; checked 2026-10-11). Refs:
+      `mit6_s890_f24_pset<N>#p<N.M>` (problem N.M).
+
+
+  - id: mit-ocw-18s096
+    title: MIT OCW 18.S096 Matrix Calculus for Machine Learning and Beyond (IAP 2023) — problem sets with solutions
+    author: Alan Edelman, Steven G. Johnson
+    kind: course
+    url: https://ocw.mit.edu/courses/18-s096-matrix-calculus-for-machine-learning-and-beyond-january-iap-2023/
+    license: CC-BY-NC-SA-4.0
+    license_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+    usage: adapt
+    pinned: "2026-10-11"
+    covers: [frameworks]
+    plan: "Batch 2: one reverse-mode (adjoint) question from problem set 2, keyed by the solutions."
+    notes: >-
+      Same OCW terms (CC BY-NC-SA 4.0, no AI/automated-access ban; checked 2026-10-11). Refs:
+      `mit18_s096iap23_pset<N>#p<N><part>`.
+
+  - id: nptel-ai-search-methods
+    title: "NPTEL NOC: Artificial Intelligence: Search Methods for Problem Solving (weekly assignments)"
+    author: Deepak Khemani (IIT Madras), NPTEL
+    kind: course
+    url: https://nptel.ac.in/courses/106106126
+    license: CC-BY-NC-SA-4.0
+    license_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+    usage: adapt
+    pinned: "2026-10-11"
+    covers: [search, genetic-algorithms, knowledge-rep, multi-agent]
+    plan: "Batch 2: weekly assignments 2-12 (2019 run, 'Accepted Answers' shown) adapted into search, GA, rule-based-system and game-theory questions; every key re-derived."
+    notes: >-
+      Licence: every nptel.ac.in page footer says "Distributed under Creative Commons
+      Attribution-ShareAlike CC BY - NC - SA" with a by-nc-sa badge (no version given; 4.0 assumed),
+      checked 2026-10-11. Terms of use (onlinecourses.nptel.ac.in/modules/nptel/assets/html/terms.html,
+      the SWAYAM text, effective 21-08-2020) have no clause about AI/LLM tools; they forbid scraping or
+      bulk downloading site content and say course materials are for personal use "unless otherwise
+      expressly stated" (the CC footer is such a statement). nptel.ac.in/robots.txt allows everything.
+      Where the questions live: the course page's Downloads > Assignments tab (data from
+      https://nptel.ac.in/api/downloads/106106126) links one public PDF per week, a screenshot of the
+      portal page after the deadline with the "Accepted Answers":
+      https://archive.nptel.ac.in/content/storage2/courses/downloads_new/106106126/Week_NN_Assignment_NN.pdf
+      (no login). Refs: ai-search-methods/assignment<N>#q<M>.
+
+
+  - id: nptel-intro-llms
+    title: "NPTEL NOC: Introduction to Large Language Models (LLMs) (weekly assignments)"
+    author: Tanmoy Chakraborty (IIT Delhi), Soumen Chakrabarti (IIT Bombay), NPTEL
+    kind: course
+    url: https://nptel.ac.in/courses/106102576
+    license: CC-BY-NC-SA-4.0
+    license_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+    usage: adapt
+    pinned: "2026-10-11"
+    covers: [language-models, transformers, rnn, fine-tuning, alignment, llm-basics, knowledge-rep, nlp-basics, text-representation, ai-ethics]
+    plan: "Batch 2: weekly assignments 1-12 (noc25_cs45, Jan-Apr 2025 run) adapted; keys re-derived and corrected where wrong."
+    notes: >-
+      Licence and terms as for nptel-ai-search-methods (site footer "CC BY - NC - SA", no AI clause in
+      the terms of use; checked 2026-10-11). Questions live in the public Downloads > Assignments tab
+      (https://nptel.ac.in/api/downloads/106102576): one PNG screenshot per week with "Accepted
+      Answers", e.g.
+      https://archive.nptel.ac.in/content/storage2/courses/downloads_new/106102576/noc25_cs45_assignment_Week_1.png
+      (no login). Week 1 Q1 has a wrong official key (fixed). Refs: intro-llms/assignment<N>#q<M>.
+
+
+  - id: nptel-deep-learning-2
+    title: "NPTEL NOC: Deep Learning - Part 2 (weekly assignments)"
+    author: Mitesh M. Khapra (IIT Madras), NPTEL
+    kind: course
+    url: https://nptel.ac.in/courses/106106201
+    license: CC-BY-NC-SA-4.0
+    license_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+    usage: adapt
+    pinned: "2026-10-11"
+    covers: [autoencoders, gans, probabilistic-models]
+    plan: "Batch 2: assignments 6 (VAEs, variational inference) and 8 (GANs) of the 2019 run (noc19_cs18) adapted. Assignments 2 and 7 are unusable (the PDFs lost the question text)."
+    notes: >-
+      Licence and terms as for nptel-ai-search-methods (site footer "CC BY - NC - SA", no AI clause in
+      the terms of use; checked 2026-10-11). Questions live in the public Downloads > Assignments tab
+      (https://nptel.ac.in/api/downloads/106106201) as PDF screenshots with "Accepted Answers", e.g.
+      https://archive.nptel.ac.in/content/storage2/courses/downloads_new/106106201/noc19_cs18-assessmentid-84.pdf
+      (assignment 8; assessment ids 36, 50, 53, 67, 71, 73, 78, 84 = assignments 1-8). No login.
+      Refs: deep-learning-2/assignment<N>#q<M>.
+
+  - id: mit-ocw-6867
+    title: MIT OCW 6.867 Machine Learning (Fall 2006) — exams 2001–2006 and problem sets with solutions
+    author: Tommi Jaakkola, Rohit Singh, Ali Mohammad (MIT OpenCourseWare)
+    kind: exam
+    url: https://ocw.mit.edu/courses/6-867-machine-learning-fall-2006/
+    license: CC-BY-NC-SA-4.0
+    license_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+    usage: adapt
+    pinned: "2026-10-11"
+    covers: [linear-regression, logistic-regression, classification, svm, nonparametric, learning-theory, trees-ensembles, clustering, probabilistic-models, time-series]
+    plan: "Batch 2: exam problems (midterms 2001–2004 and 2006, finals 2001–2004) and problem sets 1–5 turned into auto-graded questions; plots redrawn or given as tables."
+    notes: >-
+      OCW terms (checked 2026-10-11): "Attribution-NonCommercial-ShareAlike 4.0 International (CC
+      BY-NC-SA 4.0)"; the "Permitted Use of AI Training" section allows AI use with attribution and
+      non-commercial use; nothing forbids automated access. Every PDF says "Cite as: Tommi Jaakkola,
+      course materials for 6.867 Machine Learning, Fall 2006. MIT OpenCourseWare". The course page
+      marks no content as excluded from the licence. NonCommercial without ND: allowed under the
+      batch-2 policy (non-commercial repo); questions keep CC BY-NC-SA. Replaces the older cite-only
+      entry `mit-6867` (no question uses it). Refs: `<resource slug>#q<problem>.<part>`, e.g.
+      `midterm_f04soln#q5.3`; source.url = the OCW resource page.
+
+
+  - id: mit-ocw-6438
+    title: MIT OCW 6.438 Algorithms for Inference (Fall 2014) — quizzes 2011–2014
+    author: Devavrat Shah (MIT OpenCourseWare)
+    kind: exam
+    url: https://ocw.mit.edu/courses/6-438-algorithms-for-inference-fall-2014/
+    license: CC-BY-NC-SA-4.0
+    license_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+    usage: adapt
+    pinned: "2026-10-11"
+    covers: [probabilistic-models, time-series]
+    plan: "Batch 2: a few quiz problems on graphical models (d-separation, moralization, Gaussian information matrices, triangulation, Kalman filtering, importance sampling)."
+    notes: >-
+      Same OCW terms as mit-ocw-6867 (CC BY-NC-SA 4.0, checked 2026-10-11; PDF footer "For
+      information about citing these materials or our Terms of Use, visit: http://ocw.mit.edu/terms").
+      The quizzes are published without solutions: every key was worked out by hand and checked by
+      brute force (d-separation, chordality, exact enumeration). Refs: `<resource slug>#q<problem><part>`.
+
+
+  - id: mit-ocw-18657
+    title: MIT OCW 18.657 Mathematics of Machine Learning (Fall 2015) — problem sets with solutions
+    author: Philippe Rigollet (MIT OpenCourseWare)
+    kind: course
+    url: https://ocw.mit.edu/courses/18-657-mathematics-of-machine-learning-fall-2015/
+    license: CC-BY-NC-SA-4.0
+    license_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+    usage: adapt
+    pinned: "2026-10-11"
+    covers: [learning-theory, nonparametric, classification, optimization]
+    plan: "Batch 2: VC-dimension, kernel and discriminant-analysis exercises from problem sets 1 and 3."
+    notes: >-
+      Same OCW terms as mit-ocw-6867 (CC BY-NC-SA 4.0, checked 2026-10-11). Refs:
+      `<resource slug>#q<problem>.<part>`, e.g. `assignment-1#q2.1`.
+
+
+  - id: mit-ocw-9520
+    title: MIT OCW 9.520 Statistical Learning Theory and Applications (Spring 2003) — problem sets
+    author: Tomaso Poggio, Sayan Mukherjee, Ryan Rifkin, Alex Rakhlin (MIT OpenCourseWare)
+    kind: course
+    url: https://ocw.mit.edu/courses/9-520-statistical-learning-theory-and-applications-spring-2003/
+    license: CC-BY-NC-SA-4.0
+    license_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+    usage: adapt
+    pinned: "2026-10-11"
+    covers: [nonparametric, learning-theory, svm]
+    plan: "Batch 2: RBF interpolation, VC-dimension and SVM optimality-condition exercises (no published solutions; keys derived and checked)."
+    notes: >-
+      Same OCW terms as mit-ocw-6867 (CC BY-NC-SA 4.0, checked 2026-10-11). The Spring 2006 offering
+      hosts byte-identical problem-set PDFs. No solutions are published; keys were derived and
+      verified with a script. Refs: `<resource slug>#q<problem>.<part>`, e.g. `second_set#q2.1`.
+
+
+  - id: mit-ocw-15062
+    title: MIT OCW 15.062 Data Mining (Spring 2003) — midterm with solutions
+    author: Nitin Patel (MIT OpenCourseWare)
+    kind: exam
+    url: https://ocw.mit.edu/courses/15-062-data-mining-spring-2003/
+    license: CC-BY-NC-SA-4.0
+    license_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+    usage: adapt
+    pinned: "2026-10-11"
+    covers: [nonparametric, logistic-regression, classification]
+    plan: "Batch 2: midterm 2003 problems (k-NN validation leak, logistic-regression odds, discriminant priors, naive Bayes with missing inputs)."
+    notes: >-
+      Same OCW terms as mit-ocw-6867 (CC BY-NC-SA 4.0, checked 2026-10-11). The published solution to
+      Problem 2 has a typo ("21/300"); the correct value is 32/300. Refs: `midterm2003#q<problem>.<part>`.
+
+  - id: dl-interviews
+    title: "Deep Learning Interviews: Hundreds of fully solved job interview questions"
+    author: Shlomo Kashani, Amir Ivry
+    kind: book
+    url: https://arxiv.org/abs/2201.00650v2
+    license: CC-BY-4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    usage: adapt
+    pinned: 2201.00650v2
+    covers: [math, ml, dl, information-theory]
+    plan: "v0.3: solved problems turned into auto-graded questions (arXiv v2 under its CC BY 4.0 licence)."
+    notes: >-
+      arXiv lists version 2 (2201.00650v2) under CC BY 4.0. The book's own copyright page says "ALL
+      RIGHTS RESERVED" and "only for personal use" (no amending, distributing, quoting or
+      paraphrasing without consent), and the authors' GitHub README (BoltzmannEntropy/interviews.ai)
+      also says personal use only. On 2026-10-11 the owner chose to rely on the arXiv licence for
+      this non-commercial study repository, with attribution (authors, title, arXiv v2 link and
+      licence on every adapted question). Only the arXiv v2 PDF is used — no other copy. Questions
+      are adapted (reworded, keys re-derived and checked; known errors fixed) and can be removed
+      if the authors object.
+
+  # ------------------------------------------------------------------ reference only
+  - id: deep-ml
+    title: Deep-ML problems (Open-Deep-ML/DML-OpenProblem)
+    kind: puzzles
+    url: https://www.deep-ml.com/problems
+    repo: https://github.com/Open-Deep-ML/DML-OpenProblem
+    license: proprietary
+    license_url: https://github.com/Open-Deep-ML/DML-OpenProblem/blob/04708b485a051316c25b91e4cb9a2ada0ccf7fbf/LICENSE
+    usage: reference
+    covers: [linear-algebra, ml, dl]
+    plan: "Not used."
+    notes: >-
+      "Educational Use Only License": non-commercial and non-transferable, so not compatible with
+      CC BY-SA. Its §5 also forbids using the work as training data for ML models (we don't train,
+      so that clause alone would not stop us). Checked 2026-10-11.
+
+  - id: cs189-exams
+    title: UC Berkeley CS 189/289A — past midterms and finals (with solutions)
+    author: Jonathan Shewchuk
+    kind: exam
+    url: https://people.eecs.berkeley.edu/~jrs/189/
+    license: proprietary
+    usage: reference
+    covers: [ml, math, dl]
+    notes: MCQ-heavy (multiple-answer) exams 2013–2025. Best model of real exam style.
+
+  - id: cs188-exams
+    title: UC Berkeley CS 188 — Introduction to AI past exams
+    kind: exam
+    url: https://ai.berkeley.edu/exams.html
+    license: proprietary
+    usage: reference
+    covers: [search, probabilistic-models, rl]
+
+  - id: cs230-exams
+    title: Stanford CS230 Deep Learning — practice midterms
+    kind: exam
+    url: https://cs230.stanford.edu/
+    license: proprietary
+    usage: reference
+    covers: [dl]
+    notes: Fall 2019 midterm with solutions at https://cs230.stanford.edu/section/6/Practice_2_Sol.pdf
+
+  - id: cs221-exams
+    title: Stanford CS221 Artificial Intelligence — past exams (2013–2016, with solutions)
+    kind: exam
+    url: https://web.stanford.edu/class/archive/cs/cs221/cs221.1186/index.html
+    license: proprietary
+    usage: reference
+    covers: [search, rl, probabilistic-models]
+
+  - id: udlbook
+    title: Understanding Deep Learning
+    author: Simon J. D. Prince
+    kind: book
+    url: https://udlbook.github.io/udlbook/
+    license: CC-BY-NC-ND-4.0
+    usage: reference
+    covers: [dl, gen, transformers]
+    notes: End-of-chapter problems; NoDerivatives — cite only.
+
+  - id: fastbook
+    title: "Deep Learning for Coders with fastai and PyTorch — chapter questionnaires"
+    author: Jeremy Howard, Sylvain Gugger
+    kind: book
+    url: https://github.com/fastai/fastbook
+    license: proprietary
+    usage: reference
+    covers: [dl, practice]
+    notes: Prose is not licensed for redistribution (code is GPL-3.0). Use for self-study only.
+
+  - id: ml-q-and-ai
+    title: Machine Learning Q and AI
+    author: Sebastian Raschka
+    kind: book
+    url: https://sebastianraschka.com/books/ml-q-and-ai/
+    license: proprietary
+    usage: reference
+    covers: [dl, llm, ml]
+    notes: Free to read online; 30 Q&A chapters with exercises.

@@ -1,5 +1,8 @@
 "use client";
 
+import { LessonMarkdown } from "./lesson-markdown";
+import { SourceNotice } from "./source-notice";
+
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { components } from "@/lib/api-schema";
@@ -122,13 +125,20 @@ export function PracticePanel({ session, messages, locale }: { session: Practice
       <progress className="practice-progress" aria-label={messages.practiceCount} value={completed} max={session.total} />
       {session.is_test && <p className="text-xs text-muted-foreground">{messages.testPractice}</p>}
       {session.source === "public_course" && <div className="grid gap-2"><span className="mode-pill w-fit">{messages.publicCoursePractice}</span><p className="text-xs leading-6 text-muted-foreground">{messages.publicPracticeNote}</p></div>}
+      {question?.origin && <details className="rounded-xl border border-border p-3 text-xs leading-6">
+        <summary className="cursor-pointer">
+          <span>{messages.englishOriginal}</span> · {question.origin.license} · {messages.upstreamAiChecked}
+        </summary>
+        <div className="mt-3"><SourceNotice origin={question.origin} messages={messages} /></div>
+      </details>}
       {question && (
         <form className="grid gap-5" onSubmit={submit}>
           <div className="question-body enter" key={question.id}>
             <p className="mb-3 text-xs text-muted-foreground">
               {messages.questionNumber} {Math.min(completed + 1, session.total)} / {session.total} · {messages[question.difficulty]}
             </p>
-            <h2 ref={heading} tabIndex={-1} className="question-title">{question.prompt}</h2>
+            <h2 ref={heading} tabIndex={-1} className="question-title">{session.source === "open_bank" ? <span className="sr-only">{messages.questionNumber}</span> : question.prompt}</h2>
+            {session.source === "open_bank" && <LessonMarkdown content={question.prompt} />}
             {question.kind === "mcq" ? (
               <fieldset className="mt-6 grid gap-3" disabled={pending}>
                 <legend className="sr-only">{messages.yourAnswer}</legend>
@@ -137,7 +147,7 @@ export function PracticePanel({ session, messages, locale }: { session: Practice
                     <input type="radio" checked={answer === option.id} onChange={() => setAnswer(option.id)}
                       name="answer" value={option.id} />
                     <span className="option-letter" aria-hidden="true">{String.fromCharCode(65 + index)}</span>
-                    <span>{option.text}</span>
+                    {session.source === "open_bank" ? <LessonMarkdown content={option.text} /> : <span>{option.text}</span>}
                   </label>
                 ))}
               </fieldset>
@@ -165,7 +175,7 @@ export function PracticePanel({ session, messages, locale }: { session: Practice
           {error && <p role="alert" className="text-sm text-primary">
             {error === "submit" ? messages.submitRetryNote : messages.practiceUnavailable}
           </p>}
-          <div className="practice-controls">
+          <div className={session.source === "open_bank" ? "practice-controls open-question-controls" : "practice-controls"}>
             <div className="flex flex-wrap items-center gap-3">
               <Button type="submit" variant="default" disabled={pending || !answer.trim()}>
                 {pending ? messages.savingAnswer : error === "submit" ? messages.retrySubmit

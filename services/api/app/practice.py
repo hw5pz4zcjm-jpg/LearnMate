@@ -12,14 +12,17 @@ from app.course import Evidence, exact_evidence
 from app.curriculum import CURRENT_CURRICULUM, get_module, registered_catalog
 from app.identity import CurrentUser, Database, require_role, verify_origin
 from app.model_gateway import ModelGateway, ModelMode
+from app.open_bank import OpenQuestion, stored_open_bank
 from app.practice_fixtures import FIXTURES, TEST_VERSION
 from app.practice_graph import Action, Verdict, practice_graph
 from app.public_bank import PublicBank, PublicQuestion, source_evidence
 from app.question_bank import (
     Locale,
+    LocalizedContent,
     LocalizedText,
     PracticeQuestion,
     Question,
+    QuestionOrigin,
     Slug,
     StudentQuestion,
     Topic,
@@ -33,9 +36,10 @@ class StartPractice(BaseModel):
     topic: Topic
     locale: Locale = "zh"
     use_test: bool = False
-    source: Literal["auto", "public_course", "test", "reviewed"] = "auto"
+    source: Literal["auto", "public_course", "open_bank", "test", "reviewed"] = "auto"
     module_id: Slug | None = None
     curriculum_version: Slug | None = None
+    skill: Slug | None = None
     kind: Literal["mcq", "short_answer"] | None = None
 
 
@@ -43,7 +47,7 @@ class PracticeSession(BaseModel):
     id: UUID
     topic: Topic
     version: str
-    source: Literal["reviewed", "public_course", "test"] = "reviewed"
+    source: Literal["reviewed", "public_course", "open_bank", "test"] = "reviewed"
     is_test: bool
     mode: ModelMode
     hints: int
@@ -52,7 +56,7 @@ class PracticeSession(BaseModel):
     total: int = 0
     question: StudentQuestion | None
     hint_evidence: list[Evidence] = []
-    hint_text: LocalizedText | None = None
+    hint_text: LocalizedContent | LocalizedText | None = None
     module_id: str | None = None
     curriculum_version: str | None = None
     module_title: LocalizedText | None = None
@@ -64,7 +68,7 @@ class HintRequest(BaseModel):
 
 
 class PracticeHint(BaseModel):
-    text: LocalizedText | None = None
+    text: LocalizedContent | LocalizedText | None = None
     hints: int
     evidence: list[Evidence]
 
@@ -78,13 +82,14 @@ class SubmitAnswer(BaseModel):
 
 
 class AttemptResult(Verdict):
-    source: Literal["reviewed", "public_course", "test"] = "reviewed"
+    source: Literal["reviewed", "public_course", "open_bank", "test"] = "reviewed"
     id: UUID
     question_id: str
     is_test: bool
     hints: int
     next_question: StudentQuestion | None
-    question_prompt: LocalizedText | None = None
+    origin: QuestionOrigin | None = None
+    question_prompt: LocalizedContent | LocalizedText | None = None
     submitted_option: LocalizedText | None = None
 
 
@@ -100,6 +105,8 @@ class HistoryItem(BaseModel):
 
 
 def bank_questions(db: Database, version: str, topic: Topic, kind: str | None = None) -> list[PracticeQuestion]:
+    if version.startswith("open-"):
+        return [q for q in stored_open_bank(db, version).questions if q.topic == topic and (kind is None or q.kind == kind)]
     if version.startswith("public-"):
         payload = db.scalar(text("SELECT payload FROM public_question_banks WHERE version = :version"), {"version": version})
         if payload is None:
@@ -123,11 +130,18 @@ def session_questions(db: Database, row) -> list[PracticeQuestion]:
     return [lookup[qid] for qid in ids if qid in lookup]
 
 
-def practice_source(version: str) -> Literal["reviewed", "public_course", "test"]:
-    return "test" if version == TEST_VERSION else "public_course" if version.startswith("public-") else "reviewed"
+def practice_source(version: str) -> Literal["reviewed", "public_course", "open_bank", "test"]:
+    return "test" if version == TEST_VERSION else "open_bank" if version.startswith("open-") else "public_course" if version.startswith("public-") else "reviewed"
 
 
 def question_evidence(db: Database, question: PracticeQuestion, locale: Locale) -> list[Evidence]:
+    if isinstance(question, OpenQuestion):
+        import re
+        from hashlib import sha256
+        match = re.search(r"#L(\d+)-L(\d+)$", question.origin.snapshot_url)
+        return [Evidence(id=sha256(question.origin.snapshot_url.encode()).hexdigest()[:24],
+            title=question.origin.source_id, heading=question.skill_title, body=question.explanation.en,
+            source_url=question.origin.snapshot_url, line_start=int(match[1]), line_end=int(match[2]), locale="en")]
     if isinstance(question, PublicQuestion) and question.source_kind == "upstream_quiz":
         return source_evidence(question, locale)
     evidence_id = question.evidence_ids.get(locale) or question.evidence_id
@@ -136,6 +150,8 @@ def question_evidence(db: Database, question: PracticeQuestion, locale: Locale) 
 
 
 def question_hint_evidence(db: Database, question: PracticeQuestion, locale: Locale) -> list[Evidence]:
+    if isinstance(question, OpenQuestion):
+        return []  # Source explanations contain the key; never leak them in a hint.
     if isinstance(question, PublicQuestion) and question.source_kind == "upstream_quiz":
         return []  # Upstream quiz excerpts contain the answer; do not expose them as hints.
     return question_evidence(db, question, locale)[:1]
@@ -195,8 +211,17 @@ def start_practice(payload: StartPractice, db: Database, user: CurrentUser, requ
         if module.topic != payload.topic:
             raise HTTPException(422, "Module does not belong to this topic")
         curriculum_version = catalog.version
-    kind = payload.kind or ("mcq" if module else None)
+    if payload.skill and payload.source != "open_bank":
+        raise HTTPException(422, "A skill requires open-bank practice")
+    if payload.source == "open_bank" and (not payload.skill or payload.kind not in (None, "mcq") or use_test):
+        raise HTTPException(422, "Choose one open-bank skill and multiple-choice practice")
+    kind = payload.kind or ("mcq" if module or payload.source == "open_bank" else None)
     version = catalog.question_bank_version if module else None
+    if payload.source == "open_bank":
+        try:
+            version = stored_open_bank(db).version
+        except ValueError as exc:
+            raise HTTPException(503, "Open question bank is unavailable") from exc
     if not module and not use_test and payload.source in ("auto", "reviewed"):
         version = db.scalar(text("""
             SELECT b.version FROM question_banks b JOIN questions q ON q.version = b.version
@@ -213,6 +238,8 @@ def start_practice(payload: StartPractice, db: Database, user: CurrentUser, requ
     questions = bank_questions(db, version, payload.topic, kind)
     if module:
         questions = [q for q in questions if q.id in module.question_ids]
+    if payload.source == "open_bank":
+        questions = [q for q in questions if q.skill == payload.skill]
     if not questions:
         raise HTTPException(404, "No questions are available for this activity")
     row = db.execute(text("""
@@ -220,20 +247,24 @@ def start_practice(payload: StartPractice, db: Database, user: CurrentUser, requ
         WHERE user_id = :user AND topic = :topic AND bank_version = :version AND question_id IS NOT NULL
           AND kind IS NOT DISTINCT FROM :kind AND source_session_id IS NULL
           AND module_id IS NOT DISTINCT FROM :module AND curriculum_version IS NOT DISTINCT FROM :curriculum
+          AND open_skill IS NOT DISTINCT FROM :skill
         ORDER BY updated_at DESC LIMIT 1
-    """), {"user": user.id, "topic": payload.topic, "version": version, "kind": kind, "module": payload.module_id, "curriculum": curriculum_version}).mappings().first()
+    """), {"user": user.id, "topic": payload.topic, "version": version, "kind": kind, "module": payload.module_id, "curriculum": curriculum_version, "skill": payload.skill}).mappings().first()
     if row is None:
+        if payload.source == "open_bank":
+            done = set(db.scalars(text("SELECT a.question_id FROM attempts a JOIN learning_sessions s ON s.id=a.session_id WHERE s.user_id=:user"), {"user": user.id}))
+            questions = sorted(questions, key=lambda q: (q.id in done, q.id))[:10]
         first = next((item for item in questions if item.difficulty == "standard"), questions[0])
         row = db.execute(text("""
             INSERT INTO learning_sessions
-                (id, user_id, topic, bank_version, locale, question_id, kind, module_id, curriculum_version, question_ids)
-            VALUES (:id, :user, :topic, :version, :locale, :question, :kind, :module, :curriculum, CAST(:ids AS jsonb))
+                (id, user_id, topic, bank_version, locale, question_id, kind, module_id, curriculum_version, question_ids, open_skill)
+            VALUES (:id, :user, :topic, :version, :locale, :question, :kind, :module, :curriculum, CAST(:ids AS jsonb), :skill)
             RETURNING *
         """), {"id": uuid4(), "user": user.id, "topic": payload.topic, "version": version,
                "locale": payload.locale, "question": first.id, "kind": kind,
                "module": payload.module_id, "curriculum": curriculum_version,
-               "ids": json.dumps([q.id for q in questions]) if module else None}).mappings().one()
-    result = view_session(db, row, questions, settings, payload.locale)
+               "ids": json.dumps([q.id for q in questions]) if module or payload.source == "open_bank" else None, "skill": payload.skill}).mappings().one()
+    result = view_session(db, row, session_questions(db, row), settings, payload.locale)
     db.commit()
     return result
 
@@ -335,7 +366,7 @@ def attempt(payload: SubmitAnswer, db: Database, user: CurrentUser, request: Req
                                {"id": payload.session_id}))
     following = next_question(questions, question, attempted | {question.id}, verdict.next_action)
     result = AttemptResult(
-        **verdict.model_dump(), source=practice_source(version), id=uuid4(), question_id=question.id, is_test=is_test, hints=row["hints"],
+        **verdict.model_dump(), origin=question.origin.model_dump() if isinstance(question, OpenQuestion) else None, source=practice_source(version), id=uuid4(), question_id=question.id, is_test=is_test, hints=row["hints"],
         next_question=student_question(following, version, locale, order_seed=str(payload.session_id)) if following else None,
         question_prompt=question.prompt,
         submitted_option=next((option.text for option in question.options if option.id == payload.answer), None),
