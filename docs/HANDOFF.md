@@ -169,3 +169,5 @@ OpenSpec已同步 modular-curriculum 并归档至 openspec/changes/archive/2026-
 下一步优先真实教师复核新旧题库及讲义、补充误区人工标签、真实学生试用；不要将规则匹配称为LLM精准诊断或宣称100%知识正确。原CH-02仍6/8等待真实审核，后续从本节恢复，避免重复全量验证。归档及Git提交记录在本节后续。
 
 补充核查：核心课程的句对/GLUE/数据划分/padding增加知识子项约束，不能仅因同大类推荐无关任务；新增失败/通过测试。英文长题来源说明默认折叠，题面显示英文与AI检查标签，操作按钮不再吸底覆盖正文；浏览器新增不遮挡断言。
+
+本轮已验证实现提交：6f6573c（public knowledge bank and mistake-based new-question practice）。OpenSpec已归档2026-11-25-ch-03-open-bank-remediation，16项主规格严格校验通过。Git暂存的当前题库、原始题目记录和许可文件哈希已核对。最终Web两项推荐/数学场景及不遮挡断言通过，ESLint和生产构建通过。
