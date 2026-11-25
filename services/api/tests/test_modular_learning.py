@@ -67,6 +67,7 @@ def test_module_quiz_stays_scoped_and_subset_does_not_replace_full_score(learnin
         report = client.get("/api/sessions/" + state["id"] + "/summary").json()
         assert report["module_id"] == "token-vocabulary" and "/modules/token-vocabulary" in report["learning_url"]
         assert all("/modules/token-vocabulary" in item["learning_url"] for item in report["items"])
+        knowledge_before = client.get("/api/students/me/knowledge").json()["states"]
         retry = post(client, "/api/sessions/" + state["id"] + "/retry").json()
         assert retry["module_id"] == state["module_id"] and retry["total"] == 1
         question = retry["question"]
@@ -74,6 +75,10 @@ def test_module_quiz_stays_scoped_and_subset_does_not_replace_full_score(learnin
             question = submit(client, retry["id"], question["id"], keys[question["id"]]).json()["next_question"]
         after = client.get(path).json()["progress"]
         assert after["assessment_score"] == 66.7 and not after["passed"]
+        knowledge_after = client.get("/api/students/me/knowledge").json()["states"]
+        assert knowledge_after[0]["independent_count"] == knowledge_before[0]["independent_count"]
+        assert knowledge_after[0]["mastery"] == knowledge_before[0]["mastery"]
+        assert knowledge_after[0]["repeat_count"] == knowledge_before[0]["repeat_count"] + 1
         assert after["reading_done"]
         assert post(client, "/api/sessions", topic="evaluation", kind="mcq",
                     module_id="token-vocabulary").status_code == 422

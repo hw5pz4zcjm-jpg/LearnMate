@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     model_url: str = ""
     model_name: str = ""
     model_key: SecretStr | None = None
+    personalization_model_url: str = ""
+    personalization_model_name: str = ""
+    personalization_model_revision: str = ""
 
 
     @property

@@ -171,3 +171,21 @@ OpenSpec已同步 modular-curriculum 并归档至 openspec/changes/archive/2026-
 补充核查：核心课程的句对/GLUE/数据划分/padding增加知识子项约束，不能仅因同大类推荐无关任务；新增失败/通过测试。英文长题来源说明默认折叠，题面显示英文与AI检查标签，操作按钮不再吸底覆盖正文；浏览器新增不遮挡断言。
 
 本轮已验证实现提交：6f6573c（public knowledge bank and mistake-based new-question practice）。OpenSpec已归档2026-11-25-ch-03-open-bank-remediation，16项主规格严格校验通过。Git暂存的当前题库、原始题目记录和许可文件哈希已核对。最终Web两项推荐/数学场景及不遮挡断言通过，ESLint和生产构建通过。
+
+## 2026-11-25 个性化Agent与4B升级（当前续工入口）
+
+本轮 ch-03-personalized-agent 的5项任务已完成。新增迁移0015、app/knowledge.py、personalized_context.py、personalized_graph.py、personalized_routes.py及双语学习画像/报告计划。BKT分skill保存独立、提示和重复题证据；首次启动回填144条观察，随后回填0条。历史按时间重放，参数未拟合，不代表真实学生掌握真值。原作答、成绩和题库不改写。
+
+学生进入 http://127.0.0.1:3100/learning-profile 保存目标、分钟预算和英文偏好。完成模块/普通练习后，在报告「个性化下一步」选题、填写可选自述并生成计划。真实四节点LangGraph读取个人证据、受限检索课程和至多5个固定候选、调用本地模型、验证并保存；展示基础/同类/提高/回学/澄清、理由、可能误区、个人快照、出处和模型轨迹。执行进入指定单题或真实课程；刷新不推理、重复执行恢复、已答/已占用返回409，单题不替代完整模块分数。
+
+用户核查安全拦截并明确要求继续后，固定模型及两个CUDA包逐一通过SHA-256，未修改安全软件配置或放行规则。免费本地Qwen3-4B-Instruct-2507 Q4_K_M revision a06e946bb6b655725eafa393f4a9745d460374c9 已在8086运行，GPU显存约3119 MiB。启动命令为 pwsh -NoProfile -File scripts/Start-LearnMate.ps1 -PersonalizedModel -SkipInstall。API8000与Web3100正常；旧0.5B/8085已停止，旧权重保留备用。下载与运行方法见README、datasets/personalization-model.json和PERSONALIZATION_NOTES。
+
+实际4B首次计划因advance没有题号进入明确规则降级，已先失败/通过修复输出schema为必填候选，并强调当前作答事实优先于历史概率。最终真实计划 b8cf82db-1d79-47f3-a663-fb7f3245215a 为local_model，模型learnmate-personalizer，similar目标hf-c2-q9已执行；完整本地证据.cache/live-4b-learning-plan.json，截图.cache/personalized-plan-mobile.png。这证明真实推理与执行链路，不是教学准确率。浏览器固定答案操作污染了本地演示账户历史，不能拿这些记录作真实学生实验。
+
+验证：本轮完整pytest53/53；最终模型schema/提示修改后定向知识、模型、计划数据库测试9/9，Ruff通过。完整Playwright16/16，最终4B修复后个性化场景再定向1/1通过，含390像素无溢出及单题不覆盖原0分。ESLint和生产构建通过。只读审查三项P2（历史回填顺序、缓存缺少活动/知识快照、分配与执行锁不一致）均通过失败/通过回归修复；实际并发数据库测试验证409防重复分配。
+
+只清理本项目npm缓存585551338字节及已解压CUDA压缩包/下载探针751832172字节，合计1337383510字节。未删除运行库、模型、学习数据及旧备份；D盘当次余72.34 GiB。新数据库备份backups/learnmate-20261125-164458-b7ad2b6c.dump为2226115字节，PGDMP头检查通过；本轮没有重复整库恢复演练。
+
+后续优先：真实教师复核题库/讲义；以独立学生记录校准知识/难度参数；用独立人工标注测试诊断与动作质量。当前1144道知识题、10模块保持原范围，1101道扩展题仅上游AI检查，CH-02仍6/8等待真实人审。不要将候选词项检索称为语义重排，不宣称LLM每次一定给出准确教学建议。API最多两次本地推理，失败显示规则降级，无付费调用或公开部署。
+
+恢复先看本节、最新git log和openspec list，不重复读取全套文档或重跑未受影响测试。已完成本轮工程切片，后续内容审核及真实教学效果需要真实证据。提交和归档记录在本节后续补充。

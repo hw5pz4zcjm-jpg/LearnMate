@@ -39,6 +39,7 @@ def engine(settings):
         session.execute(text("DELETE FROM learning_sessions WHERE user_id = ANY(:users)"), {"users": users})
         session.execute(text("DELETE FROM module_readings WHERE user_id = ANY(:users)"), {"users": users})
         session.execute(text("DELETE FROM mastery_states WHERE user_id = ANY(:users)"), {"users": users})
+        session.execute(text("DELETE FROM knowledge_states WHERE user_id = ANY(:users)"), {"users": users})
         session.merge(MasteryState(user_id=DEMO_ACCOUNTS["student-a"][0], concept_id="tokenize", score=30))
         session.merge(MasteryState(user_id=DEMO_ACCOUNTS["student-b"][0], concept_id="evaluation", score=90))
     yield engine
@@ -57,4 +58,8 @@ def practice_settings(settings, engine):
         db.execute(text("DELETE FROM learning_sessions WHERE user_id = ANY(:users)"), {
             "users": [DEMO_ACCOUNTS["student-a"][0], DEMO_ACCOUNTS["student-b"][0]],
         })
+    with Session(engine) as db, db.begin():
+        assert engine.url.database == "learnmate_test"
+        db.execute(text("DELETE FROM knowledge_states WHERE user_id = ANY(:users)"), {"users": [DEMO_ACCOUNTS["student-a"][0], DEMO_ACCOUNTS["student-b"][0]]})
+        db.execute(text("DELETE FROM learner_preferences WHERE user_id = ANY(:users)"), {"users": [DEMO_ACCOUNTS["student-a"][0], DEMO_ACCOUNTS["student-b"][0]]})
     return settings.model_copy(update={"test_practice_enabled": True})

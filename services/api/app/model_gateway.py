@@ -40,7 +40,7 @@ class ModelGateway:
         }, False
 
     def json_completion[T: BaseModel](
-        self, messages: list[dict[str, str]], schema: type[T], limit: int, *, validate=lambda _result: True,
+        self, messages: list[dict[str, str]], schema: type[T], limit: int, *, validate=lambda _result: True, timeout: float = 8,
     ) -> T | None:
         connection = self.connection()
         if not connection:
@@ -58,7 +58,7 @@ class ModelGateway:
         for _ in range(2):
             try:
                 response = httpx.post(url, json={"model": self.settings.model_name, "messages": messages, **options},
-                                      headers=headers, timeout=8, follow_redirects=False)
+                                      headers=headers, timeout=timeout, follow_redirects=False)
                 response.raise_for_status()
                 body = response.json()
                 content = body["message"]["content"] if ollama else body["choices"][0]["message"]["content"]

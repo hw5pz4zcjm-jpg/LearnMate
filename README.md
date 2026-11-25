@@ -105,6 +105,16 @@ pwsh -NoProfile -File ./scripts/Start-LearnMate.ps1
 
 该命令安装锁定依赖、初始化数据库与公开资料，并在 http://127.0.0.1:3100 打开本地服务。已经安装依赖时可加 `-SkipInstall`。加 `-LocalModel` 会在项目缓存下载或复用已校验的 CPU 模型和推理服务（合计约 517 MB 下载）。
 
+当前机器推荐使用已验证的免费本地 4B 配置：
+
+```powershell
+pwsh -NoProfile -File ./scripts/Start-LearnMate.ps1 -PersonalizedModel -SkipInstall
+```
+
+该配置使用 RTX 3050 上的 Qwen3-4B-Instruct-2507 Q4_K_M，模型端口为 8086，实测显存约 3.1 GiB。首次安装需要约 3.25 GB 下载及解压空间，全部文件放在 D 盘项目缓存；固定来源与 SHA-256 见 `datasets/personalization-model.json` 和启动脚本。模型成功启用后停止本项目旧 8085 服务，旧权重仍保留供备用。普通启动不隐式下载 4B 模型；GPU 空间不足会报错，不会自动改用付费 API。
+
+学生从侧栏「我的学习画像」保存目标、时间和英文题偏好。完成检测后，在报告「个性化下一步」选择一道题，可填写当时的想法，再生成计划。LangGraph 读取个人证据、检索候选与课程出处、调用本地模型、校验并保存结果；可执行同类题、基础练习、提高难度或回学课程，也可能先询问原因。刷新只读取保存记录。模型无效时明确显示「规则降级」，不算成功 AI 推理。单题计划不覆盖原模块成绩。具体方法与限制见 `docs/PERSONALIZATION_NOTES.md`。
+
 学生演示路径为「学生 A → 主题 → 学习模块 → 讲解与例题 → 对照原文 → 标记已读 → 模块检测 → 报告与回学」。教师路径为「教师 → 模型对照实验」，选择六类小样本、A/B/C 和本地模型后运行，结果页可导出。学习测试题与审核题库各自独立。
 
 ```powershell

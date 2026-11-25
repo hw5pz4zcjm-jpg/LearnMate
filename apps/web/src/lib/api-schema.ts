@@ -380,6 +380,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/students/me/knowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Knowledge Profile */
+        get: operations["knowledge_profile_api_students_me_knowledge_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/students/me/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save Preferences */
+        post: operations["save_preferences_api_students_me_preferences_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/learning-plans/{plan_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Plan */
+        get: operations["read_plan_api_learning_plans__plan_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}/learning-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Latest Plan */
+        get: operations["latest_plan_api_sessions__session_id__learning_plan_get"];
+        put?: never;
+        /** Generate Plan */
+        post: operations["generate_plan_api_sessions__session_id__learning_plan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/learning-plans/{plan_id}/execute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Execute Plan */
+        post: operations["execute_plan_api_learning_plans__plan_id__execute_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/open-bank": {
         parameters: {
             query?: never;
@@ -637,6 +723,36 @@ export interface components {
             question_prompt?: components["schemas"]["LocalizedContent"] | components["schemas"]["LocalizedText"] | null;
             submitted_option?: components["schemas"]["LocalizedText"] | null;
         };
+        /** Candidate */
+        Candidate: {
+            /** Id */
+            id: string;
+            /** Version */
+            version: string;
+            /**
+             * Topic
+             * @enum {string}
+             */
+            topic: "preprocessing" | "classification" | "evaluation";
+            /**
+             * Difficulty
+             * @enum {string}
+             */
+            difficulty: "foundation" | "standard" | "advanced";
+            /** Prompt */
+            prompt: string;
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "en" | "bilingual";
+            /**
+             * Kind
+             * @default mcq
+             * @enum {string}
+             */
+            kind: "mcq" | "short_answer";
+        };
         /** ConceptSummary */
         ConceptSummary: {
             /** Concept Id */
@@ -746,6 +862,13 @@ export interface components {
             /** Locale */
             locale: string;
         };
+        /** Execution */
+        Execution: {
+            /** Url */
+            url: string | null;
+            /** Session Id */
+            session_id?: string | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -833,6 +956,69 @@ export interface components {
             status: "indexed";
             /** Evidence Count */
             evidence_count: number;
+        };
+        /** KnowledgeProfile */
+        KnowledgeProfile: {
+            /** States */
+            states: components["schemas"]["KnowledgeState"][];
+            preferences: components["schemas"]["Preferences"];
+            /**
+             * Parameter Version
+             * @default bkt-assumptions-v1
+             */
+            parameter_version: string;
+            /**
+             * Calibrated
+             * @default false
+             */
+            calibrated: boolean;
+        };
+        /** KnowledgeState */
+        KnowledgeState: {
+            /** Skill */
+            skill: string;
+            /**
+             * Mastery
+             * @default 0.2
+             */
+            mastery: number;
+            /**
+             * Practice Count
+             * @default 0
+             */
+            practice_count: number;
+            /**
+             * Independent Count
+             * @default 0
+             */
+            independent_count: number;
+            /**
+             * Independent Correct
+             * @default 0
+             */
+            independent_correct: number;
+            /**
+             * Assisted Count
+             * @default 0
+             */
+            assisted_count: number;
+            /**
+             * Repeat Count
+             * @default 0
+             */
+            repeat_count: number;
+            /** Last Seen */
+            last_seen?: string | null;
+            /**
+             * Parameter Version
+             * @default bkt-assumptions-v1
+             */
+            parameter_version: string;
+            /**
+             * Calibrated
+             * @default false
+             */
+            calibrated: boolean;
         };
         /** LearningOverview */
         LearningOverview: {
@@ -1100,6 +1286,51 @@ export interface components {
             /** Items */
             items: components["schemas"]["Evidence"][];
         };
+        /** PlanRequest */
+        PlanRequest: {
+            /** Question Id */
+            question_id: string;
+            /**
+             * Student Reason
+             * @default
+             */
+            student_reason: string;
+            /**
+             * Locale
+             * @default zh
+             * @enum {string}
+             */
+            locale: "en" | "zh";
+            /**
+             * Retry Model
+             * @default false
+             */
+            retry_model: boolean;
+        };
+        /** PlanRun */
+        PlanRun: {
+            context: components["schemas"]["StudentContext"];
+            retrieval: components["schemas"]["Retrieval"];
+            decision: components["schemas"]["TeachingDecision"];
+            /**
+             * Decision Source
+             * @enum {string}
+             */
+            decision_source: "local_model" | "rule_fallback";
+            /** Degraded */
+            degraded: boolean;
+            /**
+             * Model Mode
+             * @enum {string}
+             */
+            model_mode: "DEMO" | "LOCAL" | "API";
+            /** Model Name */
+            model_name: string;
+            /** Model Revision */
+            model_revision: string;
+            /** Trace */
+            trace: string[];
+        };
         /** PracticeHint */
         PracticeHint: {
             /** Text */
@@ -1178,6 +1409,25 @@ export interface components {
             /** Curriculum Version */
             curriculum_version?: string | null;
             module_title?: components["schemas"]["LocalizedText"] | null;
+        };
+        /** Preferences */
+        Preferences: {
+            /**
+             * Goal
+             * @default understand
+             * @enum {string}
+             */
+            goal: "understand" | "exam_review" | "practice";
+            /**
+             * Minutes
+             * @default 15
+             */
+            minutes: number;
+            /**
+             * Allow English
+             * @default true
+             */
+            allow_english: boolean;
         };
         /** Progress */
         Progress: {
@@ -1335,6 +1585,17 @@ export interface components {
              * @default
              */
             note: string;
+        };
+        /** Retrieval */
+        Retrieval: {
+            /** Candidates */
+            candidates: components["schemas"]["Candidate"][];
+            /** Evidence */
+            evidence: components["schemas"]["Evidence"][];
+            /** Lesson Url */
+            lesson_url?: string | null;
+            /** Foundation Url */
+            foundation_url?: string | null;
         };
         /** RetryPractice */
         RetryPractice: {
@@ -1546,6 +1807,35 @@ export interface components {
             /** Zh */
             zh: string;
         };
+        /** SavedPlan */
+        SavedPlan: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Source Session Id
+             * Format: uuid
+             */
+            source_session_id: string;
+            /** Question Id */
+            question_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            run: components["schemas"]["PlanRun"];
+            target?: components["schemas"]["Candidate"] | null;
+            /**
+             * Retry Requested
+             * @default false
+             */
+            retry_requested: boolean;
+            /** Executed At */
+            executed_at?: string | null;
+        };
         /** SessionReview */
         SessionReview: {
             /**
@@ -1637,6 +1927,39 @@ export interface components {
              */
             locale: "en" | "zh";
         };
+        /** StudentContext */
+        StudentContext: {
+            student: components["schemas"]["KnowledgeState"];
+            preferences: components["schemas"]["Preferences"];
+            /** Question Id */
+            question_id: string;
+            /** Question */
+            question: string;
+            /**
+             * Difficulty
+             * @enum {string}
+             */
+            difficulty: "foundation" | "standard" | "advanced";
+            /** Correct */
+            correct: boolean;
+            /**
+             * Score
+             * @default 0
+             */
+            score: number;
+            /**
+             * Hints Used
+             * @default 0
+             */
+            hints_used: number;
+            /** Selected Explanation */
+            selected_explanation: string;
+            /**
+             * Student Reason
+             * @default
+             */
+            student_reason: string;
+        };
         /** StudentOption */
         StudentOption: {
             /** Id */
@@ -1718,6 +2041,20 @@ export interface components {
             evidence_id: string;
             /** Source Url */
             source_url: string;
+        };
+        /** TeachingDecision */
+        TeachingDecision: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "foundation" | "similar" | "advance" | "review" | "clarify";
+            /** Candidate Id */
+            candidate_id?: string | null;
+            reason: components["schemas"]["LocalizedText"];
+            hypothesis: components["schemas"]["LocalizedText"];
+            /** Evidence Ids */
+            evidence_ids?: string[];
         };
         /** TopicStatus */
         TopicStatus: {
@@ -2464,6 +2801,187 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HistoryItem"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    knowledge_profile_api_students_me_knowledge_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KnowledgeProfile"];
+                };
+            };
+        };
+    };
+    save_preferences_api_students_me_preferences_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Preferences"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Preferences"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_plan_api_learning_plans__plan_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedPlan"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    latest_plan_api_sessions__session_id__learning_plan_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedPlan"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_plan_api_sessions__session_id__learning_plan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedPlan"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    execute_plan_api_learning_plans__plan_id__execute_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Execution"];
                 };
             };
             /** @description Validation Error */

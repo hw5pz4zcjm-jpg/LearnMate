@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { components } from "@/lib/api-schema";
 import type { Locale, Messages } from "@/lib/i18n";
+import { PersonalizedPlan } from "./personalized-plan";
 import { RemediationCard } from "./remediation-card";
 import { PracticeFeedback } from "./practice-feedback";
 import { Button } from "./ui/button";
@@ -56,6 +57,8 @@ export function PracticeReport({ report, messages, locale }: { report: Report; m
         </div>
       </section>
 
+      <PersonalizedPlan report={report} locale={locale} messages={messages} />
+
       <section className="surface recommendation-card grid gap-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="grid gap-2">
@@ -78,7 +81,7 @@ export function PracticeReport({ report, messages, locale }: { report: Report; m
       </section>
 
       {report.items.some((item) => item.recommendation) && <section className="surface grid gap-4 p-5 sm:p-7">
-        <h2 className="section-heading">{messages.differentQuestionTitle}</h2>
+        <h2 className="section-heading">{messages.ruleRecommendations}</h2>
         {report.items.filter((item) => item.recommendation).map((item) => <div className="grid gap-3" key={item.question_id}>
           <p className="text-xs leading-6 text-muted-foreground">{messages.basedOnMistake} · {item.prompt[locale]}</p>
           <RemediationCard recommendation={item.recommendation!} sessionId={report.id} questionId={item.question_id} locale={locale} messages={messages} />

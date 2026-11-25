@@ -116,7 +116,7 @@ def build_review(db: Database, row, locale: Locale = "zh") -> SessionReview:
     pending = db.execute(text("""
         SELECT id,question_id,remediation_origin_question FROM learning_sessions
         WHERE source_session_id=:source AND user_id=:user AND question_id IS NOT NULL
-          AND remediation_origin_question IS NOT NULL
+          AND remediation_origin_question IS NOT NULL AND learning_plan_id IS NULL
     """), {"source": row["id"], "user": row["user_id"]}).mappings().all()
     active = {r["remediation_origin_question"]: r for r in pending}
     answered_ids = set(seen_ids)
@@ -196,7 +196,7 @@ def retry_practice(session_id: UUID, db: Database, user: CurrentUser, request: R
     row = db.execute(text("""
         SELECT * FROM learning_sessions
         WHERE source_session_id = :source AND user_id = :user AND question_id IS NOT NULL
-          AND remediation_origin_question IS NULL
+          AND remediation_origin_question IS NULL AND learning_plan_id IS NULL
         ORDER BY updated_at DESC LIMIT 1
     """), {"source": session_id, "user": user.id}).mappings().first()
     if row is None:

@@ -12,6 +12,7 @@ export async function Shell({ user, section, children }: { user: Identity | null
   if (user?.role === "student") links.push(
     { href: "/dashboard", label: messages.studentDashboard, icon: "grid" },
     { href: "/history", label: messages.history, icon: "book" },
+    { href: "/learning-profile", label: messages.knowledgeTitle, icon: "layers" },
     { href: "/question-bank", label: messages.openBankTitle, icon: "layers" },
   );
   if (user?.role === "teacher") links.push(

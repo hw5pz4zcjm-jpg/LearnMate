@@ -60,6 +60,19 @@ def keywords(value: str) -> set[str]:
     return {w for w in re.findall(r"[a-z][a-z-]{2,}", value.casefold()) if w not in STOP}
 
 
+def eligible_questions(original: PracticeQuestion, candidates: list[PracticeQuestion], seen_ids: set[str],
+                       seen_stems: set[str]) -> list[PracticeQuestion]:
+    skill = question_skill(original)
+    original_stem = stem_key(original.prompt.en)
+    choices = [q for q in candidates if question_skill(q) == skill and q.kind == original.kind and q.id != original.id
+               and q.id not in seen_ids and stem_key(q.prompt.en) not in seen_stems
+               and stem_key(q.prompt.en) != original_stem]
+    if original.id in CORE_FACETS:
+        facets = CORE_FACETS[original.id][1]
+        choices = [q for q in choices if any(term in (q.prompt.en + " " + q.explanation.en).casefold() for term in facets)]
+    return choices
+
+
 def choose_recommendation(original: PracticeQuestion, answer: str, candidates: list[OpenQuestion],
                           seen_ids: set[str], seen_stems: set[str]) -> Recommendation:
     skill = question_skill(original)
@@ -68,13 +81,7 @@ def choose_recommendation(original: PracticeQuestion, answer: str, candidates: l
     if original.kind != "mcq" or skill is None:
         return Recommendation(status="unsupported", diagnosis=diagnosis)
     query = keywords(why.en) if why else set()
-    original_stem = stem_key(original.prompt.en)
-    choices = [q for q in candidates if q.skill == skill and q.kind == original.kind and q.id != original.id
-               and q.id not in seen_ids and stem_key(q.prompt.en) not in seen_stems
-               and stem_key(q.prompt.en) != original_stem]
-    if original.id in CORE_FACETS:
-        facets = CORE_FACETS[original.id][1]
-        choices = [q for q in choices if any(term in (q.prompt.en + " " + q.explanation.en).casefold() for term in facets)]
+    choices = eligible_questions(original, candidates, seen_ids, seen_stems)
     if not choices:
         return Recommendation(status="exhausted", skill=skill, diagnosis=diagnosis)
     def overlap(q):

@@ -11,6 +11,7 @@ from app.config import Settings
 from app.course import Evidence, exact_evidence
 from app.curriculum import CURRENT_CURRICULUM, get_module, registered_catalog
 from app.identity import CurrentUser, Database, require_role, verify_origin
+from app.knowledge import observe
 from app.model_gateway import ModelGateway, ModelMode
 from app.open_bank import OpenQuestion, stored_open_bank
 from app.practice_fixtures import FIXTURES, TEST_VERSION
@@ -376,6 +377,7 @@ def attempt(payload: SubmitAnswer, db: Database, user: CurrentUser, request: Req
         VALUES (:id, :session, :user, :question, :answer, :key, CAST(:result AS jsonb))
     """), {"id": result.id, "session": payload.session_id, "user": user.id, "question": question.id,
            "answer": payload.answer, "key": payload.idempotency_key, "result": result.model_dump_json()})
+    observe(db, user.id, question, result.id, result.correct, result.hints, is_test=is_test)
     db.execute(text("""
         INSERT INTO agent_runs (attempt_id, mode, steps) VALUES (:id, :mode, to_jsonb(CAST(:steps AS text[])))
     """), {"id": result.id, "mode": result.mode, "steps": result.trace})
