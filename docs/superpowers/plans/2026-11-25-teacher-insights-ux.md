@@ -3,7 +3,7 @@
 **Goal:** 精简学习正文并让教师从真实证据跟进个人学习困难。
 **Architecture:** 复用现有知识状态与本地模型，教师接口只读汇总，显式POST生成并缓存建议；Web重排和折叠详情。
 **Tech Stack:** 现有Next.js/FastAPI/PostgreSQL，无新增依赖。
-**Spec:** openspec/changes/ch-05-teacher-insights-ux/design.md
+**Spec:** openspec/changes/archive/2026-11-25-ch-05-teacher-insights-ux/design.md
 
 ## Constraints
 既有自动批准继续执行；不改原评分/题库和学习记录；保留审核与降级事实；模型仅LOCAL，最多2次；GET无推理。

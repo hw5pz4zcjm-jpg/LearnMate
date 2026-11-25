@@ -207,3 +207,5 @@ OpenSpec已同步 modular-curriculum 并归档至 openspec/changes/archive/2026-
 真实4B教师建议c3978bca-2a09-425c-b83b-51fca719e540，source=local_model，已保存.cache/live-teacher-guidance.json；最终教师浏览器约11.9秒完成，截图.cache/teacher-profile-mobile.png和desktop.png，报告截图.cache/focused-report-mobile.png。新备份backups/learnmate-20261125-175619-ae16f7ae.dump为2260175字节，PGDMP头检查通过，本轮不重复恢复演练。API8000/Web3100/模型8086可用，无付费API、公开发布或数据清理。
 
 后续仍优先真实教师内容审核与独立学生试用。当前关注阈值0.6和BKT未校准，模型建议需教师核查，演示账户的脚本作答不能用于真实教学效果结论。CH-02继续6/8，不伪造审核。恢复先读本节和git log，按用户偏好避免重复验证。提交与归档编号在本节后续。
+
+本轮功能提交cd55b83（streamline learning reports and add evidence-based teacher guidance）。focused-learning和teacher-student-profiles主规格已同步，归档openspec/changes/archive/2026-11-25-ch-05-teacher-insights-ux，19项主规格严格校验全部通过；剩余未归档仅CH-02人工审核6/8。后续提交仅保存本段交接与规格归档，不重复产品测试。
