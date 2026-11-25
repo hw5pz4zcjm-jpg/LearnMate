@@ -1,0 +1,18 @@
+.study-top-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(240px, 1fr); gap: 20px; }
+.study-focus { display: grid; align-content: start; gap: 20px; padding: clamp(20px, 3vw, 30px); background: radial-gradient(ellipse at 0 0, #ff8c7b15, transparent 72%), #1b1a22; border-color: #6b4148; }
+.study-primary-button { display: inline-flex; align-items: center; justify-content: center; gap: 12px; width: fit-content; padding: 12px 18px; border-radius: 11px; background: #ff897e; color: #171418; font-size: 14px; font-weight: 650; transition: background .18s ease, box-shadow .18s ease; }
+.study-primary-button:hover { background: #ff9f95; box-shadow: 0 5px 22px #ff897e1a; }
+.study-path-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.study-path-card { display: grid; align-content: start; gap: 18px; min-width: 0; padding: 22px; }
+.study-path-list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.study-path-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 8px; border: 1px solid transparent; border-radius: 11px; transition: border-color .18s ease, background .18s ease; }
+.study-path-row:hover { background: #ffffff05; border-color: #ffffff14; }
+.study-path-row.current { background: #ff897e0a; border-color: #ff897e38; }
+.study-path-dot { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; flex-shrink: 0; margin-top: 3px; border: 1px solid #686372; border-radius: 50%; color: #b9b3c5; font-size: 11px; }
+.study-path-dot.complete { border-color: #77c8a2; color: #152a22; background: #77c8a2; }
+.study-path-dot.active, .study-path-dot.quiz { border-color: #ff897e; box-shadow: inset 0 0 0 4px #1b1a22; background: #ff897e; }
+.study-path-dot.review { border-color: #e1af70; background: #e1af7022; }
+.study-path-dot.reading { border-color: #c3b3ed; background: #c3b3ed22; }
+@media (max-width: 1080px) { .study-path-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) { .study-top-grid { grid-template-columns: minmax(0, 1fr); } .study-focus { gap: 17px; } .study-path-card { padding: 20px; } }
+@media (prefers-reduced-motion: reduce) { .study-primary-button, .study-path-row { transition: none; } }

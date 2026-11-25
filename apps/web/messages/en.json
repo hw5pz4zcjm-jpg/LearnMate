@@ -449,5 +449,58 @@
   "recentMistake": "Recent mistake",
   "teacherProfileMethod": "Priorities use up to five recent independent answers per skill and mastery estimates. Hints, repeats, and test fixtures do not add independent evidence.",
   "reviewPendingShort": "Review pending",
-  "correctRecordedAnswer": "Independent answer · correct"
+  "correctRecordedAnswer": "Independent answer · correct",
+  "studyDashboardIntro": "Pick up your last practice or follow your path to the next module.",
+  "studyNextStep": "Your next step",
+  "courseProgress": "Course progress",
+  "modulesCompleted": "modules complete",
+  "modulesRead": "Modules read",
+  "assessmentsPassed": "Assessments passed",
+  "completedByReadingAndQuiz": "Read and passed the complete assessment",
+  "learningPathTitle": "Your learning path",
+  "learningPathNote": "Build from foundations to applications. Every module is available.",
+  "pathStage": "Stage",
+  "allModulesComplete": "Core modules completed",
+  "savedLearningPlan": "Your latest learning plan",
+  "openSavedPlan": "View saved plan",
+  "planAlreadyUsed": "Already used · revisit the plan and evidence",
+  "planReadyToReview": "Saved · review before choosing to follow it",
+  "studyActionLabels": {
+    "resume_practice": "Continue your practice",
+    "start_module": "Start the next module",
+    "take_quiz": "Check your understanding",
+    "review_module": "Review and try again",
+    "course_complete": "Keep exploring"
+  },
+  "studyActionButtons": {
+    "resume_practice": "Continue practice",
+    "start_module": "Start learning",
+    "take_quiz": "Go to module assessment",
+    "review_module": "Review the lesson",
+    "course_complete": "Explore more practice"
+  },
+  "studyActionNotes": {
+    "resume_practice": "Your submitted answers are saved. Continue where you left off.",
+    "start_module": "Explore the explanation and examples, then check your understanding with module practice.",
+    "take_quiz": "You have marked this module as read. Its assessment is ready when you are.",
+    "review_module": "Your last complete assessment shows areas to reinforce. Review the lesson before trying again.",
+    "course_complete": "The ten core modules are complete. Choose more skills to keep practicing."
+  },
+  "studyModuleStatuses": {
+    "complete": "Complete",
+    "active": "Assessment in progress",
+    "review": "Needs review",
+    "quiz": "Read · assessment next",
+    "reading": "Assessment passed · reading next",
+    "new": "Not started"
+  },
+  "practiceSkillDirectory": "Practice skill directory",
+  "searchSkills": "Search skills",
+  "searchSkillsPlaceholder": "For example: tokenization, Transformer, probability",
+  "filterTopic": "Filter by topic",
+  "allTopics": "All topics",
+  "clearSkillFilters": "Clear filters",
+  "resetSkillDirectory": "Reset directory",
+  "noMatchingSkills": "No matching skills",
+  "tryAnotherSkillSearch": "Try another English or Chinese name, or clear the topic filter."
 }

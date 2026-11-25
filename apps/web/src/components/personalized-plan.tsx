@@ -57,7 +57,7 @@ export function PersonalizedPlan({ report, locale, messages }: { report: Report;
     } catch { setError(true); }
     finally { setExecuting(false); }
   }
-  return <section className="surface grid gap-5 border-primary/25 p-5 sm:p-7">
+  return <section id="personalized-plan" className="surface grid gap-5 border-primary/25 p-5 sm:p-7">
     <div className="flex flex-wrap justify-between gap-3"><h2 className="section-heading">{messages.personalizedNextStep}</h2><Link className="text-sm text-primary underline" href="/learning-profile">{messages.knowledgeTitle}</Link></div>
     <p className="text-sm leading-7 text-muted-foreground">{messages.planIntro}</p>
     <label className="grid gap-2 text-sm">{messages.planAnchor}

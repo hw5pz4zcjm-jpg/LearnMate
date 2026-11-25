@@ -209,3 +209,19 @@ OpenSpec已同步 modular-curriculum 并归档至 openspec/changes/archive/2026-
 后续仍优先真实教师内容审核与独立学生试用。当前关注阈值0.6和BKT未校准，模型建议需教师核查，演示账户的脚本作答不能用于真实教学效果结论。CH-02继续6/8，不伪造审核。恢复先读本节和git log，按用户偏好避免重复验证。提交与归档编号在本节后续。
 
 本轮功能提交cd55b83（streamline learning reports and add evidence-based teacher guidance）。focused-learning和teacher-student-profiles主规格已同步，归档openspec/changes/archive/2026-11-25-ch-05-teacher-insights-ux，19项主规格严格校验全部通过；剩余未归档仅CH-02人工审核6/8。后续提交仅保存本段交接与规格归档，不重复产品测试。
+
+## 2026-11-25 引导式工作台与可搜索题库（当前续工入口）
+
+change为ch-05-guided-study-home。阅读Codecademy、Brilliant、Khan Academy官方产品说明，采用最近课程续学、有序路径及跨页面进度原则；具体链接和取舍见docs/UX_REFERENCES.md，没有声称登录后产品全流程实测或复制品牌资产。
+
+新增GET /api/students/me/study-home与study_home.py，只读汇总当前冻结课程的10个ModuleCard、已读/通过/完成数、本人最近未完成非测试会话和最近保存计划。学生401/403边界与数据隔离有效，GET不写入或调用模型。导航优先续答，否则按目录进入首个未完成模块：已读待检测、完整检测未通过回学、全部完成转扩展练习。复用progress_for，子集满分不替代原完整检测，旧规则掌握分和原始概念ID不再充当工作台进度。
+
+新增study-dashboard.tsx、guided-study.css，首屏主行动和进度，三主题模块路径，已保存计划入口及实际模型/规则来源。普通导航按记录选择，不包装为新AI规划。报告增加#personalized-plan锚点；计划仍需显式执行并受原接口校验。保留深色风格、主题入口、双语、减少动态效果和手机适配。
+
+新增searchable-question-bank.tsx：32个知识点按中英文名称、ID和主题即时筛选，查询和主题写入URL，刷新及切换语言保留；无匹配可清除。仅搜索目录，不宣称1101道题全文检索；不请求答案、不增加模型或数据依赖。保留英文题源与审核/许可详情。
+
+验证：新增后端2项先404失败后通过，最终相关后端8/8（学习汇总、模块、计划）通过，Ruff通过。新增手机浏览器2/2（首屏主行动、十模块、续答刷新、双语、搜索、主题、URL、空态、清除）及受影响的原有8/8（身份/原文/模块/计划/同类题/数学）通过，共10个不同浏览器场景。ESLint、TypeScript和生产构建通过。一次只读审查未发现P1/P2。未重复运行无关全量，不声称本轮完整61项后端或20项浏览器均已全跑。
+
+桌面/手机截图.cache/guided-dashboard-desktop.png、guided-dashboard-mobile.png及searchable-bank-mobile.png已保存并核对布局。新备份backups/learnmate-20261125-214737-ce850b7b.dump为2265157字节，PGDMP头校验通过；本轮不重复恢复。D盘当次余71.85GiB，无新依赖、迁移、模型下载、付费调用、公开发布或数据清理。
+
+后续优先真实课程内容复核与独立学生试用，CH-02仍6/8。模型、题库与BKT的既有限制不变。恢复先读本节和最新git log，不重做已通过验证；提交与规格归档编号在后续补充。

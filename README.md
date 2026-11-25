@@ -121,6 +121,8 @@ pwsh -NoProfile -File ./scripts/Start-LearnMate.ps1 -PersonalizedModel -SkipInst
 
 教师工作台的学生卡片可进入「查看画像与教学建议」，查看个人目标、知识状态、近期独立作答与对应解析。点击「生成教学建议」使用本地模型总结需要关注的内容，并给出优先教学安排；刷新恢复保存建议，学生有新记录时提示更新。建议中的证据链接能展开实际作答，正确作答也可查看。方法、接口和限制见 `docs/TEACHER_GUIDANCE.md`。
 
+学生工作台首屏显示「你的下一步」：优先继续本人未完成的非测试练习，否则进入下一模块的学习、检测或复习。十模块路径展示已读、检测和完成状态，完成数仅统计已读且通过完整检测的模块；已有学习计划可直接回看。题库支持中英文知识点搜索与主题筛选，筛选保存在URL中，刷新可恢复。产品参考与采用范围见 `docs/UX_REFERENCES.md`。
+
 ```powershell
 pwsh -NoProfile -File ./scripts/Backup-LearnMate.ps1
 ```

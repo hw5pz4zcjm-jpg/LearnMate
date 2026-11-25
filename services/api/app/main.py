@@ -20,6 +20,7 @@ from app.personalized_routes import router as personalized_router
 from app.practice import router as practice_router
 from app.practice_review import router as practice_review_router
 from app.review_routes import router as review_router
+from app.study_home import router as study_home_router
 from app.teacher_profiles import router as teacher_profiles_router
 from app.teacher_progress import router as teacher_progress_router
 
@@ -93,6 +94,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(review_router)
     app.include_router(teacher_progress_router)
     app.include_router(teacher_profiles_router)
+    app.include_router(study_home_router)
     return app
 
 

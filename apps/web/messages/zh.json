@@ -449,5 +449,58 @@
   "recentMistake": "近期错题",
   "teacherProfileMethod": "优先关注参考各知识点最近最多5次独立作答和掌握估计。提示、重复题和测试题不作为新的独立证据。",
   "reviewPendingShort": "待复核",
-  "correctRecordedAnswer": "独立作答·正确"
+  "correctRecordedAnswer": "独立作答·正确",
+  "studyDashboardIntro": "继续上次的练习，或沿着学习路径完成下一个模块。",
+  "studyNextStep": "你的下一步",
+  "courseProgress": "课程进度",
+  "modulesCompleted": "模块已完成",
+  "modulesRead": "已读模块",
+  "assessmentsPassed": "检测通过",
+  "completedByReadingAndQuiz": "已读并通过完整检测",
+  "learningPathTitle": "你的学习路径",
+  "learningPathNote": "从基础到应用，随时查看任意模块。",
+  "pathStage": "阶段",
+  "allModulesComplete": "核心模块已完成",
+  "savedLearningPlan": "最近的学习计划",
+  "openSavedPlan": "查看保存的计划",
+  "planAlreadyUsed": "已执行，可回看安排与依据",
+  "planReadyToReview": "已保存，查看后选择是否执行",
+  "studyActionLabels": {
+    "resume_practice": "继续上次练习",
+    "start_module": "开始下一模块",
+    "take_quiz": "检验本模块理解",
+    "review_module": "回顾后再挑战",
+    "course_complete": "继续拓展"
+  },
+  "studyActionButtons": {
+    "resume_practice": "继续练习",
+    "start_module": "开始学习",
+    "take_quiz": "前往模块检测",
+    "review_module": "回到讲义复习",
+    "course_complete": "探索更多练习"
+  },
+  "studyActionNotes": {
+    "resume_practice": "已提交的答案已保存，从上次离开的位置继续。",
+    "start_module": "先看讲解和例题，再用本模块的练习检查理解。",
+    "take_quiz": "你已标记本模块已读，现在可以完成对应检测。",
+    "review_module": "上次完整检测还有需要巩固的内容，先对照讲义复盘。",
+    "course_complete": "十个核心模块已完成，可以选择更多知识点继续练习。"
+  },
+  "studyModuleStatuses": {
+    "complete": "已完成",
+    "active": "检测进行中",
+    "review": "待巩固",
+    "quiz": "已读 · 待检测",
+    "reading": "检测通过 · 待阅读",
+    "new": "待开始"
+  },
+  "practiceSkillDirectory": "练习知识点目录",
+  "searchSkills": "搜索知识点",
+  "searchSkillsPlaceholder": "例如：分词、Transformer、概率",
+  "filterTopic": "筛选主题",
+  "allTopics": "全部主题",
+  "clearSkillFilters": "清除筛选",
+  "resetSkillDirectory": "重置目录",
+  "noMatchingSkills": "没有匹配的知识点",
+  "tryAnotherSkillSearch": "换一个中英文名称，或清除主题筛选。"
 }

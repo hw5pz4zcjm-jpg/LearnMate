@@ -688,6 +688,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/students/me/study-home": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Study Home */
+        get: operations["study_home_api_students_me_study_home_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1870,6 +1887,35 @@ export interface components {
             /** Executed At */
             executed_at?: string | null;
         };
+        /** SavedPlanPreview */
+        SavedPlanPreview: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "foundation" | "similar" | "advance" | "review" | "clarify";
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "local_model" | "rule_fallback";
+            /** Reason */
+            reason: string;
+            /** Url */
+            url: string;
+            /** Executed */
+            executed: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /** SessionReview */
         SessionReview: {
             /**
@@ -2038,6 +2084,45 @@ export interface components {
             average_score: number | null;
             /** Last Activity */
             last_activity: string | null;
+        };
+        /** StudyAction */
+        StudyAction: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "resume_practice" | "start_module" | "take_quiz" | "review_module" | "course_complete";
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+            /** Module Id */
+            module_id?: string | null;
+            /** Topic */
+            topic?: ("preprocessing" | "classification" | "evaluation") | null;
+            /** Minutes */
+            minutes?: number | null;
+            /** Completed Questions */
+            completed_questions?: number | null;
+            /** Total Questions */
+            total_questions?: number | null;
+        };
+        /** StudyHome */
+        StudyHome: {
+            /** Version */
+            version: string;
+            /** Total Modules */
+            total_modules: number;
+            /** Completed Modules */
+            completed_modules: number;
+            /** Read Modules */
+            read_modules: number;
+            /** Passed Modules */
+            passed_modules: number;
+            primary: components["schemas"]["StudyAction"];
+            /** Modules */
+            modules: components["schemas"]["ModuleCard"][];
+            latest_plan?: components["schemas"]["SavedPlanPreview"] | null;
         };
         /** SubmitAnswer */
         SubmitAnswer: {
@@ -3528,6 +3613,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TeacherInsight"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    study_home_api_students_me_study_home_get: {
+        parameters: {
+            query?: {
+                locale?: "en" | "zh";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudyHome"];
                 };
             };
             /** @description Validation Error */

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getLocale } from "@/lib/i18n";
 import "./globals.css";
+import "./guided-study.css";
 
 export const metadata: Metadata = { title: "LearnMate" };
 

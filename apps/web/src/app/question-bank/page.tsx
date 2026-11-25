@@ -1,17 +1,23 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Shell, StatusPanel } from "@/components/shell";
-import { StartPractice } from "@/components/start-practice";
+import { SearchableQuestionBank } from "@/components/searchable-question-bank";
 import type { components } from "@/lib/api-schema";
 import { getApi, type Identity } from "@/lib/api";
 import { getLocale, getMessages } from "@/lib/i18n";
+import { isTopic, type Topic } from "@/lib/topics";
 
 type Directory = components["schemas"]["OpenDirectory"];
 
-export default async function QuestionBank() {
+export default async function QuestionBank({ searchParams }: { searchParams: Promise<{ q?: string; topic?: string }> }) {
   const locale = await getLocale();
   const messages = getMessages(locale);
   const [user, directory] = await Promise.all([getApi<Identity>("/api/auth/me"), getApi<Directory>("/api/open-bank")]);
+  const filters = await searchParams;
+  const labels = Object.fromEntries((directory.data?.skills ?? []).map((skill) => [skill.id, {
+    en: (getMessages("en").openSkillTitles as Record<string, string>)[skill.id] ?? skill.title,
+    zh: (getMessages("zh").openSkillTitles as Record<string, string>)[skill.id] ?? skill.title,
+  }]));
   if (user.status === 401) redirect("/");
   return <Shell user={user.data} section={messages.openBankTitle}>
     <div className="page-stack">
@@ -27,17 +33,9 @@ export default async function QuestionBank() {
           <details className="text-xs leading-6 text-muted-foreground"><summary className="cursor-pointer">{messages.bankSourceDetails}</summary><p className="mt-2">{messages.openReviewNote}</p></details>
           <Link className="text-sm text-primary underline" href="/learn/preprocessing">{messages.returnToCoreCourse}</Link>
         </section>
-        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {directory.data.skills.map((skill) => <article key={skill.id} className="surface grid content-between gap-5 p-5">
-            <div className="grid gap-2">
-              <p className="text-xs text-muted-foreground">{messages[skill.topic]}</p>
-              <h2 className="font-semibold">{(messages.openSkillTitles as Record<string, string>)[skill.id] ?? skill.title}</h2>
-              <p className="text-sm text-muted-foreground">{skill.count} {messages.knowledgeQuestions}</p>
-            </div>
-            {user.data?.role === "student" && <StartPractice topic={skill.topic} kind="mcq" skill={skill.id}
-              locale={locale} messages={messages} label={messages.startOpenRound} />}
-          </article>)}
-        </section>
+        <SearchableQuestionBank key={locale} directory={directory.data} locale={locale} messages={messages} labels={labels}
+          canPractice={user.data?.role === "student"} initialQuery={typeof filters.q === "string" ? filters.q.slice(0, 120) : ""}
+          initialTopic={isTopic(filters.topic ?? "") ? filters.topic as Topic : "all"} />
       </>}
     </div>
   </Shell>;
