@@ -32,6 +32,7 @@ test("mobile learner opens the public bank and gets a different question after a
   await expect(page).toHaveURL(/results$/);
   const report = await (await page.request.get("/api/sessions/" + sourceSession + "/summary")).json();
   const recommendation = report.items.find((i: { recommendation: { status: string } }) => i.recommendation.status === "available").recommendation;
+  await page.getByTestId("rule-alternatives").locator("summary").first().click();
   await page.getByRole("button", { name: "练一道不同的同类题", exact: true }).first().click();
   await expect(page).toHaveURL(/practice\/[^/]+$/);
   const nextId = page.url().split("/").pop()!;
@@ -42,6 +43,9 @@ test("mobile learner opens the public bank and gets a different question after a
   await page.reload();
   await expect(page.getByText("英文原题", { exact: true }).first()).toBeVisible();
   const answer = openBank.questions.find((q) => q.id === next.question.id)!.correct_option;
+  await expect(page.getByTestId("source-details")).not.toHaveAttribute("open", "");
+  await page.getByTestId("source-details").locator("summary").first().click();
+  await expect(page.getByText("固定版本题目", { exact: false })).toBeVisible();
   await page.locator('input[type="radio"][value="' + answer + '"]').check();
   await page.getByRole("button", { name: "完成并查看评价", exact: true }).click();
   await expect(page.getByTestId("report-accuracy")).toContainText("100%");

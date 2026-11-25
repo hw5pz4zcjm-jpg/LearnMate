@@ -27,7 +27,7 @@ export function KnowledgeProfile({ profile, messages, locale }: { profile: Profi
     } catch { setError(true); }
     finally { setPending(false); }
   }
-  return <div className="grid gap-6">
+  return <div className="grid gap-6" lang={locale}>
     <form onSubmit={save} className="surface grid gap-5 p-5 sm:p-7">
       <h2 className="section-heading">{messages.learningPreferences}</h2>
       <div className="grid gap-5 sm:grid-cols-2">
@@ -42,15 +42,19 @@ export function KnowledgeProfile({ profile, messages, locale }: { profile: Profi
         </label>
       </div>
       <label className="flex items-center gap-3 text-sm"><input type="checkbox" checked={prefs.allow_english} onChange={(e) => setPrefs({ ...prefs, allow_english: e.target.checked })} />{messages.allowEnglishQuestions}</label>
-      <p className="text-xs leading-6 text-muted-foreground">{messages.preferenceScope}</p>
+      {!prefs.allow_english && <p className="text-xs leading-6 text-muted-foreground">{messages.preferenceScope}</p>}
       <Button type="submit" disabled={pending}>{pending ? messages.savingAnswer : messages.saveLearningPreferences}</Button>
       {saved && <p role="status" className="text-sm text-primary">{messages.preferencesSaved}</p>}
       {error && <p role="alert" className="text-sm text-primary">{messages.unavailable}</p>}
     </form>
     <section className="surface grid gap-3 p-5 sm:p-7">
       <h2 className="section-heading">{messages.knowledgeEstimates}</h2>
-      <p className="text-sm leading-7 text-muted-foreground">{messages.knowledgeAssumptions}</p>
-      <p className="text-xs text-muted-foreground">{profile.parameter_version}</p>
+      <details className="text-xs leading-6 text-muted-foreground">
+        <summary className="cursor-pointer">{messages.knowledgeMethod}</summary>
+        <p className="mt-2">{messages.knowledgeAssumptions}</p>
+        <p>{profile.parameter_version}</p>
+        <p>{messages.practiceEvidenceNote}</p>
+      </details>
     </section>
     {!profile.states.length ? <div className="surface grid gap-3 p-5">
       <p>{messages.noKnowledgeEvidence}</p><Link className="text-primary underline" href="/learn/preprocessing">{messages.returnToCoreCourse}</Link>
@@ -66,9 +70,8 @@ export function KnowledgeProfile({ profile, messages, locale }: { profile: Profi
           {messages.independentEvidence} · {state.independent_correct}/{state.independent_count}<br />
           {messages.assistedPractice} · {state.assisted_count} · {messages.repeatedPractice} · {state.repeat_count}
         </p>
-        <p className="text-xs leading-6 text-muted-foreground">{state.independent_count ? messages.evidenceLimited : messages.priorOnly}</p>
+        {!state.independent_count && <p className="text-xs leading-6 text-muted-foreground">{messages.priorOnly}</p>}
       </article>)}
     </section>}
-    <p className="text-xs text-muted-foreground">{locale === "zh" ? "提示作答和重复题保留练习记录，但不计作新的独立掌握证据。" : "Hint-assisted and repeated items remain practice records, rather than new independent mastery evidence."}</p>
   </div>;
 }

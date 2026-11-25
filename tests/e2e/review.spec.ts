@@ -12,6 +12,7 @@ test("teacher reviews bilingual drafts on mobile and students cannot read them",
   await page.getByRole("combobox", { name: "选择题目" }).selectOption("8");
   await expect(page.getByText(/Explain how subword tokenization handles frequent and rare words/)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.getByRole("link", { name: "首页", exact: true }).click();
   await page.getByRole("button", { name: "学生 A", exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
   await page.goto("/teacher/questions/review");

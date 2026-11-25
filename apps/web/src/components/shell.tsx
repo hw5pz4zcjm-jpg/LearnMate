@@ -5,7 +5,7 @@ import { WorkspaceNav, type WorkspaceLink } from "@/components/workspace-nav";
 import type { Identity } from "@/lib/api";
 import { getLocale, getMessages } from "@/lib/i18n";
 
-export async function Shell({ user, section, children }: { user: Identity | null; section?: string; children: ReactNode }) {
+export async function Shell({ user, section, children, showAccountControls = false }: { user: Identity | null; section?: string; children: ReactNode; showAccountControls?: boolean }) {
   const locale = await getLocale();
   const messages = getMessages(locale);
   const links: WorkspaceLink[] = [{ href: "/", label: messages.home, icon: "home" }];
@@ -35,11 +35,11 @@ export async function Shell({ user, section, children }: { user: Identity | null
       <div className="workspace-main">
         <div className="workspace-bar">
           <span className="workspace-context">{section ?? messages.home}</span>
-          <span className="mode-pill"><span aria-hidden="true" />{messages.mode}</span>
+          <span className="mode-pill" title={messages.mode}><span aria-hidden="true" />{user ? messages.identity + (user.handle === "student-a" ? messages.studentA : user.handle === "student-b" ? messages.studentB : user.role === "teacher" ? messages.teacher : user.handle) : messages.mode}</span>
         </div>
         <main className="workspace-content">
           {children}
-          <div className="account-panel"><AccountControls messages={messages} current={user} /></div>
+          {showAccountControls && <div className="account-panel"><AccountControls messages={messages} current={user} /></div>}
         </main>
       </div>
     </div>

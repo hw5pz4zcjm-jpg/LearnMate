@@ -19,7 +19,7 @@ from app.knowledge import (
 )
 from app.model_gateway import ModelGateway
 from app.personalized_context import learner_context, retrieve_context
-from app.personalized_graph import Candidate, PlanRun, run_plan
+from app.personalized_graph import PLAN_VERSION, Candidate, PlanRun, run_plan
 from app.practice import bank_questions, check_student, get_session, session_questions
 from app.practice_fixtures import TEST_VERSION
 from app.question_bank import Locale
@@ -141,7 +141,7 @@ def generate_plan(session_id: UUID, payload: PlanRequest, db: Database, user: Cu
     key = json.dumps({
         "session": str(session_id), "question": payload.question_id, "reason": payload.student_reason,
         "locale": payload.locale, "retry": payload.retry_model, "preferences": prefs.model_dump(),
-        "attempts": [str(i) for i in activity], "parameters": PARAMETER_VERSION,
+        "attempts": [str(i) for i in activity], "parameters": PARAMETER_VERSION, "plan_version": PLAN_VERSION,
         "active": [[str(r["id"]), r["question_id"]] for r in active],
         "knowledge": [KnowledgeState.model_validate(r).model_dump(mode="json") for r in states],
         "model": [gateway.settings.model_mode, gateway.settings.model_name, gateway.settings.model_revision],

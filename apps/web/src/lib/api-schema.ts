@@ -654,6 +654,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/teacher/students/{handle}/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Profile */
+        get: operations["read_profile_api_teacher_students__handle__profile_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teacher/students/{handle}/insight": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate Insight */
+        post: operations["generate_insight_api_teacher_students__handle__insight_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1955,6 +1989,11 @@ export interface components {
             /** Selected Explanation */
             selected_explanation: string;
             /**
+             * Correct Explanation
+             * @default
+             */
+            correct_explanation: string;
+            /**
              * Student Reason
              * @default
              */
@@ -2019,6 +2058,61 @@ export interface components {
             /** Locale */
             locale?: ("en" | "zh") | null;
         };
+        /** TeacherInsight */
+        TeacherInsight: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "local_model" | "record_summary";
+            /** Model Name */
+            model_name: string;
+            /** Model Revision */
+            model_revision: string;
+            advice: components["schemas"]["TeachingAdvice"];
+            /**
+             * Stale
+             * @default false
+             */
+            stale: boolean;
+        };
+        /** TeacherMistake */
+        TeacherMistake: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            prompt: components["schemas"]["LocalizedContent"];
+            answer: components["schemas"]["LocalizedText"];
+            explanation?: components["schemas"]["LocalizedContent"] | null;
+            correct_explanation?: components["schemas"]["LocalizedContent"] | null;
+            /**
+             * Correct
+             * @default false
+             */
+            correct: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /** TeacherQuestion */
         TeacherQuestion: {
             /** Id */
@@ -2042,6 +2136,38 @@ export interface components {
             /** Source Url */
             source_url: string;
         };
+        /** TeacherSkill */
+        TeacherSkill: {
+            state: components["schemas"]["KnowledgeState"];
+            /** Recent Total */
+            recent_total: number;
+            /** Recent Correct */
+            recent_correct: number;
+            /** Needs Attention */
+            needs_attention: boolean;
+            /** Mistakes */
+            mistakes: components["schemas"]["TeacherMistake"][];
+            /** Evidence */
+            evidence: components["schemas"]["TeacherMistake"][];
+            /** Lesson Url */
+            lesson_url?: string | null;
+            lesson_title?: components["schemas"]["LocalizedText"] | null;
+        };
+        /** TeacherStudentProfile */
+        TeacherStudentProfile: {
+            /** Handle */
+            handle: string;
+            preferences: components["schemas"]["Preferences"];
+            /** Skills */
+            skills: components["schemas"]["TeacherSkill"][];
+            insight?: components["schemas"]["TeacherInsight"] | null;
+        };
+        /** TeachingAdvice */
+        TeachingAdvice: {
+            summary: components["schemas"]["LocalizedText"];
+            /** Recommendations */
+            recommendations: components["schemas"]["TeachingRecommendation"][];
+        };
         /** TeachingDecision */
         TeachingDecision: {
             /**
@@ -2055,6 +2181,16 @@ export interface components {
             hypothesis: components["schemas"]["LocalizedText"];
             /** Evidence Ids */
             evidence_ids?: string[];
+        };
+        /** TeachingRecommendation */
+        TeachingRecommendation: {
+            /** Skill */
+            skill: string;
+            /** Evidence Ids */
+            evidence_ids: string[];
+            reason: components["schemas"]["LocalizedText"];
+            /** Steps */
+            steps: components["schemas"]["LocalizedText"][];
         };
         /** TopicStatus */
         TopicStatus: {
@@ -3339,6 +3475,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LearningOverview"];
+                };
+            };
+        };
+    };
+    read_profile_api_teacher_students__handle__profile_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherStudentProfile"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_insight_api_teacher_students__handle__insight_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherInsight"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

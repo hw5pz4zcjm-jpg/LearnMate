@@ -9,6 +9,7 @@ test("student finds a source and teacher can view indexed materials", async ({ p
   await page.getByRole("button", { name: "检索", exact: true }).click();
   const citation = page.locator('a[href*="github.com/huggingface/course/blob/"]').first();
   await expect(citation).toHaveAttribute("href", /#L\d+-L\d+$/);
+  await page.getByRole("link", { name: "首页", exact: true }).click();
   await page.getByRole("button", { name: "教师", exact: true }).click();
   await page.getByRole("link", { name: "课程资料" }).click();
   await expect(page.getByText(/Apache-2.0/).first()).toBeVisible();

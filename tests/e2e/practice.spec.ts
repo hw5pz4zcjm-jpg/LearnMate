@@ -76,7 +76,7 @@ test("short answer finishes even when clarification is needed", async ({ page })
   await page.getByRole("textbox", { name: "你的答案", exact: true }).fill("?");
   await page.getByRole("button", { name: "完成并查看评价", exact: true }).click();
   await expect(page.getByRole("heading", { name: "本次练习评价", exact: true })).toBeVisible();
-  await page.getByTestId("question-review").locator("summary").first().click();
+  await expect(page.getByTestId("question-review").first()).toHaveAttribute("open", "");
   await expect(page.getByRole("heading", { name: "评分标准", exact: true })).toBeVisible();
   await expect(page.getByText("答案需要澄清", { exact: false })).toBeVisible();
   await expect(page.getByRole("button", { name: "巩固错题（1 题）", exact: true })).toBeVisible();
@@ -129,7 +129,7 @@ test("normal course entry uses real course exercises and relevant explanations",
   await expect(page.getByRole("heading", { name: "本次练习评价", exact: true })).toBeVisible();
   await expect(page.getByTestId("report-accuracy")).toContainText("100%");
   const review = page.locator('[data-question-id="compute-inputs"]');
-  await review.locator("summary").first().click();
+  if (!(await review.getAttribute("open") !== null)) await review.locator("summary").first().click();
   await expect(review.getByRole("heading", { name: "题目解析", exact: true })).toBeVisible();
   await expect(review.getByText(/^compute_metrics 接收模型预测与参考标签 ID/)).toBeVisible();
   await expect(page.getByRole("button", { name: "再练一组", exact: true })).toBeVisible();

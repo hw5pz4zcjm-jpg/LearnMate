@@ -24,7 +24,7 @@ export default async function QuestionBank() {
         <section className="surface grid gap-3 p-5 sm:p-7">
           <p data-testid="open-bank-count" className="text-3xl font-semibold">{directory.data.total} <span className="text-sm font-normal text-muted-foreground">{messages.knowledgeQuestions}</span></p>
           <div className="flex flex-wrap gap-2"><span className="module-badge">{messages.englishOriginal}</span><span className="module-badge">{directory.data.skills.length} {messages.fineSkills}</span></div>
-          <p className="text-xs leading-6 text-muted-foreground">{messages.openReviewNote}</p>
+          <details className="text-xs leading-6 text-muted-foreground"><summary className="cursor-pointer">{messages.bankSourceDetails}</summary><p className="mt-2">{messages.openReviewNote}</p></details>
           <Link className="text-sm text-primary underline" href="/learn/preprocessing">{messages.returnToCoreCourse}</Link>
         </section>
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

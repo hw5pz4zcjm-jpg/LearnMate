@@ -24,6 +24,7 @@ def completed_round(client):
 def mock_model(calls):
     def generate(self, messages, schema, limit, *, validate, **kwargs):
         data = json.loads(messages[-1]["content"])
+        assert data["correct_explanation"]
         calls.append(data)
         candidates = data["candidates"]
         result = schema.model_validate({

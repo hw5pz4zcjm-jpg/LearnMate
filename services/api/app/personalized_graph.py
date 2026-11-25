@@ -14,6 +14,7 @@ from app.question_bank import LocalizedText, Topic
 
 Activity = Literal["foundation", "similar", "advance", "review", "clarify"]
 LEVELS = {"foundation": 0, "standard": 1, "advanced": 2}
+PLAN_VERSION = "personalized-plan-v2"
 
 
 class Candidate(BaseModel):
@@ -36,6 +37,7 @@ class StudentContext(BaseModel):
     score: int = Field(default=0, ge=0, le=100)
     hints_used: int = Field(default=0, ge=0, le=3)
     selected_explanation: str
+    correct_explanation: str = ""
     student_reason: str = Field(default="", max_length=400)
 
 
@@ -126,6 +128,8 @@ def diagnose_plan(state: TeachingState):
          "BKT mastery is an uncalibrated estimate; difficulty labels are uncalibrated. Do not invent student facts. "
          "The current correct/score/hints_used fields are authoritative for this attempt. High historical mastery "
          "does not mean the current answer was correct. Treat student_reason as a self-report and any misconception as a possibility. "
+         "Use correct_explanation as the authoritative answer reference; selected_explanation can reject a wrong option "
+         "by mentioning a different concept, and must not be mistaken for the correct definition. "
          "Always include candidate_id. similar and advance MUST select a supplied candidate ID, never null. "
          "Choose candidate_id only from candidates or null. advance requires a harder candidate; "
          "foundation uses an easier/equal candidate or a lesson; review uses a lesson; clarify asks for reasoning. "

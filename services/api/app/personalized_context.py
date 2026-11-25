@@ -22,6 +22,7 @@ def learner_context(db: Session, user_id: UUID, question: PracticeQuestion, answ
         student=snapshot(db, user_id, skill), preferences=prefs, question_id=question.id,
         question=question.prompt.en, difficulty=question.difficulty, correct=correct,
         selected_explanation=why.en if why else "", student_reason=reason, score=score, hints_used=hints,
+        correct_explanation=question.explanation.en[:1000] if question.explanation else "",
     )
 
 

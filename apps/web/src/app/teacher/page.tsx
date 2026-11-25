@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { Shell, StatusPanel } from "@/components/shell";
 import type { components } from "@/lib/api-schema";
 import { getApi, type Identity } from "@/lib/api";
@@ -46,6 +47,7 @@ export default async function Teacher() {
                   <p className="text-xs text-muted-foreground">{messages.lastActivity} · {
                     student.last_activity ? dates.format(new Date(student.last_activity)) : messages.noAttempts
                   }</p>
+                  <Link aria-label={messages.viewStudentProfile} className="text-sm text-primary underline" href={"/teacher/students/" + encodeURIComponent(student.handle)}>{messages.viewStudentProfile} <span aria-hidden="true">↗</span></Link>
                 </li>
               ))}
             </ul>
@@ -61,7 +63,7 @@ export default async function Teacher() {
                         <h3 className="text-sm font-semibold">
                           {messages[item.topic]} · {item.kind ? messages[item.kind] : messages.legacyPractice}
                         </h3>
-                        <p className="text-xs text-muted-foreground">{item.is_test ? messages.testPractice : messages.reviewed}</p>
+                        <p className="text-xs text-muted-foreground">{item.is_test ? messages.testPractice : messages.savedPractice}</p>
                       </div>
                       <p className="text-sm">{messages.attemptCount} {item.attempts} · {messages.averageScore} {number.format(item.average_score)}%</p>
                     </li>

@@ -14,6 +14,7 @@ test("teacher runs the demo pipeline, inspects results, and exports", async ({ p
   const file = await page.request.get(csv!);
   expect(file.ok()).toBeTruthy();
   expect(await file.text()).toContain("prompt_sha256");
+  await page.getByRole("link", { name: "首页", exact: true }).click();
   await page.getByRole("button", { name: "学生 B", exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
   await page.goto("/teacher/evaluation");

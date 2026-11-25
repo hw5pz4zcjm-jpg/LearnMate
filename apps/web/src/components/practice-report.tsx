@@ -38,14 +38,13 @@ export function PracticeReport({ report, messages, locale }: { report: Report; m
 
   return (
     <div className="practice-report grid gap-6">
-      <section className="surface report-hero enter">
+      <section className="surface report-hero enter" data-testid="report-summary">
         <div className="grid gap-3">
           <p className="text-xs font-medium tracking-widest text-primary">{messages.roundCompleted}</p>
           {report.module_title && <p className="text-sm font-medium">{report.module_title[locale]}</p>}
           <h2 className="text-2xl font-semibold tracking-tight">{summary}</h2>
           <p className="max-w-2xl text-sm leading-7 text-muted-foreground">{messages.reportScope}</p>
           {report.is_test && <p className="mode-pill w-fit">{messages.testPractice}</p>}
-          {report.source === "public_course" && <p className="text-xs leading-6 text-muted-foreground">{messages.publicPracticeNote}</p>}
         </div>
         <div className="report-metrics">
           <div className="report-metric" data-testid="report-accuracy">
@@ -57,58 +56,13 @@ export function PracticeReport({ report, messages, locale }: { report: Report; m
         </div>
       </section>
 
-      <PersonalizedPlan report={report} locale={locale} messages={messages} />
-
-      <section className="surface recommendation-card grid gap-4">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="grid gap-2">
-            <h2 className="section-heading">{messages.recommendedPractice}</h2>
-            <p className="max-w-xl text-sm leading-7 text-muted-foreground">
-              {missed ? messages.targetedReviewNote : messages.repeatRoundNote}
-            </p>
-          </div>
-          <Button variant="default" disabled={pending} onClick={practice}>
-            {pending ? messages.practiceLoading : missed
-              ? messages.practiceMissed.replace("{count}", String(missed)) : messages.practiceNewRound}
-          </Button>
-        </div>
-        {missed > 0 && <ul className="grid gap-2 text-sm leading-6">
-          {report.items.filter((item) => !item.result.correct).map((item) => (
-            <li key={item.question_id} className="flex gap-2"><span className="text-primary">↗</span>{item.prompt[locale]}</li>
-          ))}
-        </ul>}
-        {error && <p role="alert" className="text-sm text-primary">{messages.practiceUnavailable}</p>}
-      </section>
-
-      {report.items.some((item) => item.recommendation) && <section className="surface grid gap-4 p-5 sm:p-7">
-        <h2 className="section-heading">{messages.ruleRecommendations}</h2>
-        {report.items.filter((item) => item.recommendation).map((item) => <div className="grid gap-3" key={item.question_id}>
-          <p className="text-xs leading-6 text-muted-foreground">{messages.basedOnMistake} · {item.prompt[locale]}</p>
-          <RemediationCard recommendation={item.recommendation!} sessionId={report.id} questionId={item.question_id} locale={locale} messages={messages} />
-        </div>)}
-      </section>}
-
-      <section className="surface p-5 sm:p-7">
-        <h2 className="section-heading mb-5">{messages.conceptPerformance}</h2>
-        <div className="grid gap-5">
-          {report.concepts.map((concept) => (
-            <div className="grid gap-2" key={concept.concept_id}>
-              <div className="flex flex-wrap justify-between gap-2 text-sm">
-                <span>{concept.label[locale]}</span><span className="text-muted-foreground">{concept.correct}/{concept.total} · {concept.average_score}/100</span>
-              </div>
-              <progress className="practice-progress" aria-label={concept.label[locale]} max={100} value={concept.average_score} />
-            </div>
-          ))}
-        </div>
-      </section>
-
       <section className="grid gap-3" aria-label={messages.questionReview}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="section-heading">{messages.questionReview}</h2>
           <span className="text-xs text-muted-foreground">{messages.expandReview}</span>
         </div>
         {report.items.map((item, index) => (
-          <details className="surface question-review" data-testid="question-review" data-question-id={item.question_id} key={item.question_id}>
+          <details className="surface question-review" data-testid="question-review" data-question-id={item.question_id} key={item.question_id} open={index === Math.max(0, report.items.findIndex((entry) => !entry.result.correct))}>
             <summary className="review-summary">
               <span className={item.result.correct ? "review-marker correct" : "review-marker"} aria-hidden="true">
                 {item.result.correct ? "✓" : "!"}
@@ -129,6 +83,49 @@ export function PracticeReport({ report, messages, locale }: { report: Report; m
           </details>
         ))}
       </section>
+
+      <PersonalizedPlan report={report} locale={locale} messages={messages} />
+
+      <section className="surface recommendation-card grid gap-4">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="grid gap-2">
+            <h2 className="section-heading">{messages.recommendedPractice}</h2>
+            <p className="max-w-xl text-sm leading-7 text-muted-foreground">
+              {missed ? messages.targetedReviewNote : messages.repeatRoundNote}
+            </p>
+          </div>
+          <Button variant="default" disabled={pending} onClick={practice}>
+            {pending ? messages.practiceLoading : missed
+              ? messages.practiceMissed.replace("{count}", String(missed)) : messages.practiceNewRound}
+          </Button>
+        </div>
+        {error && <p role="alert" className="text-sm text-primary">{messages.practiceUnavailable}</p>}
+      </section>
+
+      {report.items.some((item) => item.recommendation) && <details className="surface p-5 sm:p-7" data-testid="rule-alternatives">
+        <summary className="cursor-pointer text-sm font-medium">{messages.ruleRecommendations}</summary>
+        <div className="mt-4 grid gap-4">
+        {report.items.filter((item) => item.recommendation).map((item) => <div className="grid gap-3" key={item.question_id}>
+          <p className="text-xs leading-6 text-muted-foreground">{messages.basedOnMistake} · {item.prompt[locale]}</p>
+          <RemediationCard recommendation={item.recommendation!} sessionId={report.id} questionId={item.question_id} locale={locale} messages={messages} />
+        </div>)}
+        </div>
+      </details>}
+
+      <section className="surface p-5 sm:p-7">
+        <h2 className="section-heading mb-5">{messages.conceptPerformance}</h2>
+        <div className="grid gap-5">
+          {report.concepts.map((concept) => (
+            <div className="grid gap-2" key={concept.concept_id}>
+              <div className="flex flex-wrap justify-between gap-2 text-sm">
+                <span>{concept.label[locale]}</span><span className="text-muted-foreground">{concept.correct}/{concept.total} · {concept.average_score}/100</span>
+              </div>
+              <progress className="practice-progress" aria-label={concept.label[locale]} max={100} value={concept.average_score} />
+            </div>
+          ))}
+        </div>
+      </section>
+
       {report.next_module && report.next_module.id !== report.module_id && <Link className="surface p-5 text-sm text-primary" href={report.next_module.url}>
         {messages.nextLearningModule} · {report.next_module.title} ↗
       </Link>}

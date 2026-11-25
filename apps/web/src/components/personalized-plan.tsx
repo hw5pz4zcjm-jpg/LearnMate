@@ -82,7 +82,6 @@ export function PersonalizedPlan({ report, locale, messages }: { report: Report;
       <div className="grid gap-2 text-xs leading-6 text-muted-foreground">
         <p>{messages.planEvidenceSnapshot} · {plan.run.context.student.independent_correct}/{plan.run.context.student.independent_count} · {messages.estimatedMastery} {(plan.run.context.student.mastery * 100).toFixed(1)}%</p>
         <p>{messages.learningGoals[plan.run.context.preferences.goal]} · {plan.run.context.preferences.minutes} {messages.minutesUnit}</p>
-        <p>{messages.knowledgeAssumptions}</p>
       </div>
       {plan.target && <div className="grid gap-2">
         <p className="text-xs text-muted-foreground">{messages.nextPlannedQuestion} · {messages[plan.target.difficulty]} · {plan.target.language === "en" ? messages.englishOriginal : messages.bilingualQuestion}</p>
@@ -95,6 +94,7 @@ export function PersonalizedPlan({ report, locale, messages }: { report: Report;
         <div className="mt-3 grid gap-3">
           <p>{plan.run.decision_source === "local_model" ? plan.run.model_name : messages.explicitRuleFallback} · {plan.run.model_mode}</p>
           <p className="break-all text-muted-foreground">{plan.run.model_revision}</p>
+          <p>{messages.knowledgeAssumptions}</p>
           <ol className="grid gap-1">{plan.run.trace.map((step) => <li key={step}>{(messages.planSteps as Record<string, string>)[step] ?? step}</li>)}</ol>
           {plan.run.retrieval.evidence.filter((e) => (plan.run.decision.evidence_ids ?? []).includes(e.id)).map((evidence) => <div key={evidence.id} className="grid gap-2 border-t border-border pt-3">
             <p className="whitespace-pre-wrap text-muted-foreground">{evidence.body}</p>

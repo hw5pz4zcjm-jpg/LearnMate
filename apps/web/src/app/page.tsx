@@ -11,7 +11,7 @@ export default async function Home() {
   ]);
 
   return (
-    <Shell user={user.data}>
+    <Shell user={user.data} showAccountControls>
       <WorkspaceHero title={messages.subtitle} description={messages.intro} icon="layers" />
       {health.status !== 200 && <StatusPanel message={messages.unavailable} retry={messages.retry} href="/" />}
     </Shell>

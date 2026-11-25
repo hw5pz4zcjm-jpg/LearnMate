@@ -124,13 +124,8 @@ export function PracticePanel({ session, messages, locale }: { session: Practice
       </div>
       <progress className="practice-progress" aria-label={messages.practiceCount} value={completed} max={session.total} />
       {session.is_test && <p className="text-xs text-muted-foreground">{messages.testPractice}</p>}
-      {session.source === "public_course" && <div className="grid gap-2"><span className="mode-pill w-fit">{messages.publicCoursePractice}</span><p className="text-xs leading-6 text-muted-foreground">{messages.publicPracticeNote}</p></div>}
-      {question?.origin && <details className="rounded-xl border border-border p-3 text-xs leading-6">
-        <summary className="cursor-pointer">
-          <span>{messages.englishOriginal}</span> · {question.origin.license} · {messages.upstreamAiChecked}
-        </summary>
-        <div className="mt-3"><SourceNotice origin={question.origin} messages={messages} /></div>
-      </details>}
+      {session.source === "public_course" && <details className="text-xs leading-6 text-muted-foreground"><summary className="cursor-pointer"><span>{messages.publicCoursePractice}</span> · {messages.sourceDetails}</summary><p className="mt-2">{messages.publicPracticeNote}</p></details>}
+      {question?.origin && <SourceNotice origin={question.origin} messages={messages} />}
       {question && (
         <form className="grid gap-5" onSubmit={submit}>
           <div className="question-body enter" key={question.id}>

@@ -62,4 +62,5 @@ def practice_settings(settings, engine):
         assert engine.url.database == "learnmate_test"
         db.execute(text("DELETE FROM knowledge_states WHERE user_id = ANY(:users)"), {"users": [DEMO_ACCOUNTS["student-a"][0], DEMO_ACCOUNTS["student-b"][0]]})
         db.execute(text("DELETE FROM learner_preferences WHERE user_id = ANY(:users)"), {"users": [DEMO_ACCOUNTS["student-a"][0], DEMO_ACCOUNTS["student-b"][0]]})
+        db.execute(text("DELETE FROM teacher_insights WHERE student_id = ANY(:users)"), {"users": [DEMO_ACCOUNTS["student-a"][0], DEMO_ACCOUNTS["student-b"][0]]})
     return settings.model_copy(update={"test_practice_enabled": True})

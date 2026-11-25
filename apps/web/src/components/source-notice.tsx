@@ -4,7 +4,9 @@ import type { Messages } from "@/lib/i18n";
 type Origin = components["schemas"]["QuestionOrigin"];
 
 export function SourceNotice({ origin, messages }: { origin: Origin; messages: Messages }) {
-  return <aside className="grid gap-2 rounded-xl border border-border bg-muted/20 p-4 text-xs leading-6">
+  return <details className="rounded-xl border border-border p-3 text-xs leading-6" data-testid="source-details">
+    <summary className="cursor-pointer text-muted-foreground"><span>{messages.englishOriginal}</span> · {messages.sourceDetails} · {origin.review_status === "upstream_ai_checked" ? messages.reviewPendingShort : messages.upstreamHumanChecked}</summary>
+    <div className="mt-3 grid gap-3">
     <div className="flex flex-wrap gap-2">
       <span className="module-badge">{messages.englishOriginal}</span>
       <a className="module-badge" href={"https://spdx.org/licenses/" + encodeURIComponent(origin.license) + ".html"} target="_blank" rel="noreferrer noopener">{origin.license} ↗</a>
@@ -25,5 +27,6 @@ export function SourceNotice({ origin, messages }: { origin: Origin; messages: M
         </li>)}
       </ul>
     </details>
-  </aside>;
+    </div>
+  </details>;
 }

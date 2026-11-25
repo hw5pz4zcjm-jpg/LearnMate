@@ -10,14 +10,10 @@ export function PracticeFeedback({ result, messages, locale }: { result: Attempt
   return (
     <div className="grid gap-5">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="mode-pill">{result.is_test ? messages.testPractice
-          : result.source === "open_bank" ? messages.openBankTitle : result.source === "public_course" ? messages.publicCoursePractice : messages.reviewed}</span>
+        {result.is_test && <span className="mode-pill">{messages.testPractice}</span>}
         <strong>{messages.diagnosis[result.error_label]} · {result.score}%</strong>
       </div>
-      <p className="text-xs text-muted-foreground">
-        {result.correct_option ? messages.fixedAnswerScoring : result.mode === "DEMO" ? messages.ruleScoring : result.mode}
-      </p>
-      {result.origin && <SourceNotice origin={result.origin} messages={messages} />}
+      {!result.correct_option && <p className="text-xs text-muted-foreground">{result.mode === "DEMO" ? messages.ruleScoring : messages.rubric}</p>}
       {result.degraded && <p className="text-sm text-muted-foreground">{messages.modelFallback}</p>}
       {result.explanation ? <section className="grid gap-2">
         <h3 className="font-semibold">{messages.answerExplanation}</h3>
@@ -39,6 +35,7 @@ export function PracticeFeedback({ result, messages, locale }: { result: Attempt
           </ul>
         </section>
       )}
+      {result.origin && <SourceNotice origin={result.origin} messages={messages} />}
       <details className="grid gap-2">
         <summary className="cursor-pointer text-sm text-muted-foreground">{messages.supportingSources}</summary>
         {!result.evidence.length ? <p className="mt-3 text-sm text-muted-foreground">{messages.noDirectEvidence}</p> : (

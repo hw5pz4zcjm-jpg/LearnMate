@@ -92,7 +92,7 @@ export default async function ModulePage({ params, searchParams }: {
                   <strong>{content.next_module.title}</strong></span><span className="text-primary" aria-hidden="true">↗</span>
               </Link>
             )}
-            <p className="text-xs leading-6 text-muted-foreground">{messages.moduleReviewNote}</p>
+            <details className="text-xs leading-6 text-muted-foreground"><summary className="cursor-pointer">{messages.courseContentDetails}</summary><p className="mt-2">{messages.moduleReviewNote}</p></details>
           </article>
         </div>
       )}
