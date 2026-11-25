@@ -225,3 +225,5 @@ change为ch-05-guided-study-home。阅读Codecademy、Brilliant、Khan Academy�
 桌面/手机截图.cache/guided-dashboard-desktop.png、guided-dashboard-mobile.png及searchable-bank-mobile.png已保存并核对布局。新备份backups/learnmate-20261125-214737-ce850b7b.dump为2265157字节，PGDMP头校验通过；本轮不重复恢复。D盘当次余71.85GiB，无新依赖、迁移、模型下载、付费调用、公开发布或数据清理。
 
 后续优先真实课程内容复核与独立学生试用，CH-02仍6/8。模型、题库与BKT的既有限制不变。恢复先读本节和最新git log，不重做已通过验证；提交与规格归档编号在后续补充。
+
+本轮功能提交7b636a4（guide study continuation and searchable skill directory）。guided-study主规格已同步，归档openspec/changes/archive/2026-11-25-ch-05-guided-study-home，20项主规格严格校验全部通过。剩余未归档仅CH-02人工审核6/8。后续交接提交仅记录本段与归档，不重复产品测试。

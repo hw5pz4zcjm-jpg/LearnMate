@@ -2,7 +2,7 @@
 **Goal:** 在本人真实进度基础上突出下一步，并快速找到知识点。
 **Architecture:** 复用模块进度/会话/保存计划的只读汇总；服务端工作台、客户端目录筛选。
 **Tech Stack:** 既有FastAPI/PostgreSQL/Next.js，不新增依赖或迁移。
-**Spec:** openspec/changes/ch-05-guided-study-home/design.md
+**Spec:** openspec/changes/archive/2026-11-25-ch-05-guided-study-home/design.md
 ## Constraints
 既有自动批准继续；无付费API、GET无模型、无数据写入；完成数不使用子集成绩或旧规则概率。
 ## Tasks
