@@ -243,3 +243,5 @@ LangGraph新增assess_recommendation第五节点，模型一次返回活动和lo
 真实4B计划b526007d-305b-4888-93cd-6f968c0f5181，输入“我是随便选的”，给出foundation、模型自评medium，没有强制追问；完整证据.cache/live-recommend-first-plan.json，截图.cache/recommend-first-mobile.png。DEMO用例明确离线，仅验证低把握交互，不计AI表现。备份backups/learnmate-20261126-105930-280d7bfe.dump为2277943字节，PGDMP检查通过，本轮不重复恢复。D盘余71.85GiB，无迁移、新依赖、付费调用或数据清理。
 
 后续需要真实教师核验错因、独立后测和足够样本才可校准推荐解决问题的概率；当前仅保存数据契约和原计划/执行关联，没有完成因果概率计算。CH-02人审仍6/8。恢复先读本节和最新git log，不重复文档和已通过测试。提交/归档编号在后续补充。
+
+本轮功能提交d49350d（recommend before optional clarification and disclose assessment uncertainty）。personalized-learning增量已同步，原要求与Purpose保留；归档openspec/changes/archive/2026-11-26-ch-03-recommend-before-clarify，20项主规格严格校验通过。仅CH-02人审6/8仍未归档。后续提交仅保存本段与归档，不重复产品测试。
