@@ -1,10 +1,10 @@
 {
-  "version": "open-ml-recall-v2",
+  "version": "open-ml-recall-v3",
   "repository": "https://github.com/mtoan651/ml-recall",
   "revision": "75dab4b8e0f0d65fff03404744ec45f0df7bc756",
-  "canonical_sha256": "2cadb96fc167e36b652f8c058aa1b3f2b697db8854fb97ddd92079ba1cde3f9a",
-  "bank_sha256": "f377bc1842e8cb7e0beab1b2932e3eeb2e9b823c5a93b473af1804d2fec5ec6b",
-  "records_sha256": "64a96d42b88b931089779e736c9a31b5f5d68c5722a9159e7e436b44c2a06a3f",
+  "canonical_sha256": "3ab9236ee3c30867e11c6f43eb7a923c1a06bfcb5131618934180da4a805c407",
+  "bank_sha256": "a728e18eadc6657916022a2d2123fb07c5b99cc3d87172eb8e9d02bd0307f89f",
+  "records_sha256": "6fd96c058d6274565c442a8fc6dd9ec9f31270e68222c7c7cd276fd8f7534b4d",
   "license_files": {
     "licenses/Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
     "licenses/CC-BY-4.0.txt": "9d1fff9b7e8560c44dd1b9b0f6ba73fb1120a4c66bba1a76703a45766224deaa",
@@ -47,15 +47,21 @@
     "src/content/quizzes/nlp/tokenization.yaml": "a42aca69400757243c84860604fcb917263359a5821fe673a8304e99873c6194",
     "src/content/quizzes/practice/huggingface.yaml": "6541883af9fafd5a10f4dbb37acac76807c6be4f033bd3d6e8d6fa63d369523d",
     "src/content/quizzes/practice/numpy.yaml": "6ba7ab3d95d17d0510912463f12fac67b0228b8af3ee490ec262bbce6c6abb38",
-    "src/content/quizzes/practice/pytorch.yaml": "16df4b40a2ee2e80b0e2430e1bd2d70c2dc731d02f3221441d78e78fbee4c36d"
+    "src/content/quizzes/practice/pytorch.yaml": "16df4b40a2ee2e80b0e2430e1bd2d70c2dc731d02f3221441d78e78fbee4c36d",
+    "src/content/quizzes/dl/architectures.yaml": "09369368c8c8db20c701557e7c2aeabfffd95158569ee5a8f2a81eead160a14e",
+    "src/content/quizzes/dl/xai.yaml": "2166c835473693a0941f64a6c2fb7a036e9660e5c1fe45d1d6edeae95be9cca8",
+    "src/content/quizzes/math/linear-algebra.yaml": "8ef98422055daa313f275243e94d006c73f40415112193cf6e09c0aa88f3d89a",
+    "src/content/quizzes/math/optimization.yaml": "96f5b6c2f22236f0f42fe0aeee4cffaa466d75db3eddf60000a562e53602708a",
+    "src/content/quizzes/ml/clustering.yaml": "81d0ec4449eaa0b0e9eb657ef8996492cdc621160592cc3c9475c7d99fd91cb4",
+    "src/content/quizzes/ml/trees-ensembles.yaml": "e5cb9ee8aa6c399d6fc8513acf1993c90d8e32dc97602e1d80868b221fd4cff7"
   },
-  "selected": 1101,
+  "selected": 1298,
   "course_unique": 43,
-  "total_unique": 1144,
+  "total_unique": 1341,
   "rejected": {
-    "unapproved_license_or_usage": 203,
-    "not_single_answer": 832,
-    "external_visual_context": 33,
+    "unapproved_license_or_usage": 246,
+    "not_single_answer": 970,
+    "external_visual_context": 36,
     "duplicate_stem": 4,
     "no_review_or_reference": 6
   },

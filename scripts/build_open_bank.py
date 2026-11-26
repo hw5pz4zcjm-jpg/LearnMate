@@ -19,10 +19,10 @@ REPOSITORY = "https://github.com/mtoan651/ml-recall"
 CACHE = ROOT / ".cache/ml-recall-audit"
 SELECTED = {
     "nlp": None, "llm": None,
-    "dl": {"neural-networks", "training", "frameworks", "rnn", "transformers", "transfer-learning"},
+    "dl": {"neural-networks", "training", "frameworks", "rnn", "transformers", "transfer-learning", "architectures", "xai"},
     "ml": {"ml-basics", "data-prep", "metrics", "linear-regression", "logistic-regression",
-           "classification", "nonparametric", "svm", "probabilistic-models", "learning-theory", "dim-reduction"},
-    "math": {"probability", "statistics", "information-theory"},
+           "classification", "nonparametric", "svm", "probabilistic-models", "learning-theory", "dim-reduction", "clustering", "trees-ensembles"},
+    "math": {"probability", "statistics", "information-theory", "linear-algebra", "optimization"},
     "practice": {"huggingface", "pytorch", "numpy"},
 }
 LICENSES = {
@@ -55,7 +55,11 @@ def main():
     course = json.loads((ROOT / "datasets/public-course-bank.json").read_bytes())
     seen = {stem_key(q["prompt"]["en"]) for q in course["questions"]}
     questions, records, files, rejected = [], [], {}, Counter()
-    for path in sorted((base / "quizzes").rglob("*.yaml")):
+    previous_manifest = OPEN_ROOT / "history/open-ml-recall-v2/manifest.json"
+    previous_files = set(json.loads(previous_manifest.read_bytes())["source_files"])
+    # Existing source order wins duplicate stems so every frozen v2 question survives.
+    paths = sorted((base / "quizzes").rglob("*.yaml"), key=lambda p: (p.relative_to(CACHE).as_posix() not in previous_files, p.as_posix()))
+    for path in paths:
         raw = path.read_bytes()
         data = yaml.safe_load(raw)
         domain, topic = data["domain"], data["topic"]

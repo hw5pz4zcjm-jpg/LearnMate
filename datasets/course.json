@@ -99,6 +99,276 @@
       "topic": "classification",
       "locale": "zh",
       "sha256": "10dd8be313125c44419a90784396610f3d7637ee75e769b3c6cd540e07c708e2"
+    },
+    {
+      "path": "chapters/en/chapter1/2.mdx",
+      "topic": "classification",
+      "locale": "en",
+      "sha256": "8d62e68fb7a8181f64bfc724aef5445a3284e740ae9b58c66d78746ab2d72fb8"
+    },
+    {
+      "path": "chapters/en/chapter1/3.mdx",
+      "topic": "classification",
+      "locale": "en",
+      "sha256": "169a95c39c36c9e2f9e846239a8a3afd1bac6be2033bbcacbfa2d72823cc9f90"
+    },
+    {
+      "path": "chapters/en/chapter1/4.mdx",
+      "topic": "classification",
+      "locale": "en",
+      "sha256": "95141044df4d7baca23bf8e0f60650ef2085a1ea043b3669567710b5bc6e7579"
+    },
+    {
+      "path": "chapters/en/chapter1/5.mdx",
+      "topic": "classification",
+      "locale": "en",
+      "sha256": "d1361ea57036b1b4998145ecb0a26f9751b86975a832e9d9ece1c3fcf35c8f54"
+    },
+    {
+      "path": "chapters/en/chapter1/6.mdx",
+      "topic": "classification",
+      "locale": "en",
+      "sha256": "8b543756a16eeedfbc688d00cc89e06b8c898386124037df6730d25986842993"
+    },
+    {
+      "path": "chapters/en/chapter5/2.mdx",
+      "topic": "preprocessing",
+      "locale": "en",
+      "sha256": "c8ed7f8026d4d7058353b5e533ac9a74d02f080895747e7b180ff29752b8328c"
+    },
+    {
+      "path": "chapters/en/chapter5/3.mdx",
+      "topic": "preprocessing",
+      "locale": "en",
+      "sha256": "c01e0c1ead61c5e2e366dc302266cf9c71c62e9a668b2e99bb3dfa6566252210"
+    },
+    {
+      "path": "chapters/en/chapter5/4.mdx",
+      "topic": "preprocessing",
+      "locale": "en",
+      "sha256": "a0011fd532e6727294d213bedfd693af58d2351270a2c257eebbf947ee084050"
+    },
+    {
+      "path": "chapters/en/chapter5/5.mdx",
+      "topic": "preprocessing",
+      "locale": "en",
+      "sha256": "fa7c57212a4d439ea1b58c1868a9ae1d3f9b484e884ec8edd508e56ff445c7b5"
+    },
+    {
+      "path": "chapters/en/chapter5/6.mdx",
+      "topic": "preprocessing",
+      "locale": "en",
+      "sha256": "ed7420192a8997c7921162d030490f2c867957de266a3d6ecb553a8a957c03c7"
+    },
+    {
+      "path": "chapters/en/chapter6/2.mdx",
+      "topic": "preprocessing",
+      "locale": "en",
+      "sha256": "0414abe7ae8fd866129e1a1bea61d43002aae4023a424586fc662eb4f61c9e06"
+    },
+    {
+      "path": "chapters/en/chapter6/3.mdx",
+      "topic": "preprocessing",
+      "locale": "en",
+      "sha256": "07d069fd0d2e77ef072e1749fc62252ebdd53b0b95bf19a598597c4cd1523af9"
+    },
+    {
+      "path": "chapters/en/chapter6/4.mdx",
+      "topic": "preprocessing",
+      "locale": "en",
+      "sha256": "4f05b1ddcb8978a487c1f9677f8d1926bd033e81a3d57096a01ae70412ddd3f4"
+    },
+    {
+      "path": "chapters/en/chapter6/6.mdx",
+      "topic": "preprocessing",
+      "locale": "en",
+      "sha256": "8d7521e367d858704f4bd1e4ea3332f107ce8bc43fa497e41be05aedc0c509c7"
+    },
+    {
+      "path": "chapters/en/chapter6/7.mdx",
+      "topic": "preprocessing",
+      "locale": "en",
+      "sha256": "f7ba84d0c80416a9f0471a7f6c4f71c82faebaf25a22e56b588cea93b63cc36d"
+    },
+    {
+      "path": "chapters/en/chapter6/8.mdx",
+      "topic": "preprocessing",
+      "locale": "en",
+      "sha256": "6f21fd8666ae56fcc1fe7a86862a37565eace6816b65626acb20f0e5088f09ba"
+    },
+    {
+      "path": "chapters/en/chapter7/3.mdx",
+      "topic": "classification",
+      "locale": "en",
+      "sha256": "3d1d5fa7306e865b58565b3cda03b99d1ce45db4a595ac2c4f38368aa632743f"
+    },
+    {
+      "path": "chapters/en/chapter8/2.mdx",
+      "topic": "evaluation",
+      "locale": "en",
+      "sha256": "547c9505238a2bceedfdd827a8ed49e8e4fdcb7e9596875757851944cb393142"
+    },
+    {
+      "path": "chapters/en/chapter8/3.mdx",
+      "topic": "evaluation",
+      "locale": "en",
+      "sha256": "a01674f6b8abc2b1f405fe5072aec757b27b46164bcfb08a6002f4bbce6df892"
+    },
+    {
+      "path": "chapters/en/chapter8/4.mdx",
+      "topic": "evaluation",
+      "locale": "en",
+      "sha256": "b52666f60d1c401dfedd0b5ed3bf396edb8517fcee35208dec337f3c0a923ef1"
+    },
+    {
+      "path": "chapters/en/chapter8/5.mdx",
+      "topic": "evaluation",
+      "locale": "en",
+      "sha256": "135a02e02503b3a6a3aed4e55645fcb30fff86e1f21f41d2d7e723017da7c84c"
+    },
+    {
+      "path": "chapters/zh-CN/chapter1/2.mdx",
+      "topic": "classification",
+      "locale": "zh",
+      "sha256": "f40ae08d4b97e72d4283f2bbcc86d438b561c47639a1fc18858949dd1cf9a962"
+    },
+    {
+      "path": "chapters/zh-CN/chapter1/3.mdx",
+      "topic": "classification",
+      "locale": "zh",
+      "sha256": "f10a3a8161ad00fb15d0b3a41363876724caeaf320141355bb12ad4d6796c49f"
+    },
+    {
+      "path": "chapters/zh-CN/chapter1/4.mdx",
+      "topic": "classification",
+      "locale": "zh",
+      "sha256": "050997b4c486ac21f794c0bb0aa77208b90c1fb17c7538b11d94d865c5163860"
+    },
+    {
+      "path": "chapters/zh-CN/chapter1/5.mdx",
+      "topic": "classification",
+      "locale": "zh",
+      "sha256": "448e6f20a8a6c462dfd346d2fec52bca437a6dd40714d1a1572a1ee8304d7946"
+    },
+    {
+      "path": "chapters/zh-CN/chapter1/6.mdx",
+      "topic": "classification",
+      "locale": "zh",
+      "sha256": "d121dfabdef3c0195041d94709341688ac6473b1b7c18f2a96138fd6f1b1c3bf"
+    },
+    {
+      "path": "chapters/zh-CN/chapter1/7.mdx",
+      "topic": "classification",
+      "locale": "zh",
+      "sha256": "40749a7fac9b51ddf13347aba6bd1848b6fde7b29c35a770bce1381d8a05d8b3"
+    },
+    {
+      "path": "chapters/zh-CN/chapter1/8.mdx",
+      "topic": "classification",
+      "locale": "zh",
+      "sha256": "c94cc354f9350712f236f408c02c60731bdbade6d93c69b00396df7f9b09ab3b"
+    },
+    {
+      "path": "chapters/zh-CN/chapter1/9.mdx",
+      "topic": "classification",
+      "locale": "zh",
+      "sha256": "8bc14e6f6b5cd19221ea1a349d67678ba7774e6b4e52791c5d2222e48000115c"
+    },
+    {
+      "path": "chapters/zh-CN/chapter5/2.mdx",
+      "topic": "preprocessing",
+      "locale": "zh",
+      "sha256": "3725ff719d335a87b7eefd7403f59996e6326db3b41038602690ff0b4f770e5f"
+    },
+    {
+      "path": "chapters/zh-CN/chapter5/3.mdx",
+      "topic": "preprocessing",
+      "locale": "zh",
+      "sha256": "537275a2720614da374b2f0a5fc02def1f3f15b29a16f2bf14f53a9624e08a56"
+    },
+    {
+      "path": "chapters/zh-CN/chapter5/4.mdx",
+      "topic": "preprocessing",
+      "locale": "zh",
+      "sha256": "a2fc5389f421c693e10b8e384c60419d29d046b8b588d9c01b833e3ead1a8464"
+    },
+    {
+      "path": "chapters/zh-CN/chapter5/5.mdx",
+      "topic": "preprocessing",
+      "locale": "zh",
+      "sha256": "7737293037788e182dd85ca71f437ac8809a9cc6d88e334ffe03fab6dab36ec2"
+    },
+    {
+      "path": "chapters/zh-CN/chapter5/6.mdx",
+      "topic": "preprocessing",
+      "locale": "zh",
+      "sha256": "bd6912c88689c64f3ef37a12dd6cbf0915e9c79ccc8538e34e341b275cdec51a"
+    },
+    {
+      "path": "chapters/zh-CN/chapter6/2.mdx",
+      "topic": "preprocessing",
+      "locale": "zh",
+      "sha256": "968ea5ade0ba83a985e6b0ba8ae74fe2c2d9cb9e53bc30bf214c05e7781e27c2"
+    },
+    {
+      "path": "chapters/zh-CN/chapter6/3.mdx",
+      "topic": "preprocessing",
+      "locale": "zh",
+      "sha256": "354fa3ee4f87486475d8d6403be1b8ec687333d5701f9671fc7e352896dfb0f2"
+    },
+    {
+      "path": "chapters/zh-CN/chapter6/4.mdx",
+      "topic": "preprocessing",
+      "locale": "zh",
+      "sha256": "3b1df4477b726d53068829911757c1c53840de519882db91fb42792211dec6ed"
+    },
+    {
+      "path": "chapters/zh-CN/chapter6/6.mdx",
+      "topic": "preprocessing",
+      "locale": "zh",
+      "sha256": "020ac5aac0cba23ca458e457a873533d1772a4ceac1fe6b330a5144809d8be62"
+    },
+    {
+      "path": "chapters/zh-CN/chapter6/7.mdx",
+      "topic": "preprocessing",
+      "locale": "zh",
+      "sha256": "c8f6e3c88e340b05453449b62f863b0eb09ae025d420db2329c7a1526a2a4413"
+    },
+    {
+      "path": "chapters/zh-CN/chapter6/8.mdx",
+      "topic": "preprocessing",
+      "locale": "zh",
+      "sha256": "9ddf65fe7f0b116ba8af446a551a9f1112a70196a767693b52962f5c133ed748"
+    },
+    {
+      "path": "chapters/zh-CN/chapter7/3.mdx",
+      "topic": "classification",
+      "locale": "zh",
+      "sha256": "e14f59e976b6487271f3a5bcfe38f9d18e105cc5f74271a3b5c2bc038ada41d1"
+    },
+    {
+      "path": "chapters/zh-CN/chapter8/2.mdx",
+      "topic": "evaluation",
+      "locale": "zh",
+      "sha256": "42c14226bc619f21371486adb19df81a5a0cd3849b21c52843e5d8320024db29"
+    },
+    {
+      "path": "chapters/zh-CN/chapter8/3.mdx",
+      "topic": "evaluation",
+      "locale": "zh",
+      "sha256": "7b0d76adbcc01d12592c9e51ffe83d688985d498303409825490bb999d6224b1"
+    },
+    {
+      "path": "chapters/zh-CN/chapter8/4.mdx",
+      "topic": "evaluation",
+      "locale": "zh",
+      "sha256": "1c2723503c345da9bc0f0c49a6c074ba3dd32a28d867f5e976d5597df83f5778"
+    },
+    {
+      "path": "chapters/zh-CN/chapter8/5.mdx",
+      "topic": "evaluation",
+      "locale": "zh",
+      "sha256": "1656dddaf10fc5b650c3ca3b95ba8290ddacc859f08ef43b72819e765bf3755d"
     }
   ]
 }

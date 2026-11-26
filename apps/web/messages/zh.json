@@ -328,6 +328,12 @@
   "recommendationUnavailable": "推荐题可能已完成或暂不可用，请刷新报告重新匹配。",
   "basedOnMistake": "对应错题",
   "openSkillTitles": {
+    "clustering": "聚类方法",
+    "trees-ensembles": "决策树与集成学习",
+    "linear-algebra": "线性代数基础",
+    "optimization": "优化与梯度方法",
+    "architectures": "神经网络结构",
+    "xai": "模型解释与可解释性",
     "frameworks": "深度学习框架",
     "neural-networks": "神经网络基础",
     "rnn": "循环神经网络",

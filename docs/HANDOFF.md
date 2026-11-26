@@ -1,6 +1,6 @@
 # LearnMate 开发交接
 
-更新于 2026-11-24（北京时间）。当前分支 `main`。CH‑03 至 CH‑05 已有本地可运行交付，本轮完成 CH‑04 教学诊断补充与 CH‑05 回归。CH‑02 的人工审核独立待办，后续工程工作继续按既定授权推进。
+更新于 2026-11-26（北京时间）。当前分支 `main`。最新内容扩容见文末：1341道去重学习题、61份课程原文、2797个可检索段落。CH‑02 的人工审核独立待办，后续工程工作继续按既定授权推进。
 
 ## 本轮成果与证据
 
@@ -228,7 +228,7 @@ change为ch-05-guided-study-home。阅读Codecademy、Brilliant、Khan Academy�
 
 本轮功能提交7b636a4（guide study continuation and searchable skill directory）。guided-study主规格已同步，归档openspec/changes/archive/2026-11-25-ch-05-guided-study-home，20项主规格严格校验全部通过。剩余未归档仅CH-02人工审核6/8。后续交接提交仅记录本段与归档，不重复产品测试。
 
-## 2026-11-26 先推荐再自愿补充（当前续工入口）
+## 2026-11-26 先推荐再自愿补充
 
 change为ch-03-recommend-before-clarify。用户明确成功指“推荐解决错因”，不是下题答对。已实现推荐优先和未校准有效性把握；没有效果核验数据，真实成功概率仍不可估，API固定probability=null/calibrated=false，不能称为已计算的成功率。说明在docs/RECOMMENDATION_CONFIDENCE.md。
 
@@ -245,3 +245,17 @@ LangGraph新增assess_recommendation第五节点，模型一次返回活动和lo
 后续需要真实教师核验错因、独立后测和足够样本才可校准推荐解决问题的概率；当前仅保存数据契约和原计划/执行关联，没有完成因果概率计算。CH-02人审仍6/8。恢复先读本节和最新git log，不重复文档和已通过测试。提交/归档编号在后续补充。
 
 本轮功能提交d49350d（recommend before optional clarification and disclose assessment uncertainty）。personalized-learning增量已同步，原要求与Purpose保留；归档openspec/changes/archive/2026-11-26-ch-03-recommend-before-clarify，20项主规格严格校验通过。仅CH-02人审6/8仍未归档。后续提交仅保存本段与归档，不重复产品测试。
+
+## 2026-11-26 学习资料与题库扩容（当前续工入口）
+
+用户要求只丰富可学习内容。本轮HF固定版本中英文正文16→61份（新增45），可检索原文859→2797段；包括数据集操作、FAISS语义检索、WordPiece、Unigram、分词器训练、Token分类与训练调试。原十模块、20份讲义和43道双语检测题保持冻结。官方中英第一章目录不同，逐语言选择有效正文，排除英语独立测验。下载脚本核对固定提交Git blob及SHA-256，导入继续核对SHA-256。
+
+扩展库open-ml-recall-v3为1298题/38技能，比v2新增197题/6技能：聚类21、决策树与集成42、线性代数34、优化57、网络结构20、模型解释23。加43道原课程题共1341道去重知识题。每题保留固定答案、完整原解析、来源行链接、逐题许可；1298题均仅上游claude检查，独立教师复核待完成，英文原题不冒充双语翻译。v1/v2快照保留，测试逐字段确认v2全部1101题完整包含于v3。
+
+真实learnmate数据库已重复导入，第二次题库新增0、段落计数不变。导入前111个学习会话ID/绑定版本全部保留；重载API后实际读取已有v2会话成功。新增六类目录可开始练习，聚类整轮答错后可执行未做的同skill不同题推荐；测试使用DEMO验证流程，不产生AI教学性能数据。原个性化4B服务配置保留，没有付费调用、新依赖或迁移。
+
+验证：相关pytest 14/14（资料、转换忠实、冻结、六主题练习、推荐、隔离）；手机浏览器4/4（新增主题练习、新WordPiece双语原文、目录筛选/恢复、阅读翻页），390px无横向溢出。Ruff、ESLint、Next.js生产构建通过；一次只读审查未发现重要问题。证据.cache/content-expansion-import.json和.cache/expanded-course-mobile.png。按偏好不重复无关全量验证。
+
+扩容前备份backups/learnmate-20261126-115551-81380666.dump；扩容后backups/learnmate-20261126-120057-3fef3d01.dump（3589393字节，PGDMP检查通过）。D盘实际余约71.7GiB，不做数据清理。内容来源与许可详见datasets/MANIFEST.md和docs/OPEN_BANK.md。体验http://127.0.0.1:3100/question-bank；原文从课程→课程资料→查看全部原始资料进入。
+
+后续只需完成真实教师复核与学生效果验证；不把工程完成冒充人审或真实教学效果。CH-02原人审仍6/8。本轮OpenSpec ch-02-expand-learning-content收尾提交/同步/归档编号随后补充。续工先读本节及最新git log，避免重复已通过测试。

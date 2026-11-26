@@ -1565,7 +1565,7 @@ export interface components {
             question_id?: string | null;
             /**
              * Version
-             * @default open-ml-recall-v2
+             * @default open-ml-recall-v3
              */
             version: string;
             prompt?: components["schemas"]["LocalizedContent"] | null;

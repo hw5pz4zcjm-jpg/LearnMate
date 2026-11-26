@@ -328,6 +328,12 @@
   "recommendationUnavailable": "The recommendation may have been completed or become unavailable. Refresh the report to match again.",
   "basedOnMistake": "Based on your mistake",
   "openSkillTitles": {
+    "clustering": "Clustering",
+    "trees-ensembles": "Decision Trees & Ensembles",
+    "linear-algebra": "Linear Algebra",
+    "optimization": "Optimization & Gradient Methods",
+    "architectures": "Neural Network Architectures",
+    "xai": "Model Interpretability",
     "frameworks": "Deep Learning Frameworks",
     "neural-networks": "Neural Network Basics",
     "rnn": "Recurrent Neural Networks",

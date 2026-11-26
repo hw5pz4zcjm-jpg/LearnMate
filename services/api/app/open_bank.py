@@ -14,7 +14,7 @@ from app.course import ROOT
 from app.evaluation_data import normalized
 from app.question_bank import PracticeQuestion, Slug
 
-OPEN_VERSION = "open-ml-recall-v2"
+OPEN_VERSION = "open-ml-recall-v3"
 OPEN_ROOT = ROOT / "datasets/open-bank"
 
 
