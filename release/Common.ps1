@@ -52,9 +52,16 @@ function Initialize-Compose($Manifest, $State, [bool] $Ai) {
     $env:LEARNMATE_RELEASE_TAG = $Manifest.tag
     $env:RELEASE_DB_PASSWORD = $State.password
     $env:WEB_PORT = [string]$State.port
-    $env:MODEL_MODE = if ($Ai) { 'LOCAL' } else { 'DEMO' }
     Remove-Item Env:COMPOSE_PROFILES -ErrorAction SilentlyContinue
     $script:ComposeArgs = @('compose', '--project-name', $State.project, '--file', (Join-Path $PSScriptRoot 'compose.yaml'))
+    if ($Ai) { $script:ComposeArgs += @('--file', (Join-Path $PSScriptRoot 'models/compose.local-model.yaml')) }
+}
+
+function Test-ReleasePort([int] $Port) {
+    $listener = New-Object Net.Sockets.TcpListener([Net.IPAddress]::Loopback, $Port)
+    try { $listener.Start(); return $true }
+    catch [Net.Sockets.SocketException] { return $false }
+    finally { $listener.Stop() }
 }
 
 function Assert-PackageFiles($Manifest) {

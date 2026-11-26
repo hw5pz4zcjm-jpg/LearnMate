@@ -7,12 +7,7 @@ x-api: &api
     LEARNMATE_WEB_ORIGIN: http://127.0.0.1:${WEB_PORT:-3100}
     LEARNMATE_DEMO_ENABLED: "true"
     LEARNMATE_TEST_PRACTICE_ENABLED: "false"
-    LEARNMATE_MODEL_MODE: ${MODEL_MODE:-DEMO}
-    LEARNMATE_MODEL_PROTOCOL: openai-compatible
-    LEARNMATE_MODEL_URL: http://127.0.0.1:8080/v1
-    LEARNMATE_MODEL_NAME: learnmate-personalizer
-    LEARNMATE_MODEL_REVISION: a06e946bb6b655725eafa393f4a9745d460374c9
-    LEARNMATE_LOCAL_MODEL_TIMEOUT: "65"
+    LEARNMATE_MODEL_MODE: DEMO
   networks: [private]
 services:
   db:
@@ -41,6 +36,7 @@ services:
       db: {condition: service_healthy}
   api:
     <<: *api
+    networks: [private, cloud]
     restart: unless-stopped
     depends_on:
       init: {condition: service_completed_successfully}
@@ -65,23 +61,9 @@ services:
       interval: 3s
       timeout: 4s
       retries: 30
-  model:
-    image: learnmate-model:${LEARNMATE_RELEASE_TAG:?Release tag is required}
-    platform: linux/amd64
-    pull_policy: never
-    profiles: [ai]
-    command: ["--model", /models/qwen3-4b-instruct-2507-q4_k_m.gguf, "--host", "127.0.0.1", "--port", "8080", "--alias", learnmate-personalizer, "--ctx-size", "4096", "--parallel", "1", "--threads", "4", "--n-gpu-layers", "0"]
-    volumes:
-      - type: bind
-        source: ./models
-        target: /models
-        read_only: true
-    network_mode: service:api
-    depends_on:
-      api: {condition: service_healthy, restart: true}
-    restart: unless-stopped
 networks:
   private: {internal: true}
   browser: {}
+  cloud: {}
 volumes:
   learning-data:

@@ -51,7 +51,7 @@ try {
     Invoke-Docker save --platform linux/amd64 --output (Join-Path $base 'images.tar') @images
 
     $files = @('Common.ps1', 'Start-LearnMate.ps1', 'Stop-LearnMate.ps1', 'Start-LearnMate.cmd',
-               'Start-with-AI.cmd', 'Stop-LearnMate.cmd', 'compose.yaml', 'START-HERE.md')
+               'Stop-LearnMate.cmd', 'compose.yaml', 'START-HERE.md')
     foreach ($name in $files) { Copy-Item -LiteralPath (Join-Path $root "release/$name") -Destination $base }
     $sourceZip = Join-Path $base 'source.zip'
     git archive --format=zip --output=$sourceZip HEAD
@@ -68,7 +68,7 @@ try {
         }
     } finally { $sourceArchive.Dispose() }
     Write-Manifest (Join-Path $base 'release.json') $base ($files + 'source.zip' + 'images.tar') $images
-    Write-Zip $base (Join-Path $out 'LearnMate-Windows-x64.zip')
+    Write-Zip $base (Join-Path $out 'LearnMate-Cloud-Windows-x64.zip')
 
     if ($IncludeAi) {
         $modelMeta = Get-Content -LiteralPath 'datasets/personalization-model.json' -Raw | ConvertFrom-Json
@@ -86,13 +86,15 @@ try {
         Invoke-Docker tag $modelUpstream "learnmate-model:$tag"
         Invoke-Docker save --platform linux/amd64 --output (Join-Path $model 'model-image.tar') "learnmate-model:$tag"
         Copy-Item -LiteralPath 'release/AI-NOTICES.md', 'release/llama.cpp-LICENSE.txt' -Destination $model
+        Copy-Item -LiteralPath 'release/compose.local-model.yaml' -Destination $model
         Copy-Item -LiteralPath 'datasets/open-bank/licenses/Apache-2.0.txt' -Destination (Join-Path $model 'Qwen-Apache-2.0.txt')
         $modelMeta.runtime = 'llama.cpp b12723 Linux amd64 CPU'
         $modelMeta | ConvertTo-Json -Depth 4 |
             Set-Content -LiteralPath (Join-Path $model 'personalization-model.json') -Encoding utf8NoBOM
         $modelFiles = Get-ChildItem -LiteralPath $model -File | ForEach-Object { 'models/' + $_.Name }
         $modelRoot = Split-Path -Parent $model
-        Write-Manifest (Join-Path $model 'model-release.json') $modelRoot $modelFiles @("learnmate-model:$tag")
+        Copy-Item -LiteralPath 'release/Start-with-AI.cmd' -Destination $modelRoot
+        Write-Manifest (Join-Path $model 'model-release.json') $modelRoot ($modelFiles + 'Start-with-AI.cmd') @("learnmate-model:$tag")
         Write-Zip $modelRoot (Join-Path $out 'LearnMate-AI-CPU-x64.zip')
     }
     Copy-Item -LiteralPath 'release/START-HERE.md' -Destination $out

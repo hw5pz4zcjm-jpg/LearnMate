@@ -18,7 +18,7 @@ const field = "min-w-0 w-full rounded-lg border border-border bg-background px-3
 
 export function AISettings({ initial, messages }: { initial: View; messages: Messages["aiSettings"] }) {
   const [active, setActive] = useState(initial);
-  const [mode, setMode] = useState<Mode>(initial.mode);
+  const [mode, setMode] = useState<Mode>(initial.mode === "configured" && !initial.local_model ? "rules" : initial.mode);
   const [provider, setProvider] = useState<Provider>(initial.provider ?? "openrouter");
   const [model, setModel] = useState(initial.mode === "cloud" ? initial.model : providers.openrouter.model);
   const [safeTrial, setSafeTrial] = useState(false);
@@ -102,12 +102,11 @@ export function AISettings({ initial, messages }: { initial: View; messages: Mes
       <select className={field} value={mode} disabled={pending} onChange={(event) => {
         setMode(event.target.value as Mode); setTest(null); setNotice(""); setApiKey(""); setSafeTrial(false);
       }}>
-        <option value="configured">{messages.configured}</option>
+        {active.local_model && <option value="configured">{messages.configured}</option>}
         <option value="rules">{messages.rules}</option>
         <option value="cloud">{messages.cloud}</option>
       </select>
     </label>
-    {mode === "configured" && !active.local_model && <p className="text-sm text-muted-foreground">{messages.noLocal}</p>}
     {mode === "cloud" && <div className="grid gap-4">
       <label className="grid gap-2 text-sm">
         {messages.provider}

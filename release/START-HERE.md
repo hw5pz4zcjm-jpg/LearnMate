@@ -1,14 +1,21 @@
-# LearnMate 快速开始
+# LearnMate 云端版快速开始
 
-1. 在 Windows x64 电脑安装并打开最新版 Docker Desktop，使用 Linux 容器模式。使用现有版本时，Docker Engine API 需为 1.49 或更新。 [Docker Desktop 安装说明](https://docs.docker.com/desktop/setup/install/windows-install/)
-2. 将 `LearnMate-Windows-x64.zip` 完整解压到一个可写目录。双击 `Start-LearnMate.cmd`。首次会导入镜像、创建独立数据库和写入课程数据。
-3. 浏览器打开 [LearnMate](http://127.0.0.1:3100)。选择学生 A、学生 B 或教师。双击 `Stop-LearnMate.cmd` 停止服务，下次从同一目录启动可以继续使用原来的学习记录。
+1. 在 Windows x64 电脑安装并打开 Docker Desktop，使用 Linux 容器模式。Docker Engine API 需为 1.49 或更新。 [Docker Desktop 安装说明](https://docs.docker.com/desktop/setup/install/windows-install/)
+2. 将 `LearnMate-Cloud-Windows-x64.zip` 完整解压到一个可写目录，双击 `Start-LearnMate.cmd`。第一次启动会导入镜像、初始化学习数据库，然后自动打开浏览器。
+3. 选择学生 A、学生 B 或教师。双击 `Stop-LearnMate.cmd` 可停止服务，从同一目录再次启动可继续学习。
 
-Docker Desktop 就绪后，基础包包含启动所需的镜像和学习数据，运行过程可离线。包含十个课程模块、61 篇中英文原文、1,341 道学习题及教师实验数据。基础包使用 DEMO 模式演示流程，实验准确率不会用模拟值填充。扩展题保留英文原文与来源，独立教师复核仍待完成。
+只需安装 Docker Desktop。镜像和公共学习数据已随包提供，包含十个课程模块、61 篇资料、1,341 道题及教师实验数据。阅读课程、练习和查看记录可以离线进行。
 
-真实本地 AI 需要同版本的 `LearnMate-AI-CPU-x64.zip`。解压到**基础包所在目录**，让其中的 `models` 目录与启动脚本同级，再双击 `Start-with-AI.cmd`。它使用 CPU 推理，建议预留 6 GB Docker 可用内存，在生成计划和教学建议时等待页面返回。用普通入口可以回到 DEMO。
+## 启用云端 AI
 
-如果 3100 已被占用，在解压目录打开终端执行 `.\Start-LearnMate.cmd -Port 3310`，或对 AI 入口追加相同参数，然后打开 [备用端口](http://127.0.0.1:3310)。
+登录后打开首页的「AI 设置」，选「免费云端 API」。输入自己的密钥，点击「验证并启用云端」。启用后可生成个性化学习计划或教师建议。每个身份单独设置。
+
+- **豆包（火山方舟）**：填写方舟给出的文本模型 ID，例如 `doubao-seed-2-1-lite-260915`。先在方舟确认该模型的安心体验模式已开启且有试用额度。 [方舟开通管理](https://ark.volcengine.com/region:cn-beijing/openManagement)
+- **OpenRouter**：填写 `openrouter/free` 或支持结构化输出的 `:free` 模型 ID。 [OpenRouter 密钥管理](https://openrouter.ai/keys)
+
+云端调用需要网络。密钥保留在当次登录的服务端内存，退出、切换身份或服务重启后需要重新输入。没有启用云端时仍可使用离线规则。教师对照实验以 DEMO 模式运行。
+
+如果 3100 已被占用，启动器会尝试附近的空闲端口并打开相应页面。也可以在终端运行 `.\Start-LearnMate.cmd -Port 3310` 指定端口。
 
 保留 `.release-state.json` 和 Docker 的本包学习数据卷。要搬走自己的学习记录，请单独备份数据库。重新解压到空目录会创建独立的学习空间。
 
