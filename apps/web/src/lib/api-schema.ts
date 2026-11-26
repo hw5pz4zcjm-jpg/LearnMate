@@ -773,7 +773,7 @@ export interface components {
             /** Local Model */
             local_model?: string | null;
             /** Provider */
-            provider?: "openrouter" | null;
+            provider?: ("openrouter" | "doubao") | null;
         };
         /** AttemptResult */
         AttemptResult: {
@@ -1455,7 +1455,7 @@ export interface components {
              */
             decision_source: "local_model" | "cloud_model" | "rule_fallback";
             /** Cloud Failure */
-            cloud_failure?: ("rejected" | "account_blocked" | "limited" | "minute_limit" | "daily_limit" | "provider_throttled" | "no_endpoint" | "incompatible" | "timed_out" | "unavailable" | "invalid_response") | null;
+            cloud_failure?: ("rejected" | "account_blocked" | "limited" | "minute_limit" | "daily_limit" | "provider_throttled" | "no_endpoint" | "incompatible" | "timed_out" | "unavailable" | "invalid_response" | "trial_exhausted") | null;
             /** Degraded */
             degraded: boolean;
             /**
@@ -2293,7 +2293,7 @@ export interface components {
              */
             source: "local_model" | "cloud_model" | "record_summary";
             /** Cloud Failure */
-            cloud_failure?: ("rejected" | "account_blocked" | "limited" | "minute_limit" | "daily_limit" | "provider_throttled" | "no_endpoint" | "incompatible" | "timed_out" | "unavailable" | "invalid_response") | null;
+            cloud_failure?: ("rejected" | "account_blocked" | "limited" | "minute_limit" | "daily_limit" | "provider_throttled" | "no_endpoint" | "incompatible" | "timed_out" | "unavailable" | "invalid_response" | "trial_exhausted") | null;
             /** Model Name */
             model_name: string;
             /** Model Revision */
@@ -2415,7 +2415,7 @@ export interface components {
         /** TestResult */
         TestResult: {
             /** Status */
-            status: "ready" | ("rejected" | "account_blocked" | "limited" | "minute_limit" | "daily_limit" | "provider_throttled" | "no_endpoint" | "incompatible" | "timed_out" | "unavailable" | "invalid_response");
+            status: "ready" | ("rejected" | "account_blocked" | "limited" | "minute_limit" | "daily_limit" | "provider_throttled" | "no_endpoint" | "incompatible" | "timed_out" | "unavailable" | "invalid_response" | "trial_exhausted");
             /** Model */
             model?: string | null;
         };
@@ -2669,9 +2669,9 @@ export interface operations {
                 "application/json": {
                     /**
                      * Provider
-                     * @constant
+                     * @enum {string}
                      */
-                    provider: "openrouter";
+                    provider: "openrouter" | "doubao";
                     /** Model */
                     model: string;
                     /**
@@ -2684,6 +2684,11 @@ export interface operations {
                      * @default false
                      */
                     activate?: boolean;
+                    /**
+                     * Safe Trial Confirmed
+                     * @default false
+                     */
+                    safe_trial_confirmed?: boolean;
                 };
             };
         };

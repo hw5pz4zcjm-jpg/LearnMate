@@ -160,3 +160,76 @@ def test_basic_json_does_not_pass_the_plan_probe(client, monkeypatch):
     assert result.json()["status"] == "invalid_response"
     assert calls == ["json_schema", "json_object"]
     assert client.get(PATH).json()["mode"] == "rules"
+
+
+def test_doubao_uses_the_verified_session_for_advice(open_settings, monkeypatch):  # noqa: F811
+    app = create_app(open_settings)
+    model = "doubao-seed-2-0-lite-260428"
+    config = {"provider": "doubao", "model": model, "api_key": KEY, "activate": True}
+    phrase = {"en": "Practice this skill again.", "zh": "再练一次这个知识点。"}
+    calls = []
+    paused = False
+
+    def ark(url, **options):
+        assert url == "https://ark.cn-beijing.volces.com/api/v3/chat/completions"
+        assert options["headers"] == {"Authorization": "Bearer " + KEY}
+        assert not options["follow_redirects"]
+        body = options["json"]
+        assert body["model"] == model and "provider" not in body and "tools" not in body
+        assert body["thinking"] == {"type": "disabled"}
+        assert body["response_format"] == {"type": "json_object"}
+        assert "JSON" in body["messages"][0]["content"]
+        data = json.loads(body["messages"][-1]["content"])
+        calls.append(data)
+        request = httpx.Request("POST", url)
+        if paused:
+            return httpx.Response(429, request=request, json={"error": {"code": "SetLimitExceeded", "message": KEY}})
+        if "focus" in data:
+            focus = data["focus"][0]
+            assert "student-a" not in str(data) and focus["evidence_ids"][0].startswith("e")
+            result = {"summary": phrase, "recommendations": [{"skill": focus["skill"], "reason": phrase,
+                      "steps": [phrase], "evidence_ids": focus["evidence_ids"][:1]}]}
+        else:
+            assert data["student_reason"] == "" and "last_seen" not in data["student"]
+            result = {"action": "similar", "candidate_id": data["candidates"][0]["id"],
+                      "reason": phrase, "hypothesis": phrase, "evidence_ids": [e["id"] for e in data["evidence"]],
+                      "self_assessment": {"confidence": "low", "reason": phrase}}
+        return httpx.Response(200, request=request, json={
+            "model": model, "choices": [{"finish_reason": "stop", "message": {"content": json.dumps(result)}}],
+        })
+
+    monkeypatch.setattr(httpx, "post", ark)
+    with TestClient(app, base_url=ORIGIN) as student, TestClient(app, base_url=ORIGIN) as teacher:
+        login(student, "student-a")
+        login(teacher, "teacher")
+        assert post(student, PATH + "/test", **config).status_code == 422
+        assert post(student, PATH + "/test", **{**config, "model": "https://example.invalid"},
+                    safe_trial_confirmed=True).status_code == 422
+        assert not calls
+        response = post(student, PATH + "/test", **config, safe_trial_confirmed=True)
+        assert response.json() == {"status": "ready", "model": model}
+        assert calls[0]["question_id"] == "connection-probe-question"
+        assert student.get(PATH).json()["provider"] == "doubao"
+        assert KEY not in student.get(PATH).text
+        assert teacher.get(PATH).json()["provider"] is None
+
+        session, question = completed_round(student)
+        plan_path = f"/api/sessions/{session}/learning-plan"
+        state = student.get(plan_path + "/state").json()
+        assert state["next_model"] == {"mode": "API", "model": model}
+        plan = post(student, plan_path, question_id=question, expected_model=state["next_model"],
+                    student_reason="private reason").json()
+        assert plan["run"]["decision_source"] == "cloud_model" and plan["run"]["model_name"] == model
+        assert "private reason" not in str(calls)
+
+        assert post(teacher, PATH + "/test", **config, safe_trial_confirmed=True).json()["status"] == "ready"
+        insight = post(teacher, "/api/teacher/students/student-a/insight").json()
+        assert insight["source"] == "cloud_model" and insight["model_name"] == model
+        assert len(calls) == 4
+
+        paused = True
+        fallback = post(student, plan_path, question_id=question,
+                        student_reason="private reason", retry_model=True)
+        assert fallback.json()["run"]["cloud_failure"] == "trial_exhausted"
+        assert fallback.json()["run"]["decision_source"] == "rule_fallback"
+        assert KEY not in fallback.text and len(calls) == 5

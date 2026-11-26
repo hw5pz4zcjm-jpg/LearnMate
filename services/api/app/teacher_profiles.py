@@ -14,7 +14,7 @@ from app.ai_settings import selected_advice_gateway
 from app.curriculum import load_catalog, module_url
 from app.identity import CurrentUser, Database, require_role, verify_origin
 from app.knowledge import KnowledgeState, Preferences, preferences
-from app.model_gateway import OpenRouterFailure, OpenRouterGateway
+from app.model_gateway import CloudFailure, CloudGateway
 from app.question_bank import LocalizedContent, LocalizedText
 from app.remediation import MODULE_SKILLS
 
@@ -38,7 +38,7 @@ class TeacherInsight(BaseModel):
     id: UUID
     created_at: datetime
     source: Literal["local_model", "cloud_model", "record_summary"]
-    cloud_failure: OpenRouterFailure | None = None
+    cloud_failure: CloudFailure | None = None
     model_name: str
     model_revision: str
     advice: TeachingAdvice
@@ -196,7 +196,7 @@ def generate_insight(handle: str, db: Database, user: CurrentUser, request: Requ
     if not focus:
         raise HTTPException(409, "No evidence-based concerns yet; collect independent practice first")
     advice = None
-    cloud = isinstance(gateway, OpenRouterGateway)
+    cloud = isinstance(gateway, CloudGateway)
     if gateway.settings.model_mode == "LOCAL" or cloud:
         original_ids = {}
         if cloud:

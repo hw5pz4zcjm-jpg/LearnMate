@@ -10,10 +10,10 @@ from pydantic import BaseModel, Field, create_model
 from app.course import Evidence
 from app.knowledge import KnowledgeState, Preferences
 from app.model_gateway import (
+    CloudFailure,
+    CloudGateway,
     ModelGateway,
     ModelMode,
-    OpenRouterFailure,
-    OpenRouterGateway,
 )
 from app.question_bank import LocalizedText, Topic
 
@@ -84,7 +84,7 @@ class PlanRun(BaseModel):
     retrieval: Retrieval
     decision: TeachingDecision
     decision_source: Literal["local_model", "cloud_model", "rule_fallback"]
-    cloud_failure: OpenRouterFailure | None = None
+    cloud_failure: CloudFailure | None = None
     degraded: bool
     model_mode: ModelMode
     model_name: str
@@ -156,7 +156,7 @@ def retrieve_evidence(state: TeachingState):
     return {"pool": state["fetch_pool"](state["context"]), "trace": [*state["trace"], "retrieve_evidence"]}
 
 
-def probe_cloud_plan(gateway: OpenRouterGateway) -> PlanRun:
+def probe_cloud_plan(gateway: CloudGateway) -> PlanRun:
     """Exercise the real advice contract using synthetic, non-student evidence."""
     context = StudentContext(
         student=KnowledgeState(skill="tokenization"), preferences=Preferences(),
@@ -178,7 +178,7 @@ def probe_cloud_plan(gateway: OpenRouterGateway) -> PlanRun:
 
 def diagnose_plan(state: TeachingState):
     context, pool, gateway = state["context"], state["pool"], state["gateway"]
-    if gateway.settings.model_mode != "LOCAL" and not isinstance(gateway, OpenRouterGateway):
+    if gateway.settings.model_mode != "LOCAL" and not isinstance(gateway, CloudGateway):
         return {"decision": None, "trace": [*state["trace"], "diagnose_plan"]}
     ids = tuple(c.id for c in pool.candidates) + (None,)
     schema = create_model("PersonalizedDecision", __base__=TeachingDecision,
@@ -186,7 +186,7 @@ def diagnose_plan(state: TeachingState):
                           action=(Literal[tuple(available_actions(context, pool))], Field(...)),
                           self_assessment=(ModelAssessment, Field(...)))
     data = context.model_dump(mode="json")
-    if isinstance(gateway, OpenRouterGateway):
+    if isinstance(gateway, CloudGateway):
         data["student_reason"] = ""
         data["student"].pop("last_seen", None)
     data["evidence"] = [{"id": e.id, "body": e.body[:500], "source": e.source_url} for e in pool.evidence]
@@ -239,7 +239,7 @@ def validate_plan(state: TeachingState):
             evidence_ids=[e.id for e in pool.evidence],
         )
     gateway = state["gateway"]
-    cloud = isinstance(gateway, OpenRouterGateway)
+    cloud = isinstance(gateway, CloudGateway)
     return {"run": PlanRun(
         context=context, retrieval=pool, decision=decision,
         decision_source=("cloud_model" if cloud else "local_model") if successful else "rule_fallback",

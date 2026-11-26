@@ -34,3 +34,32 @@ test("switch advice modes and reject a paid model from the local settings page",
   await expect(page.getByRole("heading", { name: "AI settings" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+test("enable Doubao in the cloud settings after confirming the Ark trial", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "学生 A", exact: true }).click();
+  await expect(page).toHaveURL(/dashboard$/);
+  await page.goto("/ai-settings");
+  await page.getByRole("combobox", { name: "AI 模式" }).selectOption("cloud");
+  await page.getByRole("combobox", { name: "云端供应商" }).selectOption("doubao");
+  const model = "doubao-seed-2-0-lite-260428";
+  await expect(page.getByLabel("模型 ID", { exact: true })).toHaveValue(model);
+  const key = page.getByLabel("API 密钥", { exact: true });
+  await key.fill("fixture-only-key");
+  const submit = page.getByRole("button", { name: "验证并启用云端" });
+  await expect(submit).toBeDisabled();
+  await page.getByRole("checkbox", { name: /安心体验模式/ }).check();
+  await page.route("**/api/ai-settings/test", async (route) => {
+    expect(route.request().postDataJSON()).toEqual({
+      provider: "doubao", model, api_key: "fixture-only-key", activate: true, safe_trial_confirmed: true,
+    });
+    await route.fulfill({ json: { status: "ready", model } });
+  });
+  await page.route("**/api/ai-settings", (route) => route.fulfill({ json: { mode: "cloud", provider: "doubao", model } }));
+  await submit.click();
+  await expect(page.getByTestId("active-ai-mode")).toContainText("豆包（火山方舟）");
+  await expect(page.getByRole("status")).toContainText("云端模型已启用");
+  await expect(key).toHaveValue("");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});

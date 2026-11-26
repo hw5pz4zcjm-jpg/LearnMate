@@ -14,13 +14,16 @@ ModelIssue = Literal["missing_key_point", "unsupported_claim", "ambiguous"]
 FREE_ORIGIN = "https://openrouter.ai/api/v1"
 FREE_MODEL = "openrouter/free"
 FREE_VARIANT = re.compile(r"[a-zA-Z0-9_-]{1,50}/[a-zA-Z0-9_.-]{1,100}:free")
-OpenRouterFailure = Literal[
+ARK_ORIGIN = "https://ark.cn-beijing.volces.com/api/v3"
+DOUBAO_MODEL = re.compile(r"doubao-seed-2-[01]-(?:mini|lite|turbo|pro)-[0-9]{6}")
+CloudProvider = Literal["openrouter", "doubao"]
+CloudFailure = Literal[
     "rejected", "account_blocked", "limited", "minute_limit", "daily_limit", "provider_throttled",
-    "no_endpoint", "incompatible", "timed_out", "unavailable", "invalid_response",
+    "no_endpoint", "incompatible", "timed_out", "unavailable", "invalid_response", "trial_exhausted",
 ]
 
 
-def provider_failure(status: int, message: str = "", limit_source: str = "") -> OpenRouterFailure:
+def provider_failure(status: int, message: str = "", limit_source: str = "") -> CloudFailure:
     if status in (401, 403):
         return "rejected"
     if status == 402:
@@ -117,15 +120,23 @@ class ModelGateway:
         return self.json_completion(messages, schema, 300, validate=lambda result: len(result.met) == len(criteria))
 
 
-class OpenRouterGateway(ModelGateway):
-    """Cloud adapter used only by the authenticated advice settings."""
+def json_messages(messages: list[dict[str, str]], output_schema: dict) -> list[dict[str, str]]:
+    instruction = "Return one JSON object matching this schema: " + json.dumps(output_schema, ensure_ascii=False)
+    if messages and messages[0]["role"] == "system":
+        return [{**messages[0], "content": messages[0]["content"] + "\n" + instruction}, *messages[1:]]
+    return [{"role": "system", "content": instruction}, *messages]
 
-    def __init__(self, settings: Settings, *, prefer_json_object: bool = False):
+
+class CloudGateway(ModelGateway):
+    """Shared transport for the authenticated advice adapters."""
+
+    origin: str
+
+    def __init__(self, settings: Settings):
         super().__init__(settings)
-        self.prefer_json_object = prefer_json_object
         self.used_json_object = False
         self.actual_model = settings.model_name
-        self.failure: OpenRouterFailure = "unavailable"
+        self.failure: CloudFailure = "unavailable"
 
     def _request(self, payload: dict, timeout: float) -> dict | None:
         key = self.settings.model_key
@@ -133,7 +144,7 @@ class OpenRouterGateway(ModelGateway):
             return None
         try:
             response = httpx.post(
-                FREE_ORIGIN + "/chat/completions",
+                self.origin + "/chat/completions",
                 headers={"Authorization": "Bearer " + key.get_secret_value()}, json=payload,
                 timeout=timeout, follow_redirects=False,
             )
@@ -153,16 +164,31 @@ class OpenRouterGateway(ModelGateway):
             if response.is_success:
                 code = error.get("code")
                 status = code if type(code) is int else 500
-            message = error.get("message", "") if isinstance(error, dict) else ""
-            metadata = error.get("metadata") if isinstance(error, dict) else None
-            limit_source = metadata.get("limit_source") if isinstance(metadata, dict) else None
-            self.failure = provider_failure(status, message if isinstance(message, str) else "",
-                                            limit_source if isinstance(limit_source, str) else "")
+            self.failure = self._classify_error(status, error if isinstance(error, dict) else {})
             return None
         if isinstance(body, dict):
             return body
         self.failure = "invalid_response"
         return None
+
+    def _classify_error(self, status: int, error: dict) -> CloudFailure:
+        message = error.get("message")
+        return provider_failure(status, message if isinstance(message, str) else "")
+
+
+class OpenRouterGateway(CloudGateway):
+    origin = FREE_ORIGIN
+
+    def __init__(self, settings: Settings, *, prefer_json_object: bool = False):
+        super().__init__(settings)
+        self.prefer_json_object = prefer_json_object
+
+    def _classify_error(self, status: int, error: dict) -> CloudFailure:
+        message = error.get("message")
+        metadata = error.get("metadata")
+        limit_source = metadata.get("limit_source") if isinstance(metadata, dict) else None
+        return provider_failure(status, message if isinstance(message, str) else "",
+                                limit_source if isinstance(limit_source, str) else "")
 
     def json_completion[T: BaseModel](
         self, messages: list[dict[str, str]], schema: type[T], limit: int, *, validate=lambda _result: True, timeout: float = 8,
@@ -185,12 +211,8 @@ class OpenRouterGateway(ModelGateway):
                 self.failure = "timed_out"
                 break
             if attempt or self.prefer_json_object:
-                instruction = "Return one JSON object matching this schema: " + json.dumps(output_schema, ensure_ascii=False)
-                if messages and messages[0]["role"] == "system":
-                    compatible = [{**messages[0], "content": messages[0]["content"] + "\n" + instruction}, *messages[1:]]
-                else:
-                    compatible = [{"role": "system", "content": instruction}, *messages]
-                payload = {**payload, "response_format": {"type": "json_object"}, "messages": compatible}
+                payload = {**payload, "response_format": {"type": "json_object"},
+                           "messages": json_messages(messages, output_schema)}
             body = self._request(payload, remaining)
             if body is not None:
                 try:
@@ -207,4 +229,37 @@ class OpenRouterGateway(ModelGateway):
                 self.failure = "invalid_response"
             if self.failure not in {"no_endpoint", "incompatible", "invalid_response"}:
                 break
+        return None
+
+
+class DoubaoGateway(CloudGateway):
+    origin = ARK_ORIGIN
+
+    def _classify_error(self, status: int, error: dict) -> CloudFailure:
+        if status == 429 and error.get("code") == "SetLimitExceeded":
+            return "trial_exhausted"
+        return super()._classify_error(status, error)
+
+    def json_completion[T: BaseModel](
+        self, messages: list[dict[str, str]], schema: type[T], limit: int, *, validate=lambda _result: True, timeout: float = 8,
+    ) -> T | None:
+        model = self.settings.model_name
+        if self.settings.model_url != self.origin or not self.settings.model_key or not DOUBAO_MODEL.fullmatch(model):
+            return None
+        body = self._request({
+            "model": model, "messages": json_messages(messages, schema.model_json_schema()),
+            "max_tokens": limit, "temperature": 0, "thinking": {"type": "disabled"},
+            "response_format": {"type": "json_object"},
+        }, timeout)
+        if body is None:
+            return None
+        try:
+            choice = body["choices"][0]
+            result = schema.model_validate_json(choice["message"]["content"])
+            if choice.get("finish_reason") in (None, "stop") and validate(result):
+                self.used_json_object = True
+                return result
+        except (IndexError, KeyError, TypeError, ValueError):
+            pass
+        self.failure = "invalid_response"
         return None

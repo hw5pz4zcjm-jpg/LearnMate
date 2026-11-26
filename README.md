@@ -72,7 +72,9 @@ uv run --directory services/api --locked python -m app.question_bank ../../.data
 
 ## 本地练习与模型模式
 
-本机登录后从首页进入「AI 设置」可在当前登录会话切换本机模型、离线规则与免费云端 API。免费云端目前接入 OpenRouter。使用 `openrouter/free` 或填入带 `:free` 的模型 ID，再输入自己的密钥，点击「验证并启用云端」。验证使用合成答题数据走实际计划校验，通过后自动启用。生成个性化计划或教师建议会发送必要的课程和选择题证据，用户填入的思路及简答正文保留本机。密钥只保留在后端会话内存。重新选择相同的有效登录身份会保留设置，登出、切换身份或 API 重启会清除设置。云端失败会显示实际故障分类和规则建议。
+本机登录后从首页进入「AI 设置」，可在当前登录会话切换本机模型、离线规则与云端 API。OpenRouter 使用 `openrouter/free` 或带 `:free` 的模型 ID。豆包默认使用 `doubao-seed-2-0-lite-260428`，先在[火山方舟开通管理](https://ark.volcengine.com/region:cn-beijing/openManagement)确认模型已开启安心体验模式且有试用额度。
+
+输入对应供应商的 API 密钥后，点击「验证并启用云端」。验证使用合成答题数据走实际计划校验，通过后自动启用。生成个性化计划或教师建议会发送必要的课程和选择题证据，用户填入的思路及简答正文保留本机。密钥只保留在后端会话内存。重新选择相同的有效登录身份会保留设置，登出、切换身份或 API 重启会清除设置。云端失败会显示实际故障和规则建议。
 
 接入说明见 [OpenRouter 免费路由](https://openrouter.ai/docs/guides/routing/routers/free-router)。费用控制见 [OpenRouter 提供商路由](https://openrouter.ai/docs/guides/routing/provider-selection)。
 

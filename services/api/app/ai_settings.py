@@ -7,16 +7,21 @@ from typing import Literal
 from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from pydantic import BaseModel, ConfigDict, SecretStr
+from pydantic import BaseModel, ConfigDict, SecretStr, StrictBool
 from starlette.concurrency import run_in_threadpool
 
 from app.identity import COOKIE, CurrentUser, digest, verify_origin
 from app.model_gateway import (
+    ARK_ORIGIN,
+    DOUBAO_MODEL,
     FREE_MODEL,
     FREE_ORIGIN,
     FREE_VARIANT,
+    CloudFailure,
+    CloudGateway,
+    CloudProvider,
+    DoubaoGateway,
     ModelGateway,
-    OpenRouterFailure,
     OpenRouterGateway,
 )
 from app.personalized_graph import probe_cloud_plan
@@ -27,14 +32,15 @@ Mode = Literal["configured", "rules", "cloud"]
 
 class CloudInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    provider: Literal["openrouter"]
+    provider: CloudProvider
     model: str
     api_key: SecretStr
     activate: bool = False
+    safe_trial_confirmed: StrictBool = False
 
 
 class TestResult(BaseModel):
-    status: Literal["ready"] | OpenRouterFailure
+    status: Literal["ready"] | CloudFailure
     model: str | None = None
 
 
@@ -46,7 +52,7 @@ class AISettingsView(BaseModel):
     mode: Mode
     model: str
     local_model: str | None = None
-    provider: Literal["openrouter"] | None = None
+    provider: CloudProvider | None = None
 
 
 @dataclass(frozen=True)
@@ -106,10 +112,16 @@ def personal_gateway(settings, *, is_test: bool = False) -> ModelGateway:
     return ModelGateway(settings)
 
 
-def cloud_gateway(request: Request, verified: VerifiedCloud) -> OpenRouterGateway:
+def cloud_gateway(request: Request, verified: VerifiedCloud) -> CloudGateway:
     config = verified.config
+    settings = request.app.state.settings
+    if config.provider == "doubao":
+        return DoubaoGateway(settings.model_copy(update={
+            "model_mode": "API", "model_url": ARK_ORIGIN, "model_name": config.model,
+            "model_key": config.api_key, "model_revision": "doubao-ark-v1-json",
+        }))
     output = "json" if verified.json_object else "schema"
-    return OpenRouterGateway(request.app.state.settings.model_copy(update={
+    return OpenRouterGateway(settings.model_copy(update={
         "model_mode": "API", "model_url": FREE_ORIGIN, "model_name": config.model,
         "model_key": config.api_key, "model_revision": "openrouter-free-v3-" + output,
     }), prefer_json_object=verified.json_object)
@@ -133,7 +145,8 @@ def settings_view(request: Request, selection: Selection | None) -> AISettingsVi
     default = personal_gateway(request.app.state.settings)
     local = default.settings.model_name if default.connection() else None
     if selection and selection.active:
-        return AISettingsView(mode="cloud", model=selection.active.config.model, local_model=local, provider="openrouter")
+        config = selection.active.config
+        return AISettingsView(mode="cloud", model=config.model, local_model=local, provider=config.provider)
     if selection and selection.mode == "rules":
         return AISettingsView(mode="rules", model="", local_model=local)
     return AISettingsView(mode="configured", model=local or "", local_model=local)
@@ -162,10 +175,13 @@ async def test_connection(_user: CurrentUser, request: Request, response: Respon
         key = config.api_key.get_secret_value()
         if not 8 <= len(key) <= 512 or not key.isascii() or any(not char.isprintable() or char.isspace() for char in key):
             raise ValueError
-        if config.model != FREE_MODEL and not FREE_VARIANT.fullmatch(config.model):
+        if config.provider == "doubao":
+            if not config.safe_trial_confirmed or not DOUBAO_MODEL.fullmatch(config.model):
+                raise ValueError
+        elif config.model != FREE_MODEL and not FREE_VARIANT.fullmatch(config.model):
             raise ValueError
     except ValueError:
-        raise HTTPException(422, "Enter a valid OpenRouter key and free model") from None
+        raise HTTPException(422, "Enter a valid API key and eligible model, and confirm trial mode if required") from None
 
     store: SessionAI = request.app.state.ai_settings
     with store.lock:
@@ -178,7 +194,7 @@ async def test_connection(_user: CurrentUser, request: Request, response: Respon
     demo = await run_in_threadpool(probe_cloud_plan, gateway)
     if demo.degraded:
         return TestResult(status=gateway.failure)
-    if config.model == FREE_MODEL and FREE_VARIANT.fullmatch(gateway.actual_model):
+    if config.provider == "openrouter" and config.model == FREE_MODEL and FREE_VARIANT.fullmatch(gateway.actual_model):
         config = config.model_copy(update={"model": gateway.actual_model})
     verified = VerifiedCloud(config, gateway.used_json_object)
     with store.lock:
