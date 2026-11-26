@@ -46,6 +46,8 @@ class ModelGateway:
         if not connection:
             return None
         url, headers, ollama = connection
+        if self.settings.model_mode == "LOCAL":
+            timeout = max(timeout, self.settings.local_model_timeout)
         if ollama:
             options = {"stream": False, "format": schema.model_json_schema(),
                        "options": {"temperature": 0, "num_predict": limit}}

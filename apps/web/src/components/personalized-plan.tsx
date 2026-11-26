@@ -43,7 +43,7 @@ export function PersonalizedPlan({ report, locale, messages }: { report: Report;
       const response = await fetch("/api/sessions/" + report.id + "/learning-plan", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question_id: anchor, student_reason: reason, locale, retry_model: retryModel }),
-        signal: AbortSignal.timeout(45000),
+        signal: AbortSignal.timeout(process.env.NEXT_PUBLIC_LEARNMATE_RELEASE === "1" ? 145000 : 45000),
       });
       if (!response.ok) throw new Error();
       setPlan(await response.json());

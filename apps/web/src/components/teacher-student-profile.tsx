@@ -22,7 +22,7 @@ export function TeacherStudentProfile({ profile, locale, messages }: { profile: 
     setPending(true); setError(false);
     try {
       const response = await fetch("/api/teacher/students/" + encodeURIComponent(profile.handle) + "/insight", {
-        method: "POST", signal: AbortSignal.timeout(45000),
+        method: "POST", signal: AbortSignal.timeout(process.env.NEXT_PUBLIC_LEARNMATE_RELEASE === "1" ? 145000 : 45000),
       });
       if (!response.ok) throw new Error();
       setInsight(await response.json());

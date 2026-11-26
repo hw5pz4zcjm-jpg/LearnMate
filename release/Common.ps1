@@ -1,0 +1,74 @@
+$ErrorActionPreference = 'Stop'
+
+function Invoke-Docker {
+    & docker.exe @args
+    if ($LASTEXITCODE -ne 0) { throw "Docker failed ($LASTEXITCODE): $($args[0])" }
+}
+
+function Test-Docker {
+    if (!(Get-Command docker.exe -ErrorAction SilentlyContinue)) { throw 'Install and open Docker Desktop first.' }
+    $engine = Invoke-Docker info --format '{{.OSType}}/{{.Architecture}}'
+    if ($engine -notin @('linux/x86_64', 'linux/amd64')) { throw 'Use Docker Desktop Linux containers on an x64 computer.' }
+    Invoke-Docker compose version | Out-Host
+}
+
+function Read-ReleaseState([switch] $Create, [int] $Port) {
+    $path = Join-Path $PSScriptRoot '.release-state.json'
+    if (!(Test-Path -LiteralPath $path -PathType Leaf)) {
+        if (!$Create) { return }
+        $state = @{
+            project = 'learnmate-release-' + [Guid]::NewGuid().ToString('N').Substring(0, 12)
+            password = [Guid]::NewGuid().ToString('N')
+            port = $(if ($Port) { $Port } else { 3100 })
+        }
+        $file = [IO.File]::Open($path, [IO.FileMode]::CreateNew)
+        try {
+            $writer = New-Object IO.StreamWriter($file)
+            try { $writer.Write(($state | ConvertTo-Json)) } finally { $writer.Dispose() }
+        } finally { $file.Dispose() }
+    }
+    $state = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
+    if ($state.project -cnotmatch '^learnmate-release-[a-f0-9]{12}$' -or
+        $state.password -cnotmatch '^[a-f0-9]{32}$' -or $state.port -lt 1 -or $state.port -gt 65535) {
+        throw 'Invalid .release-state.json. Keep the original state to retain access to your learning records.'
+    }
+    return $state
+}
+
+function Initialize-Compose($Manifest, $State, [bool] $Ai) {
+    if ($Manifest.tag -cnotmatch '^0\.1\.0-[a-f0-9]{7,12}$') { throw 'Invalid release tag.' }
+    $env:LEARNMATE_RELEASE_TAG = $Manifest.tag
+    $env:RELEASE_DB_PASSWORD = $State.password
+    $env:WEB_PORT = [string]$State.port
+    $env:MODEL_MODE = if ($Ai) { 'LOCAL' } else { 'DEMO' }
+    Remove-Item Env:COMPOSE_PROFILES -ErrorAction SilentlyContinue
+    $script:ComposeArgs = @('compose', '--project-name', $State.project, '--file', (Join-Path $PSScriptRoot 'compose.yaml'))
+}
+
+function Assert-PackageFiles($Manifest) {
+    foreach ($entry in $Manifest.files.PSObject.Properties) {
+        if ($entry.Name -cnotmatch '^[\w./-]+$' -or $entry.Name -match '(^|/)\.\.(/|$)' -or $entry.Name.StartsWith('/')) {
+            throw 'Invalid path in release manifest.'
+        }
+        $file = Join-Path $PSScriptRoot $entry.Name
+        if (!(Test-Path -LiteralPath $file -PathType Leaf) -or
+            (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $entry.Value) {
+            throw "Missing or damaged release file: $($entry.Name)"
+        }
+    }
+}
+
+function Confirm-Images($Manifest, [string] $Archive) {
+    $images = $Manifest.images.PSObject.Properties
+    $load = $false
+    foreach ($entry in $images) {
+        $imageId = & docker.exe image inspect --platform linux/amd64 --format '{{.Id}}' $entry.Name 2>$null
+        if ($LASTEXITCODE -ne 0 -or $imageId -ne $entry.Value) { $load = $true; break }
+    }
+    if ($load) { Invoke-Docker load --input (Join-Path $PSScriptRoot $Archive) | Out-Host }
+    foreach ($entry in $images) {
+        if ((Invoke-Docker image inspect --platform linux/amd64 --format '{{.Id}}' $entry.Name) -ne $entry.Value) {
+            throw "Image checksum mismatch: $($entry.Name)"
+        }
+    }
+}
