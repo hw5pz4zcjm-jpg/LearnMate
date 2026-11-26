@@ -258,4 +258,4 @@ LangGraph新增assess_recommendation第五节点，模型一次返回活动和lo
 
 扩容前备份backups/learnmate-20261126-115551-81380666.dump；扩容后backups/learnmate-20261126-120057-3fef3d01.dump（3589393字节，PGDMP检查通过）。D盘实际余约71.7GiB，不做数据清理。内容来源与许可详见datasets/MANIFEST.md和docs/OPEN_BANK.md。体验http://127.0.0.1:3100/question-bank；原文从课程→课程资料→查看全部原始资料进入。
 
-后续只需完成真实教师复核与学生效果验证；不把工程完成冒充人审或真实教学效果。CH-02原人审仍6/8。本轮OpenSpec ch-02-expand-learning-content收尾提交/同步/归档编号随后补充。续工先读本节及最新git log，避免重复已通过测试。
+后续只需完成真实教师复核与学生效果验证；不把工程完成冒充人审或真实教学效果。CH-02原人审仍6/8。功能提交e92fee3，本轮OpenSpec ch-02-expand-learning-content的两个新增要求同步至course-reading及extended-question-bank，保留原Purpose和全部既有要求；归档路径openspec/changes/archive/2026-11-26-ch-02-expand-learning-content。续工先读本节及最新git log，避免重复已通过测试。
