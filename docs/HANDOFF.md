@@ -282,4 +282,8 @@ LangGraph新增assess_recommendation第五节点，模型一次返回活动和lo
 
 ## 2026-11-26 正式发布包：恢复后的交付
 
-用户发出“继续”后恢复。运行入口和复建方式见 release/START-HERE.md 与 scripts/Build-Release.ps1。基础 ZIP 含三张 amd64 镜像、固定数据、源代码和缓存；AI ZIP 使用同版 Qwen3-4B 权重和固定 Linux CPU llama.cpp b12723。打包目录为 releases/LearnMate-<版本>-<源码提交前缀>，生成 SHA256SUMS.txt。通过 Windows PowerShell 5.1 解压路径和独立 Compose 数据卷验收，原开发实例无需停机。正式验收记录将在发布制品通过后附于本节。
+用户发出“继续”后完成 release/START-HERE.md 与 scripts/Build-Release.ps1。正式产物为 releases/LearnMate-0.1.0-7147e2ba 中的 LearnMate-Windows-x64.zip（350942656 字节）、LearnMate-AI-CPU-x64.zip（2928219173 字节）、START-HERE.md 和 SHA256SUMS.txt。包内源代码提交 7147e2ba，外层目录提供实际 SHA-256。基础包包含三张 amd64 镜像、课程和评估数据与源码。可选包含同版 Qwen3-4B GGUF 与固定 Linux CPU llama.cpp b12723 镜像和许可。
+
+本机最终基础 ZIP 在带空格的新目录完成导入三个镜像、创建新 PostgreSQL 卷并用实际 Windows PowerShell 5.1 双击入口启动。使用 3311 端口，48.4 秒至网页与 API 就绪。日志确认 66 个固定资源文件、61 篇资料、2797 段、1341 题和十模块。离线数据 pytest 3/3 与 Ruff 通过，两个生产镜像构建完成。发布候选入口在独立 3310 端口走查空白学生、阅读、聚类整轮练习及评分、学生隔离、教师 A/B/C DEMO、390px 手机双语页面。验证端口冲突、文件损坏和缺失可选 AI 包会报错退出。停止后以 AI 入口重启，原成绩保留。
+
+实际 CPU 计划在 3310 从发布候选容器生成，结果 decision_source=local_model，耗时 107.9 秒，证据 .cache/release/cpu-learning-plan.json。正式 AI ZIP 复用同一已验证的模型权重和镜像，完成同版本清单和哈希校验。没有由这次推理推断真实教学效果。两组验收容器已停止，原开发网页 3100 返回 HTTP 200、API 数据库就绪且 LOCAL 模式可用。目标仅本机演示，独立教师复核与真实教学效果验证仍待完成。
