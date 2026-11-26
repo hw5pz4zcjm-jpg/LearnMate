@@ -385,7 +385,7 @@
   "evidenceLimited": "请结合证据数量解读估计；单次答对可能来自猜测。",
   "priorOnly": "当前只有先验值，缺少独立作答证据。",
   "personalizedNextStep": "个性化下一步",
-  "planIntro": "结合你的作答和学习目标，安排下一道练习或回学内容。",
+  "planIntro": "先安排一项可以尝试的练习或回学内容，再根据你的反馈调整。作答思路可以暂时不填。",
   "planAnchor": "针对哪道题安排下一步",
   "studentReason": "可选：当时为什么这样选？",
   "generateLearningPlan": "生成学习计划",
@@ -401,7 +401,7 @@
   "localModelAdvice": "本地模型建议",
   "explicitRuleFallback": "规则降级",
   "possibleLearningIssue": "可能的原因（待验证）",
-  "planEvidenceSnapshot": "计划生成时的独立证据",
+  "planEvidenceSnapshot": "历史独立答对 / 作答",
   "minutesUnit": "分钟",
   "nextPlannedQuestion": "已选下一题",
   "bilingualQuestion": "双语课程题",
@@ -415,7 +415,8 @@
     "collect_state": "1. 读取个人知识状态与偏好",
     "retrieve_evidence": "2. 检索课程依据及未做候选",
     "diagnose_plan": "3. 本地模型诊断并选择活动",
-    "validate_plan": "4. 校验候选和出处，记录实际来源"
+    "validate_plan": "4. 校验候选和出处，记录实际来源",
+    "assess_recommendation": "5. 评估推荐把握与可选补充"
   },
   "sourceDetails": "来源与许可",
   "bankSourceDetails": "题库来源与审核状态",
@@ -502,5 +503,22 @@
   "clearSkillFilters": "清除筛选",
   "resetSkillDirectory": "重置目录",
   "noMatchingSkills": "没有匹配的知识点",
-  "tryAnotherSkillSearch": "换一个中英文名称，或清除主题筛选。"
+  "tryAnotherSkillSearch": "换一个中英文名称，或清除主题筛选。",
+  "recommendationConfidence": "推荐把握",
+  "recommendationLevels": {
+    "low": "较低 · AI 自评",
+    "medium": "中等 · AI 自评",
+    "high": "较高 · AI 自评",
+    "unknown": "证据不足"
+  },
+  "recommendationMethod": "如何理解这个把握？",
+  "recommendationProbabilityLimit": "这是模型对推荐是否有帮助的主观评估，尚未校准。当前没有足够的效果数据估计“解决错因的成功概率”，因此不显示成功百分比；它也不是下一题答对概率。",
+  "optionalContextNote": "这条推荐的把握还有限。你可以直接执行，也可以补充当时的想法，帮助调整推荐。",
+  "addOptionalContext": "补充一点思路",
+  "skipExtraContext": "暂不补充",
+  "extraStudentReason": "补充作答思路",
+  "replanWithExtraContext": "根据补充调整推荐",
+  "recommendBeforeClarifying": "先给我推荐",
+  "reviewCurrentExplanation": "回看这道题的解析",
+  "planCurrentScore": "本题得分"
 }

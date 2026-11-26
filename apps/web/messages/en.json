@@ -385,7 +385,7 @@
   "evidenceLimited": "Interpret estimates alongside evidence counts; a single correct answer may be a guess.",
   "priorOnly": "This is a prior estimate without independent answer evidence.",
   "personalizedNextStep": "Your personalized next step",
-  "planIntro": "Choose your next practice or lesson using your answers and learning goals.",
+  "planIntro": "Try a practice activity or review first, then adjust from your feedback. Sharing your reasoning is optional.",
   "planAnchor": "Choose the question to plan from",
   "studentReason": "Optional: why did you choose that answer?",
   "generateLearningPlan": "Generate learning plan",
@@ -401,7 +401,7 @@
   "localModelAdvice": "Local model advice",
   "explicitRuleFallback": "Rule fallback",
   "possibleLearningIssue": "Possible cause (to verify)",
-  "planEvidenceSnapshot": "Independent evidence when planned",
+  "planEvidenceSnapshot": "Historical independent correct / answered",
   "minutesUnit": "minutes",
   "nextPlannedQuestion": "Selected next question",
   "bilingualQuestion": "Bilingual course question",
@@ -415,7 +415,8 @@
     "collect_state": "1. Read personal knowledge state and goals",
     "retrieve_evidence": "2. Retrieve course evidence and unseen candidates",
     "diagnose_plan": "3. Local model diagnoses and selects an activity",
-    "validate_plan": "4. Validate targets and citations, record actual source"
+    "validate_plan": "4. Validate targets and citations, record actual source",
+    "assess_recommendation": "5. Assess recommendation confidence and optional context"
   },
   "sourceDetails": "Sources & license",
   "bankSourceDetails": "Sources & review status",
@@ -502,5 +503,22 @@
   "clearSkillFilters": "Clear filters",
   "resetSkillDirectory": "Reset directory",
   "noMatchingSkills": "No matching skills",
-  "tryAnotherSkillSearch": "Try another English or Chinese name, or clear the topic filter."
+  "tryAnotherSkillSearch": "Try another English or Chinese name, or clear the topic filter.",
+  "recommendationConfidence": "Recommendation confidence",
+  "recommendationLevels": {
+    "low": "Low · model self-assessment",
+    "medium": "Medium · model self-assessment",
+    "high": "High · model self-assessment",
+    "unknown": "Insufficient evidence"
+  },
+  "recommendationMethod": "What does this confidence mean?",
+  "recommendationProbabilityLimit": "This is an uncalibrated model judgment of whether the activity may help. There is not enough validated outcome data to estimate the probability of resolving the misconception, so no success percentage is shown. It is not the probability of answering the next question correctly.",
+  "optionalContextNote": "Confidence is limited. You can try the activity now, or optionally add your thinking to adjust the recommendation.",
+  "addOptionalContext": "Add a little context",
+  "skipExtraContext": "Skip for now",
+  "extraStudentReason": "Additional answer reasoning",
+  "replanWithExtraContext": "Adjust using this context",
+  "recommendBeforeClarifying": "Recommend an activity first",
+  "reviewCurrentExplanation": "Review this answer explanation",
+  "planCurrentScore": "This answer score"
 }

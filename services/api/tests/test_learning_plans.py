@@ -33,6 +33,7 @@ def mock_model(calls):
             "reason": {"zh": "依据你已保存的作答记录，检验相同知识点。", "en": "Use a new item in this skill based on the saved practice evidence."},
             "hypothesis": {"zh": "可能需要进一步区分这些概念。", "en": "The concepts may need further differentiation."},
             "evidence_ids": [e["id"] for e in data["evidence"]],
+            "self_assessment": {"confidence": "low", "reason": {"en": "The reason is uncertain; try the activity before adding context.", "zh": "错因仍不明确，可以先练习，也可自愿补充。"}},
         })
         return result if validate(result) else None
     return generate
@@ -56,6 +57,9 @@ def test_profile_preferences_and_plan_are_private_cached_and_executable(open_set
         assert created.status_code == 201, created.text
         plan = created.json()
         assert plan["run"]["decision_source"] == "local_model"
+        assessment = plan["run"]["recommendation_assessment"]
+        assert assessment["confidence"] == "low" and assessment["invite_more_context"]
+        assert assessment["probability"] is None and assessment["calibrated"] is False
         assert len(calls) == 1 and calls[0]["student_reason"] == "I guessed."
         assert client.get(path).json()["id"] == plan["id"]
         assert post(client, path, question_id=anchor, student_reason="I guessed.").json()["id"] == plan["id"]
@@ -147,3 +151,31 @@ def test_plan_execution_and_practice_allocation_share_the_learner_lock(open_sett
             holder.rollback()
             holder.close()
             executor.shutdown(wait=True)
+
+
+def test_vague_reason_and_no_new_candidate_still_execute_own_explanation(open_settings, monkeypatch):  # noqa: F811
+    from app import personalized_routes
+    from app.personalized_graph import Retrieval
+    def no_new_content(db, user_id, original, context, locale, **kwargs):
+        return Retrieval(candidates=[], evidence=[], answer_review_url=kwargs["answer_review_url"])
+    monkeypatch.setattr(personalized_routes, "retrieve_context", no_new_content)
+    with TestClient(create_app(open_settings), base_url=ORIGIN) as client:
+        login(client, "student-a")
+        session, anchor = completed_round(client)
+        path = "/api/sessions/" + session + "/learning-plan"
+        response = post(client, path, question_id=anchor, student_reason="I guessed.")
+        assert response.status_code == 201, response.text
+        plan = response.json()
+        assert plan["run"]["decision"]["action"] == "review" and plan["target"] is None
+        assert plan["run"]["recommendation_assessment"]["invite_more_context"] is True
+        assert client.get(path).json()["id"] == plan["id"]
+        execution = post(client, "/api/learning-plans/" + plan["id"] + "/execute")
+        assert execution.status_code == 200, execution.text
+        assert execution.json()["url"] == "/practice/" + session + "/results#review-" + anchor
+        assert post(client, "/api/learning-plans/" + plan["id"] + "/execute").json() == execution.json()
+        changed = post(client, path, question_id=anchor, student_reason="I confused the tokenizer with the model.")
+        assert changed.status_code == 201 and changed.json()["id"] != plan["id"]
+        assert client.get(path).json()["id"] == changed.json()["id"]
+        assert client.get("/api/sessions/" + session + "/summary").json()["average_score"] == 0
+        login(client, "student-b")
+        assert client.get("/api/learning-plans/" + plan["id"]).status_code == 404

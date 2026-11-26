@@ -227,3 +227,19 @@ change为ch-05-guided-study-home。阅读Codecademy、Brilliant、Khan Academy�
 后续优先真实课程内容复核与独立学生试用，CH-02仍6/8。模型、题库与BKT的既有限制不变。恢复先读本节和最新git log，不重做已通过验证；提交与规格归档编号在后续补充。
 
 本轮功能提交7b636a4（guide study continuation and searchable skill directory）。guided-study主规格已同步，归档openspec/changes/archive/2026-11-25-ch-05-guided-study-home，20项主规格严格校验全部通过。剩余未归档仅CH-02人工审核6/8。后续交接提交仅记录本段与归档，不重复产品测试。
+
+## 2026-11-26 先推荐再自愿补充（当前续工入口）
+
+change为ch-03-recommend-before-clarify。用户明确成功指“推荐解决错因”，不是下题答对。已实现推荐优先和未校准有效性把握；没有效果核验数据，真实成功概率仍不可估，API固定probability=null/calibrated=false，不能称为已计算的成功率。说明在docs/RECOMMENDATION_CONFIDENCE.md。
+
+动态schema根据可行动内容限制选择，有候选/讲义/本人解析时不接受clarify，即使思路为空或“随便选的”也先推荐。新增answer_review_url，只链接已完成本人报告，缺新题可回看固定解析，不用无关外链代替。当前题解析锚点执行和刷新可展开；权限、评分、单题成绩边界保持。
+
+LangGraph新增assess_recommendation第五节点，模型一次返回活动和low/medium/high自评及双语理由，第五节点只整理保存。失败为unknown并明确规则来源，低/未知时invite_more_context=true。500tokens/13秒/最多2次；不新增模型调用。UI先呈现活动、把握和执行按钮，再在最末提供补充/暂不补充；补充后显式生成新计划。当前得分/历史独立记录分开，BKT百分比移到详情。
+
+兼容旧计划无评估字段；旧clarify-only在界面不再形成必须补充的门槛。新缓存版本personalized-plan-v3-recommend-first-grounded使相同输入可获得新流程，旧记录不删改。刷新读取保存结果，无推理。
+
+验证：后端相关10/10（图与真实PostgreSQL计划接口）通过，包含模糊原因、非法clarify回退、无候选解析执行、概率空值、高把握不追问、补充重生成、幂等、隔离及成绩边界。最终4项手机浏览器通过：原报告顺序、原个人规划、新真实4B猜测推荐、DEMO低/未知把握末尾补充及解析执行。ESLint、Ruff、生产构建及变更严格校验通过，一次只读审查无P1/P2。按用户偏好仅验证相关项，不重复无关全量。
+
+真实4B计划b526007d-305b-4888-93cd-6f968c0f5181，输入“我是随便选的”，给出foundation、模型自评medium，没有强制追问；完整证据.cache/live-recommend-first-plan.json，截图.cache/recommend-first-mobile.png。DEMO用例明确离线，仅验证低把握交互，不计AI表现。备份backups/learnmate-20261126-105930-280d7bfe.dump为2277943字节，PGDMP检查通过，本轮不重复恢复。D盘余71.85GiB，无迁移、新依赖、付费调用或数据清理。
+
+后续需要真实教师核验错因、独立后测和足够样本才可校准推荐解决问题的概率；当前仅保存数据契约和原计划/执行关联，没有完成因果概率计算。CH-02人审仍6/8。恢复先读本节和最新git log，不重复文档和已通过测试。提交/归档编号在后续补充。

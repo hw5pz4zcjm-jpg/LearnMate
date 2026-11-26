@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { components } from "@/lib/api-schema";
 import type { Locale, Messages } from "@/lib/i18n";
 import { PersonalizedPlan } from "./personalized-plan";
@@ -16,6 +16,17 @@ export function PracticeReport({ report, messages, locale }: { report: Report; m
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
+  useEffect(() => {
+    function openLinkedReview() {
+      try {
+        const target = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+        if (target instanceof HTMLDetailsElement) { target.open = true; target.scrollIntoView({ block: "start" }); }
+      } catch { /* Ignore an invalid URL fragment. */ }
+    }
+    openLinkedReview();
+    window.addEventListener("hashchange", openLinkedReview);
+    return () => window.removeEventListener("hashchange", openLinkedReview);
+  }, [report.id]);
   const missed = report.review_question_ids.length;
   const summary = missed === 0 ? (report.hints ? messages.reportHelped : messages.reportIndependent)
     : report.correct === 0 ? messages.reportFoundation : messages.reportMixed;
@@ -62,7 +73,7 @@ export function PracticeReport({ report, messages, locale }: { report: Report; m
           <span className="text-xs text-muted-foreground">{messages.expandReview}</span>
         </div>
         {report.items.map((item, index) => (
-          <details className="surface question-review" data-testid="question-review" data-question-id={item.question_id} key={item.question_id} open={index === Math.max(0, report.items.findIndex((entry) => !entry.result.correct))}>
+          <details id={"review-" + item.question_id} className="surface question-review scroll-mt-6" data-testid="question-review" data-question-id={item.question_id} key={item.question_id} open={index === Math.max(0, report.items.findIndex((entry) => !entry.result.correct))}>
             <summary className="review-summary">
               <span className={item.result.correct ? "review-marker correct" : "review-marker"} aria-hidden="true">
                 {item.result.correct ? "✓" : "!"}

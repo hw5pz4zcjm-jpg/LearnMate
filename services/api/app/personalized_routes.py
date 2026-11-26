@@ -153,7 +153,8 @@ def generate_plan(session_id: UUID, payload: PlanRequest, db: Database, user: Cu
         return SavedPlan.model_validate(existing)
     run = run_plan(
         lambda: learner_context(db, user.id, original, record["answer"], record["result"]["correct"], prefs, payload.student_reason, score=record["result"]["score"], hints=record["result"].get("hints", 0)),
-        lambda context: retrieve_context(db, user.id, original, context, payload.locale), gateway,
+        lambda context: retrieve_context(db, user.id, original, context, payload.locale,
+                                         answer_review_url=f"/practice/{session_id}/results#review-{original.id}"), gateway,
     )
     target = next((c for c in run.retrieval.candidates if c.id == run.decision.candidate_id), None)
     plan = SavedPlan(id=uuid4(), source_session_id=session_id, question_id=payload.question_id,
@@ -178,7 +179,7 @@ def execute_plan(plan_id: UUID, db: Database, user: CurrentUser, request: Reques
         suffix = "" if existing["question_id"] else "/results"
         return Execution(url=f"/practice/{existing['id']}{suffix}", session_id=existing["id"])
     if plan.target is None:
-        url = plan.run.retrieval.foundation_url if plan.run.decision.action == "foundation" else plan.run.retrieval.lesson_url
+        url = (plan.run.retrieval.foundation_url or plan.run.retrieval.lesson_url) if plan.run.decision.action == "foundation" else (plan.run.retrieval.lesson_url or plan.run.retrieval.answer_review_url)
         if plan.run.decision.action == "clarify":
             url = None
         plan.executed_at = plan.executed_at or datetime.now(timezone.utc)

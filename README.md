@@ -123,6 +123,8 @@ pwsh -NoProfile -File ./scripts/Start-LearnMate.ps1 -PersonalizedModel -SkipInst
 
 学生工作台首屏显示「你的下一步」：优先继续本人未完成的非测试练习，否则进入下一模块的学习、检测或复习。十模块路径展示已读、检测和完成状态，完成数仅统计已读且通过完整检测的模块；已有学习计划可直接回看。题库支持中英文知识点搜索与主题筛选，筛选保存在URL中，刷新可恢复。产品参考与采用范围见 `docs/UX_REFERENCES.md`。
 
+生成计划时可以不填思路或输入「随便选的」，系统先推荐可执行练习/回学内容，再显示模型自评把握。低或未知把握会在推荐末尾提供可跳过的补充入口，补充后可调整推荐。当前把握不是已验证的“解决错因成功率”，没有效果校准数据时不显示成功百分比；说明见 `docs/RECOMMENDATION_CONFIDENCE.md`。
+
 ```powershell
 pwsh -NoProfile -File ./scripts/Backup-LearnMate.ps1
 ```

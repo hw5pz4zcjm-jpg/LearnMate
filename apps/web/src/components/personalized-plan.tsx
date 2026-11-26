@@ -21,13 +21,18 @@ export function PersonalizedPlan({ report, locale, messages }: { report: Report;
   const [loading, setLoading] = useState(true);
   const [executing, setExecuting] = useState(false);
   const [error, setError] = useState(false);
-  const reasonInput = useRef<HTMLTextAreaElement>(null);
+  const [supplementOpen, setSupplementOpen] = useState(false);
+  const [contextDismissed, setContextDismissed] = useState(false);
+  const supplementInput = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     const controller = new AbortController();
     fetch("/api/sessions/" + report.id + "/learning-plan", { signal: controller.signal, cache: "no-store" })
       .then((response) => response.ok ? response.json() : null)
       .then((saved: Plan | null) => {
-        if (saved) { setPlan(saved); setAnchor(saved.question_id); setReason(saved.run.context.student_reason); }
+        if (saved) {
+          const legacyClarification = saved.run.decision.action === "clarify" && !saved.run.recommendation_assessment;
+          setPlan(legacyClarification ? null : saved); setAnchor(saved.question_id); setReason(saved.run.context.student_reason);
+        }
       }).catch(() => {}).finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [report.id]);
@@ -42,18 +47,27 @@ export function PersonalizedPlan({ report, locale, messages }: { report: Report;
       });
       if (!response.ok) throw new Error();
       setPlan(await response.json());
+      setSupplementOpen(false); setContextDismissed(false);
     } catch { setError(true); }
     finally { setPending(false); }
   }
   async function execute() {
     if (!plan || executing) return;
-    if (plan.run.decision.action === "clarify") { reasonInput.current?.focus(); return; }
+    if (plan.run.decision.action === "clarify") { await generate(); return; }
     setExecuting(true); setError(false);
     try {
       const response = await fetch("/api/learning-plans/" + plan.id + "/execute", { method: "POST" });
       if (!response.ok) throw new Error();
       const result: components["schemas"]["Execution"] = await response.json();
-      if (result.url) router.push(result.url);
+      if (result.url) {
+        const destination = new URL(result.url, window.location.origin);
+        if (destination.pathname === window.location.pathname && destination.hash) {
+          const target = document.getElementById(decodeURIComponent(destination.hash.slice(1)));
+          if (target instanceof HTMLDetailsElement) target.open = true;
+          window.location.hash = destination.hash;
+          target?.scrollIntoView({ block: "start" });
+        } else router.push(result.url);
+      }
     } catch { setError(true); }
     finally { setExecuting(false); }
   }
@@ -61,18 +75,18 @@ export function PersonalizedPlan({ report, locale, messages }: { report: Report;
     <div className="flex flex-wrap justify-between gap-3"><h2 className="section-heading">{messages.personalizedNextStep}</h2><Link className="text-sm text-primary underline" href="/learning-profile">{messages.knowledgeTitle}</Link></div>
     <p className="text-sm leading-7 text-muted-foreground">{messages.planIntro}</p>
     <label className="grid gap-2 text-sm">{messages.planAnchor}
-      <select className="min-w-0 w-full rounded-xl border border-border bg-background p-3" value={anchor} disabled={pending || loading} onChange={(e) => { setAnchor(e.target.value); setPlan(null); setReason(""); }}>
+      <select className="min-w-0 w-full rounded-xl border border-border bg-background p-3" value={anchor} disabled={pending || loading} onChange={(e) => { setAnchor(e.target.value); setPlan(null); setReason(""); setSupplementOpen(false); setContextDismissed(false); }}>
         {report.items.map((item, i) => <option key={item.question_id} value={item.question_id}>{i + 1}. {item.prompt[locale].slice(0, 70)}</option>)}
       </select>
     </label>
     <label className="grid gap-2 text-sm">{messages.studentReason}
-      <textarea ref={reasonInput} className="min-h-24 rounded-xl border border-border bg-background p-3 leading-7" maxLength={400} value={reason} disabled={pending || loading} onChange={(e) => setReason(e.target.value)} />
+      <textarea className="min-h-24 rounded-xl border border-border bg-background p-3 leading-7" maxLength={400} value={reason} disabled={pending || loading} onChange={(e) => setReason(e.target.value)} />
     </label>
     <Button disabled={pending || loading || !anchor} onClick={() => generate()}>{pending ? messages.planningLocally : messages.generateLearningPlan}</Button>
     {pending && <p role="status" className="text-xs text-muted-foreground">{messages.planWaitNote}</p>}
     {plan && <div className="grid gap-4 rounded-xl border border-border p-4" data-testid="saved-learning-plan">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-xl font-semibold" data-testid="plan-action">{messages.teachingActivities[plan.run.decision.action]}</h3>
+        <h3 className="text-xl font-semibold" data-testid="plan-action">{plan.run.decision.action === "review" && !plan.run.retrieval.lesson_url && plan.run.retrieval.answer_review_url ? messages.reviewCurrentExplanation : messages.teachingActivities[plan.run.decision.action]}</h3>
         <span className="module-badge" data-testid="plan-source">{plan.run.decision_source === "local_model" ? messages.localModelAdvice : messages.explicitRuleFallback}</span>
       </div>
       <p className="text-sm leading-7">{plan.run.decision.reason[locale]}</p>
@@ -80,20 +94,27 @@ export function PersonalizedPlan({ report, locale, messages }: { report: Report;
         <strong>{messages.possibleLearningIssue}</strong><p>{plan.run.decision.hypothesis[locale]}</p>
       </div>
       <div className="grid gap-2 text-xs leading-6 text-muted-foreground">
-        <p>{messages.planEvidenceSnapshot} · {plan.run.context.student.independent_correct}/{plan.run.context.student.independent_count} · {messages.estimatedMastery} {(plan.run.context.student.mastery * 100).toFixed(1)}%</p>
+        <p>{messages.planCurrentScore} · {plan.run.context.score}/100 · {messages.hintsUsed} {plan.run.context.hints_used}</p>
+        <p>{messages.planEvidenceSnapshot} · {plan.run.context.student.independent_correct}/{plan.run.context.student.independent_count}</p>
         <p>{messages.learningGoals[plan.run.context.preferences.goal]} · {plan.run.context.preferences.minutes} {messages.minutesUnit}</p>
       </div>
       {plan.target && <div className="grid gap-2">
         <p className="text-xs text-muted-foreground">{messages.nextPlannedQuestion} · {messages[plan.target.difficulty]} · {plan.target.language === "en" ? messages.englishOriginal : messages.bilingualQuestion}</p>
         <LessonMarkdown content={plan.target.prompt} />
       </div>}
-      <Button disabled={executing} onClick={execute}>{executing ? messages.practiceLoading : plan.run.decision.action === "clarify" ? messages.clarifyAndReplan : messages.executeLearningPlan}</Button>
-      {plan.run.degraded && !plan.retry_requested && <Button variant="outline" disabled={pending} onClick={() => generate(true)}>{messages.retryLocalPlan}</Button>}
+      {plan.run.recommendation_assessment && <div className="grid gap-2 rounded-xl border border-border p-3 text-sm leading-7" data-testid="recommendation-assessment">
+        <div className="flex flex-wrap justify-between gap-2"><strong>{messages.recommendationConfidence}</strong><span className="text-xs text-muted-foreground">{messages.recommendationLevels[plan.run.recommendation_assessment.confidence]}</span></div>
+        <p className="text-sm text-muted-foreground">{plan.run.recommendation_assessment.reason[locale]}</p>
+        <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">{messages.recommendationMethod}</summary><p className="mt-2">{messages.recommendationProbabilityLimit}</p></details>
+      </div>}
+      <Button disabled={executing || pending} onClick={execute}>{executing ? messages.practiceLoading : plan.run.decision.action === "clarify" ? messages.recommendBeforeClarifying : messages.executeLearningPlan}</Button>
+      {plan.run.degraded && !plan.retry_requested && plan.run.model_mode === "LOCAL" && <Button variant="outline" disabled={pending || executing} onClick={() => generate(true)}>{messages.retryLocalPlan}</Button>}
       <details className="text-xs leading-6">
         <summary className="cursor-pointer text-muted-foreground">{messages.planDecisionRecord}</summary>
         <div className="mt-3 grid gap-3">
           <p>{plan.run.decision_source === "local_model" ? plan.run.model_name : messages.explicitRuleFallback} · {plan.run.model_mode}</p>
           <p className="break-all text-muted-foreground">{plan.run.model_revision}</p>
+          <p>{messages.estimatedMastery} · {(plan.run.context.student.mastery * 100).toFixed(1)}%</p>
           <p>{messages.knowledgeAssumptions}</p>
           <ol className="grid gap-1">{plan.run.trace.map((step) => <li key={step}>{(messages.planSteps as Record<string, string>)[step] ?? step}</li>)}</ol>
           {plan.run.retrieval.evidence.filter((e) => (plan.run.decision.evidence_ids ?? []).includes(e.id)).map((evidence) => <div key={evidence.id} className="grid gap-2 border-t border-border pt-3">
@@ -102,6 +123,11 @@ export function PersonalizedPlan({ report, locale, messages }: { report: Report;
           </div>)}
         </div>
       </details>
+      {plan.run.recommendation_assessment?.invite_more_context && !contextDismissed && <div className="grid gap-3 border-t border-border pt-4" data-testid="optional-plan-context">
+        <p className="text-sm leading-7 text-muted-foreground">{messages.optionalContextNote}</p>
+        {!supplementOpen ? <div className="flex flex-wrap gap-3"><Button variant="outline" disabled={pending || executing} onClick={() => { setSupplementOpen(true); setTimeout(() => supplementInput.current?.focus(), 0); }}>{messages.addOptionalContext}</Button><button className="text-xs text-muted-foreground underline" onClick={() => setContextDismissed(true)}>{messages.skipExtraContext}</button></div>
+          : <div className="grid gap-3"><label htmlFor="plan-extra-reason" className="text-sm">{messages.extraStudentReason}</label><textarea id="plan-extra-reason" ref={supplementInput} className="min-h-24 rounded-xl border border-border bg-background p-3 text-sm leading-7" maxLength={400} value={reason} disabled={pending || executing} onChange={(e) => setReason(e.target.value)} /><Button variant="outline" disabled={pending || executing || !reason.trim() || reason === plan.run.context.student_reason} onClick={() => generate()}>{messages.replanWithExtraContext}</Button></div>}
+      </div>}
     </div>}
     {error && <p role="alert" className="text-sm leading-7 text-primary">{messages.planUnavailable}</p>}
   </section>;

@@ -27,7 +27,7 @@ def learner_context(db: Session, user_id: UUID, question: PracticeQuestion, answ
 
 
 def retrieve_context(db: Session, user_id: UUID, original: PracticeQuestion,
-                     context: StudentContext, locale: Locale) -> Retrieval:
+                     context: StudentContext, locale: Locale, *, answer_review_url: str | None = None) -> Retrieval:
     catalog = load_catalog()
     pool: list[tuple[PracticeQuestion, str]] = []
     if db.scalar(text("SELECT 1 FROM public_question_banks WHERE version=:v"), {"v": catalog.question_bank_version}):
@@ -77,4 +77,4 @@ def retrieve_context(db: Session, user_id: UUID, original: PracticeQuestion,
         prerequisite = next((m for m in catalog.modules if module.prerequisites and m.id == module.prerequisites[-1]), module)
         foundation = module_url(prerequisite, catalog.version) + "#lesson"
     return Retrieval(candidates=candidates, evidence=question_evidence(db, original, locale)[:3],
-                     lesson_url=lesson, foundation_url=foundation)
+                     lesson_url=lesson, foundation_url=foundation, answer_review_url=answer_review_url)

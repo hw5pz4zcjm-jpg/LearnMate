@@ -44,7 +44,7 @@ test("learner saves goals, gets a persistent Agent plan and can execute it", asy
   await expect(page.getByTestId("plan-action")).toBeVisible();
   await expect(page.getByTestId("plan-source")).toContainText(plan.run.decision_source === "local_model" ? "本地模型建议" : "规则降级");
   expect(plan.run.context.preferences.minutes).toBe(10);
-  expect(plan.run.trace).toEqual(["collect_state", "retrieve_evidence", "diagnose_plan", "validate_plan"]);
+  expect(plan.run.trace).toEqual(["collect_state", "retrieve_evidence", "diagnose_plan", "validate_plan", "assess_recommendation"]);
   await page.reload();
   await expect(page.getByTestId("plan-action")).toBeVisible();
   expect(posts).toBe(1);

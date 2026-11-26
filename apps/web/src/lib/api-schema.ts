@@ -1167,6 +1167,15 @@ export interface components {
             /** Action Accuracy */
             action_accuracy?: number | null;
         };
+        /** ModelAssessment */
+        ModelAssessment: {
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "low" | "medium" | "high";
+            reason: components["schemas"]["LocalizedText"];
+        };
         /** ModuleCard */
         ModuleCard: {
             /** Id */
@@ -1381,6 +1390,7 @@ export interface components {
             model_revision: string;
             /** Trace */
             trace: string[];
+            recommendation_assessment?: components["schemas"]["RecommendationAssessment"] | null;
         };
         /** PracticeHint */
         PracticeHint: {
@@ -1578,6 +1588,34 @@ export interface components {
             /** Resume Session Id */
             resume_session_id?: string | null;
         };
+        /** RecommendationAssessment */
+        RecommendationAssessment: {
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "low" | "medium" | "high" | "unknown";
+            reason: components["schemas"]["LocalizedText"];
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "model_self_assessment" | "unavailable";
+            /** Probability */
+            probability?: null;
+            /**
+             * Calibrated
+             * @default false
+             * @constant
+             */
+            calibrated: false;
+            /** Invite More Context */
+            invite_more_context: boolean;
+            /** Independent Observations */
+            independent_observations: number;
+            /** Cited Evidence Count */
+            cited_evidence_count: number;
+        };
         /** Record */
         Record: {
             /**
@@ -1647,6 +1685,8 @@ export interface components {
             lesson_url?: string | null;
             /** Foundation Url */
             foundation_url?: string | null;
+            /** Answer Review Url */
+            answer_review_url?: string | null;
         };
         /** RetryPractice */
         RetryPractice: {
@@ -2266,6 +2306,7 @@ export interface components {
             hypothesis: components["schemas"]["LocalizedText"];
             /** Evidence Ids */
             evidence_ids?: string[];
+            self_assessment?: components["schemas"]["ModelAssessment"] | null;
         };
         /** TeachingRecommendation */
         TeachingRecommendation: {
