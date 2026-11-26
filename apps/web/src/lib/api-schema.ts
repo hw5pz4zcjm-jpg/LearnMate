@@ -1455,7 +1455,7 @@ export interface components {
              */
             decision_source: "local_model" | "cloud_model" | "rule_fallback";
             /** Cloud Failure */
-            cloud_failure?: ("rejected" | "limited" | "no_endpoint" | "incompatible" | "timed_out" | "unavailable" | "invalid_response") | null;
+            cloud_failure?: ("rejected" | "account_blocked" | "limited" | "minute_limit" | "daily_limit" | "provider_throttled" | "no_endpoint" | "incompatible" | "timed_out" | "unavailable" | "invalid_response") | null;
             /** Degraded */
             degraded: boolean;
             /**
@@ -2293,7 +2293,7 @@ export interface components {
              */
             source: "local_model" | "cloud_model" | "record_summary";
             /** Cloud Failure */
-            cloud_failure?: ("rejected" | "limited" | "no_endpoint" | "incompatible" | "timed_out" | "unavailable" | "invalid_response") | null;
+            cloud_failure?: ("rejected" | "account_blocked" | "limited" | "minute_limit" | "daily_limit" | "provider_throttled" | "no_endpoint" | "incompatible" | "timed_out" | "unavailable" | "invalid_response") | null;
             /** Model Name */
             model_name: string;
             /** Model Revision */
@@ -2415,7 +2415,7 @@ export interface components {
         /** TestResult */
         TestResult: {
             /** Status */
-            status: "ready" | ("rejected" | "limited" | "no_endpoint" | "incompatible" | "timed_out" | "unavailable" | "invalid_response");
+            status: "ready" | ("rejected" | "account_blocked" | "limited" | "minute_limit" | "daily_limit" | "provider_throttled" | "no_endpoint" | "incompatible" | "timed_out" | "unavailable" | "invalid_response");
             /** Model */
             model?: string | null;
         };
@@ -2679,6 +2679,11 @@ export interface operations {
                      * Format: password
                      */
                     api_key: string;
+                    /**
+                     * Activate
+                     * @default false
+                     */
+                    activate?: boolean;
                 };
             };
         };

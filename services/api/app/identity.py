@@ -117,6 +117,14 @@ def demo_login(payload: DemoLogin, db: Database, request: Request, response: Res
     if user is None or user.handle != payload.handle:
         raise HTTPException(503, "Demo accounts have not been initialized")
     now = datetime.now(UTC)
+    current = request.cookies.get(COOKIE)
+    if current and db.scalar(select(AuthSession.token_digest).where(
+        AuthSession.token_digest == digest(current),
+        AuthSession.user_id == user.id,
+        AuthSession.revoked_at.is_(None),
+        AuthSession.expires_at > now,
+    )):
+        return identity(user)
     lifetime = timedelta(minutes=settings.session_minutes)
     token = token_urlsafe(32)
     revoke_cookie_session(db, request, now)

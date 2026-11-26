@@ -156,6 +156,26 @@ def retrieve_evidence(state: TeachingState):
     return {"pool": state["fetch_pool"](state["context"]), "trace": [*state["trace"], "retrieve_evidence"]}
 
 
+def probe_cloud_plan(gateway: OpenRouterGateway) -> PlanRun:
+    """Exercise the real advice contract using synthetic, non-student evidence."""
+    context = StudentContext(
+        student=KnowledgeState(skill="tokenization"), preferences=Preferences(),
+        question_id="connection-probe-question", question="What is the purpose of a tokenizer?",
+        difficulty="standard", correct=False,
+        selected_explanation="A tokenizer does not train model weights.",
+        correct_explanation="A tokenizer splits text into tokens that can be represented by IDs.",
+    )
+    pool = Retrieval(
+        candidates=[Candidate(id="probe-candidate", version="probe", topic="preprocessing", difficulty="foundation",
+                              prompt="What does one vocabulary ID correspond to?", language="bilingual")],
+        evidence=[Evidence(id="probe-evidence", title="Synthetic connectivity example", heading="Vocabulary",
+                           body="A vocabulary maps tokens to integer IDs.", source_url="https://example.invalid/probe",
+                           line_start=1, line_end=1, locale="en")],
+        lesson_url="/learn/preprocessing", answer_review_url="/synthetic-probe",
+    )
+    return run_plan(lambda: context, lambda _context: pool, gateway)
+
+
 def diagnose_plan(state: TeachingState):
     context, pool, gateway = state["context"], state["pool"], state["gateway"]
     if gateway.settings.model_mode != "LOCAL" and not isinstance(gateway, OpenRouterGateway):

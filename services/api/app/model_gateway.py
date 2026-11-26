@@ -14,13 +14,24 @@ ModelIssue = Literal["missing_key_point", "unsupported_claim", "ambiguous"]
 FREE_ORIGIN = "https://openrouter.ai/api/v1"
 FREE_MODEL = "openrouter/free"
 FREE_VARIANT = re.compile(r"[a-zA-Z0-9_-]{1,50}/[a-zA-Z0-9_.-]{1,100}:free")
-OpenRouterFailure = Literal["rejected", "limited", "no_endpoint", "incompatible", "timed_out", "unavailable", "invalid_response"]
+OpenRouterFailure = Literal[
+    "rejected", "account_blocked", "limited", "minute_limit", "daily_limit", "provider_throttled",
+    "no_endpoint", "incompatible", "timed_out", "unavailable", "invalid_response",
+]
 
 
-def provider_failure(status: int, message: str = "") -> OpenRouterFailure:
+def provider_failure(status: int, message: str = "", limit_source: str = "") -> OpenRouterFailure:
     if status in (401, 403):
         return "rejected"
-    if status in (402, 429):
+    if status == 402:
+        return "account_blocked"
+    if status == 429:
+        if limit_source == "openrouter_free_tier_per_day":
+            return "daily_limit"
+        if limit_source == "openrouter_free_tier_per_minute":
+            return "minute_limit"
+        if limit_source == "upstream_provider_shared_pool":
+            return "provider_throttled"
         return "limited"
     if status == 404:
         return "no_endpoint"
@@ -109,8 +120,10 @@ class ModelGateway:
 class OpenRouterGateway(ModelGateway):
     """Cloud adapter used only by the authenticated advice settings."""
 
-    def __init__(self, settings: Settings):
+    def __init__(self, settings: Settings, *, prefer_json_object: bool = False):
         super().__init__(settings)
+        self.prefer_json_object = prefer_json_object
+        self.used_json_object = False
         self.actual_model = settings.model_name
         self.failure: OpenRouterFailure = "unavailable"
 
@@ -141,7 +154,10 @@ class OpenRouterGateway(ModelGateway):
                 code = error.get("code")
                 status = code if type(code) is int else 500
             message = error.get("message", "") if isinstance(error, dict) else ""
-            self.failure = provider_failure(status, message if isinstance(message, str) else "")
+            metadata = error.get("metadata") if isinstance(error, dict) else None
+            limit_source = metadata.get("limit_source") if isinstance(metadata, dict) else None
+            self.failure = provider_failure(status, message if isinstance(message, str) else "",
+                                            limit_source if isinstance(limit_source, str) else "")
             return None
         if isinstance(body, dict):
             return body
@@ -163,20 +179,24 @@ class OpenRouterGateway(ModelGateway):
                    "provider": {"max_price": {"prompt": 0, "completion": 0, "request": 0},
                                 "data_collection": "deny", "require_parameters": True}}
         deadline = monotonic() + timeout
-        for attempt in range(2):
+        for attempt in range(1 if self.prefer_json_object else 2):
             remaining = deadline - monotonic()
             if remaining <= 0.5:
                 self.failure = "timed_out"
                 break
-            if attempt:
-                payload = {**payload, "response_format": {"type": "json_object"},
-                           "messages": [{"role": "system", "content": "Return one JSON object matching this schema: "
-                                         + json.dumps(output_schema, ensure_ascii=False)}, *messages]}
+            if attempt or self.prefer_json_object:
+                instruction = "Return one JSON object matching this schema: " + json.dumps(output_schema, ensure_ascii=False)
+                if messages and messages[0]["role"] == "system":
+                    compatible = [{**messages[0], "content": messages[0]["content"] + "\n" + instruction}, *messages[1:]]
+                else:
+                    compatible = [{"role": "system", "content": instruction}, *messages]
+                payload = {**payload, "response_format": {"type": "json_object"}, "messages": compatible}
             body = self._request(payload, remaining)
             if body is not None:
                 try:
                     result = schema.model_validate_json(body["choices"][0]["message"]["content"])
                     if validate(result):
+                        self.used_json_object = payload["response_format"]["type"] == "json_object"
                         returned_model = body.get("model")
                         if (isinstance(returned_model, str) and "/" in returned_model
                                 and re.fullmatch(r"[\w./:-]{1,160}", returned_model)):

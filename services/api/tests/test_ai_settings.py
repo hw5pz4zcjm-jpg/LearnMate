@@ -24,31 +24,33 @@ def test_connect_enable_advice_and_clear_on_identity_switch(open_settings, monke
     def provider(url, **options):
         payload = options["json"]
         assert url == "https://openrouter.ai/api/v1/chat/completions"
-        assert payload["model"] == MODEL and options["headers"] == {"Authorization": "Bearer " + KEY}
+        assert payload["model"] in (MODEL, ACTUAL) and options["headers"] == {"Authorization": "Bearer " + KEY}
         assert payload["provider"]["max_price"] == {"prompt": 0, "completion": 0, "request": 0}
         assert payload["provider"]["data_collection"] == "deny"
         assert not options["follow_redirects"] and options["timeout"] <= 15
         assert KEY not in str(payload) and "private reason" not in str(payload)
         name = payload["response_format"]["json_schema"]["name"]
-        requests.append(name)
+        data = json.loads(payload["messages"][-1]["content"])
+        probe = data.get("question_id") == "connection-probe-question"
+        requests.append("PlanProbe" if probe else name)
         if rate_limited:
             return httpx.Response(429, request=httpx.Request("POST", url))
-        if name == "ConnectionTest":
-            assert len(payload["messages"]) == 1 and "Connectivity check" in payload["messages"][0]["content"]
-            result = {"ok": True}
-        else:
-            data = json.loads(payload["messages"][-1]["content"])
-            if name == "PersonalizedDecision":
-                assert data["student_reason"] == "" and "last_seen" not in data["student"]
-                result = {"action": "similar", "candidate_id": data["candidates"][0]["id"],
-                          "reason": phrase, "hypothesis": phrase, "evidence_ids": [e["id"] for e in data["evidence"]],
-                          "self_assessment": {"confidence": "low", "reason": phrase}}
+        if name == "PersonalizedDecision":
+            assert data["student_reason"] == "" and "last_seen" not in data["student"]
+            if probe:
+                assert data["candidates"][0]["id"] == "probe-candidate" and payload["model"] == MODEL
             else:
-                focus = data["focus"][0]
-                assert name == "BoundTeachingAdvice" and "student-a" not in str(data)
-                assert all(key.startswith("e") for key in focus["evidence_ids"])
-                result = {"summary": phrase, "recommendations": [{"skill": focus["skill"], "reason": phrase,
-                          "steps": [phrase], "evidence_ids": focus["evidence_ids"][:1]}]}
+                assert payload["model"] == ACTUAL
+            result = {"action": "similar", "candidate_id": data["candidates"][0]["id"],
+                      "reason": phrase, "hypothesis": phrase, "evidence_ids": [e["id"] for e in data["evidence"]],
+                      "self_assessment": {"confidence": "low", "reason": phrase}}
+        else:
+            focus = data["focus"][0]
+            assert name == "BoundTeachingAdvice" and "student-a" not in str(data)
+            assert payload["model"] == ACTUAL
+            assert all(key.startswith("e") for key in focus["evidence_ids"])
+            result = {"summary": phrase, "recommendations": [{"skill": focus["skill"], "reason": phrase,
+                      "steps": [phrase], "evidence_ids": focus["evidence_ids"][:1]}]}
         return httpx.Response(200, request=httpx.Request("POST", url), json={
             "model": ACTUAL, "choices": [{"message": {"content": json.dumps(result)}}],
         })
@@ -65,6 +67,9 @@ def test_connect_enable_advice_and_clear_on_identity_switch(open_settings, monke
         assert tested.json() == {"status": "ready", "model": ACTUAL}
         assert student.get(PATH).json()["mode"] == "configured"
         assert post(student, PATH, mode="cloud").json()["mode"] == "cloud"
+        token = student.cookies[COOKIE]
+        login(student, "student-a")
+        assert student.cookies[COOKIE] == token and student.get(PATH).json()["mode"] == "cloud"
         assert KEY not in student.get(PATH).text
         assert teacher.get(PATH).json()["mode"] == "configured"
 
@@ -74,16 +79,16 @@ def test_connect_enable_advice_and_clear_on_identity_switch(open_settings, monke
         post(student, PATH, mode="rules")
         saved_rule = post(student, plan_path, question_id=question).json()
         assert saved_rule["run"]["decision_source"] == "rule_fallback"
-        assert post(student, PATH + "/test", provider="openrouter", api_key=KEY, model=MODEL).json()["status"] == "ready"
-        post(student, PATH, mode="cloud")
+        assert post(student, PATH + "/test", provider="openrouter", api_key=KEY,
+                    model=MODEL, activate=True).json()["status"] == "ready"
         state = student.get(plan_path + "/state").json()
-        assert state["next_model"] == {"mode": "API", "model": MODEL}
+        assert state["next_model"] == {"mode": "API", "model": ACTUAL}
         assert state["saved_plan"]["id"] == saved_rule["id"]
         assert state["saved_plan"]["run"]["model_mode"] == "DEMO"
         missed = post(student, plan_path, question_id=question,
                       expected_model={"mode": "DEMO", "model": ""})
         assert missed.status_code == 409 and missed.json()["detail"] == "PLAN_MODEL_CHANGED"
-        assert requests == ["ConnectionTest", "ConnectionTest"]
+        assert requests == ["PlanProbe", "PlanProbe"]
         plan = post(student, plan_path, question_id=question, expected_model=state["next_model"],
                     student_reason="private reason").json()
         assert plan["run"]["decision_source"] == "cloud_model"
@@ -99,7 +104,7 @@ def test_connect_enable_advice_and_clear_on_identity_switch(open_settings, monke
         evidence = insight["advice"]["recommendations"][0]["evidence_ids"][0]
         profile = teacher.get(teacher_path + "/profile").json()
         assert any(item["id"] == evidence for skill in profile["skills"] for item in skill["mistakes"])
-        assert requests == ["ConnectionTest", "ConnectionTest", "PersonalizedDecision", "ConnectionTest", "BoundTeachingAdvice"]
+        assert requests == ["PlanProbe", "PlanProbe", "PersonalizedDecision", "PlanProbe", "BoundTeachingAdvice"]
 
         rate_limited = True
         fallback = post(student, f"/api/sessions/{session}/learning-plan", question_id=question,
@@ -137,3 +142,21 @@ def test_failed_or_malformed_connection_does_not_enable_cloud(client, monkeypatc
     assert post(client, PATH, mode="cloud").status_code == 409
     assert post(client, PATH, mode="rules").json()["mode"] == "rules"
     assert post(client, PATH, mode="configured").json()["mode"] == "configured"
+
+
+def test_basic_json_does_not_pass_the_plan_probe(client, monkeypatch):
+    login(client, "student-a")
+    post(client, PATH, mode="rules")
+    calls = []
+
+    def bad_plan(url, **kwargs):
+        calls.append(kwargs["json"]["response_format"]["type"])
+        return httpx.Response(200, request=httpx.Request("POST", url), json={
+            "choices": [{"message": {"content": '{"ok":true}'}}],
+        })
+
+    monkeypatch.setattr(httpx, "post", bad_plan)
+    result = post(client, PATH + "/test", provider="openrouter", api_key=KEY, model=MODEL, activate=True)
+    assert result.json()["status"] == "invalid_response"
+    assert calls == ["json_schema", "json_object"]
+    assert client.get(PATH).json()["mode"] == "rules"

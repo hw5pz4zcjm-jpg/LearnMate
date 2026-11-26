@@ -45,15 +45,19 @@ def test_schema_route_can_recover_with_validated_json(monkeypatch, candidate):
     assert all(price == 0 for price in attempts[1]["provider"]["max_price"].values())
 
 
-@pytest.mark.parametrize(("status", "failure", "count"),
-                         [(401, "rejected", 1), (429, "limited", 1), (404, "no_endpoint", 2)])
-def test_terminal_error_diagnostics_and_retry_limit(monkeypatch, status, failure, count):
+@pytest.mark.parametrize(("status", "limit_source", "failure", "count"), [
+    (401, "", "rejected", 1), (402, "", "account_blocked", 1), (429, "", "limited", 1),
+    (429, "upstream_provider_shared_pool", "provider_throttled", 1),
+    (429, "openrouter_free_tier_per_minute", "minute_limit", 1), (404, "", "no_endpoint", 2),
+])
+def test_terminal_error_diagnostics_and_retry_limit(monkeypatch, status, limit_source, failure, count):
     calls = []
 
     def post(url, **kwargs):
         calls.append(url)
         return httpx.Response(status, request=httpx.Request("POST", url),
-                              json={"error": {"message": "provider error with private details"}})
+                              json={"error": {"message": "provider error with private details",
+                                              "metadata": {"limit_source": limit_source}}})
 
     monkeypatch.setattr(httpx, "post", post)
     adapter = gateway()

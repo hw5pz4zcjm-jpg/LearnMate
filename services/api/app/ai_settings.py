@@ -19,6 +19,7 @@ from app.model_gateway import (
     OpenRouterFailure,
     OpenRouterGateway,
 )
+from app.personalized_graph import probe_cloud_plan
 
 router = APIRouter(prefix="/api/ai-settings", tags=["AI settings"])
 Mode = Literal["configured", "rules", "cloud"]
@@ -29,10 +30,7 @@ class CloudInput(BaseModel):
     provider: Literal["openrouter"]
     model: str
     api_key: SecretStr
-
-
-class ConnectionTest(BaseModel):
-    ok: Literal[True]
+    activate: bool = False
 
 
 class TestResult(BaseModel):
@@ -51,12 +49,19 @@ class AISettingsView(BaseModel):
     provider: Literal["openrouter"] | None = None
 
 
+@dataclass(frozen=True)
+class VerifiedCloud:
+    config: CloudInput
+    json_object: bool = False
+
+
 @dataclass
 class Selection:
     expires: float
     mode: Mode = "configured"
-    active: CloudInput | None = None
-    tested: tuple[CloudInput, float] | None = None
+    active: VerifiedCloud | None = None
+    tested: tuple[VerifiedCloud, float] | None = None
+    probe_serial: int = 0
 
 
 class SessionAI:
@@ -101,11 +106,13 @@ def personal_gateway(settings, *, is_test: bool = False) -> ModelGateway:
     return ModelGateway(settings)
 
 
-def cloud_gateway(request: Request, config: CloudInput) -> OpenRouterGateway:
+def cloud_gateway(request: Request, verified: VerifiedCloud) -> OpenRouterGateway:
+    config = verified.config
+    output = "json" if verified.json_object else "schema"
     return OpenRouterGateway(request.app.state.settings.model_copy(update={
         "model_mode": "API", "model_url": FREE_ORIGIN, "model_name": config.model,
-        "model_key": config.api_key, "model_revision": "openrouter-free-v2",
-    }))
+        "model_key": config.api_key, "model_revision": "openrouter-free-v3-" + output,
+    }), prefer_json_object=verified.json_object)
 
 
 def selected_advice_gateway(request: Request, *, is_test: bool = False) -> ModelGateway:
@@ -126,7 +133,7 @@ def settings_view(request: Request, selection: Selection | None) -> AISettingsVi
     default = personal_gateway(request.app.state.settings)
     local = default.settings.model_name if default.connection() else None
     if selection and selection.active:
-        return AISettingsView(mode="cloud", model=selection.active.model, local_model=local, provider="openrouter")
+        return AISettingsView(mode="cloud", model=selection.active.config.model, local_model=local, provider="openrouter")
     if selection and selection.mode == "rules":
         return AISettingsView(mode="rules", model="", local_model=local)
     return AISettingsView(mode="configured", model=local or "", local_model=local)
@@ -165,18 +172,23 @@ async def test_connection(_user: CurrentUser, request: Request, response: Respon
         selection = store.get(request, create=True)
         assert selection is not None
         selection.tested = None
-    gateway = cloud_gateway(request, config)
-    answer = await run_in_threadpool(gateway.json_completion, [
-        {"role": "user", "content": 'Connectivity check. Respond with the JSON object {"ok":true}.'},
-    ], ConnectionTest, 96, timeout=15)
-    if answer is None:
+        selection.probe_serial += 1
+        serial = selection.probe_serial
+    gateway = cloud_gateway(request, VerifiedCloud(config))
+    demo = await run_in_threadpool(probe_cloud_plan, gateway)
+    if demo.degraded:
         return TestResult(status=gateway.failure)
+    if config.model == FREE_MODEL and FREE_VARIANT.fullmatch(gateway.actual_model):
+        config = config.model_copy(update={"model": gateway.actual_model})
+    verified = VerifiedCloud(config, gateway.used_json_object)
     with store.lock:
-        # A logout or switch during the request invalidates the pending key.
-        if store.get(request) is selection:
-            selection.tested = (config, monotonic() + 300)
+        if store.get(request) is not selection or selection.probe_serial != serial:
+            raise HTTPException(409, "AI settings changed. Test again.")
+        if config.activate:
+            selection.active = verified
+            selection.mode = "cloud"
         else:
-            raise HTTPException(409, "Session changed. Sign in and test again.")
+            selection.tested = (verified, monotonic() + 300)
     return TestResult(status="ready", model=gateway.actual_model)
 
 
@@ -189,6 +201,7 @@ def select_settings(payload: SelectionInput, _user: CurrentUser, request: Reques
         assert selection is not None
         if payload.mode == "cloud" and selection.tested is None:
             raise HTTPException(409, "Test the free model before enabling it")
+        selection.probe_serial += 1
         selection.active = selection.tested[0] if payload.mode == "cloud" and selection.tested else None
         selection.tested = None
         selection.mode = payload.mode

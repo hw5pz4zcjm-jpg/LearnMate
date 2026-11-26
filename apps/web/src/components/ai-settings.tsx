@@ -28,14 +28,25 @@ export function AISettings({ initial, messages }: { initial: View; messages: Mes
     try {
       const response = await fetch("/api/ai-settings/test", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ provider: "openrouter", model: model.trim(), api_key: apiKey.trim() }),
+        body: JSON.stringify({ provider: "openrouter", model: model.trim(), api_key: apiKey.trim(), activate: true }),
         signal: AbortSignal.timeout(20000),
       });
       if (response.status === 422) { setNotice(messages.invalidInput); return; }
+      if (response.status === 409) { setNotice(messages.testAgain); return; }
       if (!response.ok) throw new Error();
       const result: Result = await response.json();
       setTest(result);
-      if (result.status === "ready") setApiKey("");
+      if (result.status === "ready") {
+        setApiKey("");
+        const current = await fetch("/api/ai-settings", { cache: "no-store", signal: AbortSignal.timeout(5000) });
+        if (!current.ok) throw new Error();
+        const applied: View = await current.json();
+        setActive(applied);
+        if (applied.mode === "cloud") {
+          setModel(applied.model);
+          setNotice(messages.cloudApplied);
+        }
+      }
     } catch { setNotice(messages.unavailable); }
     finally { setPending(false); }
   }
@@ -48,12 +59,11 @@ export function AISettings({ initial, messages }: { initial: View; messages: Mes
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ mode }), signal: AbortSignal.timeout(8000),
       });
-      if (response.status === 409) { setTest(null); setNotice(messages.testAgain); return; }
       if (!response.ok) throw new Error();
       setActive(await response.json());
       setTest(null);
       setApiKey("");
-      setNotice(mode === "cloud" ? messages.cloudApplied : messages.applied);
+      setNotice(messages.applied);
     } catch { setNotice(messages.unavailable); }
     finally { setPending(false); }
   }
@@ -91,8 +101,9 @@ export function AISettings({ initial, messages }: { initial: View; messages: Mes
       <p className="text-sm leading-6 text-muted-foreground">{messages.privacy}</p>
     </div>}
     <div className="flex flex-wrap gap-3">
-      {mode === "cloud" && <Button type="button" variant="outline" disabled={pending || !apiKey.trim() || !model.trim()} onClick={check}>{messages.test}</Button>}
-      <Button type="button" disabled={pending || (mode === "cloud" && test?.status !== "ready")} onClick={apply}>{messages.apply}</Button>
+      {mode === "cloud"
+        ? <Button type="button" disabled={pending || !apiKey.trim() || !model.trim()} onClick={check}>{messages.test}</Button>
+        : <Button type="button" disabled={pending} onClick={apply}>{messages.apply}</Button>}
     </div>
     <p className="break-words text-sm text-muted-foreground" role="status">
       {pending ? messages.working : notice || (test ? messages.results[test.status] + (test.model ? " · " + test.model : "") : "")}
