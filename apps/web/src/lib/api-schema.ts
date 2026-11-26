@@ -484,6 +484,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sessions/{session_id}/learning-plan/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Learning Plan State */
+        get: operations["learning_plan_state_api_sessions__session_id__learning_plan_state_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/learning-plans/{plan_id}/execute": {
         parameters: {
             query?: never;
@@ -1395,6 +1412,16 @@ export interface components {
             /** Items */
             items: components["schemas"]["Evidence"][];
         };
+        /** PlanModel */
+        PlanModel: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "DEMO" | "LOCAL" | "API";
+            /** Model */
+            model: string;
+        };
         /** PlanRequest */
         PlanRequest: {
             /** Question Id */
@@ -1415,6 +1442,7 @@ export interface components {
              * @default false
              */
             retry_model: boolean;
+            expected_model?: components["schemas"]["PlanModel"] | null;
         };
         /** PlanRun */
         PlanRun: {
@@ -1440,6 +1468,11 @@ export interface components {
             /** Trace */
             trace: string[];
             recommendation_assessment?: components["schemas"]["RecommendationAssessment"] | null;
+        };
+        /** PlanState */
+        PlanState: {
+            next_model: components["schemas"]["PlanModel"];
+            saved_plan: components["schemas"]["SavedPlan"] | null;
         };
         /** PracticeHint */
         PracticeHint: {
@@ -3370,6 +3403,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SavedPlan"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    learning_plan_state_api_sessions__session_id__learning_plan_state_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanState"];
                 };
             };
             /** @description Validation Error */

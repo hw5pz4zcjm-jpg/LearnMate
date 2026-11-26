@@ -10,6 +10,14 @@ import { LessonMarkdown } from "./lesson-markdown";
 import type { Report } from "./practice-report";
 
 type Plan = components["schemas"]["SavedPlan"];
+type PlanState = components["schemas"]["PlanState"];
+type PlanModel = PlanState["next_model"];
+
+async function readPlanState(url: string, signal?: AbortSignal): Promise<PlanState> {
+  const response = await fetch(url + "/state", { signal, cache: "no-store" });
+  if (!response.ok) throw new Error();
+  return response.json();
+}
 
 export function PersonalizedPlan({ report, locale, messages }: { report: Report; locale: Locale; messages: Messages }) {
   const router = useRouter();
@@ -17,6 +25,8 @@ export function PersonalizedPlan({ report, locale, messages }: { report: Report;
   const [anchor, setAnchor] = useState(first?.question_id ?? "");
   const [reason, setReason] = useState("");
   const [plan, setPlan] = useState<Plan | null>(null);
+  const [nextModel, setNextModel] = useState<PlanModel | null>(null);
+  const [modeChanged, setModeChanged] = useState(false);
   const [pending, setPending] = useState(false);
   const [loading, setLoading] = useState(true);
   const [executing, setExecuting] = useState(false);
@@ -24,27 +34,34 @@ export function PersonalizedPlan({ report, locale, messages }: { report: Report;
   const [supplementOpen, setSupplementOpen] = useState(false);
   const [contextDismissed, setContextDismissed] = useState(false);
   const supplementInput = useRef<HTMLTextAreaElement>(null);
+  const planUrl = "/api/sessions/" + report.id + "/learning-plan";
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/sessions/" + report.id + "/learning-plan", { signal: controller.signal, cache: "no-store" })
-      .then((response) => response.ok ? response.json() : null)
-      .then((saved: Plan | null) => {
+    readPlanState(planUrl, controller.signal)
+      .then(({ next_model, saved_plan: saved }) => {
+        setNextModel(next_model);
         if (saved) {
           const legacyClarification = saved.run.decision.action === "clarify" && !saved.run.recommendation_assessment;
           setPlan(legacyClarification ? null : saved); setAnchor(saved.question_id); setReason(saved.run.context.student_reason);
         }
-      }).catch(() => {}).finally(() => { if (!controller.signal.aborted) setLoading(false); });
+      }).catch(() => { if (!controller.signal.aborted) setError(true); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [report.id]);
+  }, [planUrl]);
   async function generate(retryModel = false) {
-    if (pending || !anchor) return;
-    setPending(true); setError(false);
+    if (pending || !anchor || !nextModel) return;
+    setPending(true); setError(false); setModeChanged(false);
     try {
-      const response = await fetch("/api/sessions/" + report.id + "/learning-plan", {
+      const response = await fetch(planUrl, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question_id: anchor, student_reason: reason, locale, retry_model: retryModel }),
+        body: JSON.stringify({ question_id: anchor, student_reason: reason, locale, retry_model: retryModel, expected_model: nextModel }),
         signal: AbortSignal.timeout(process.env.NEXT_PUBLIC_LEARNMATE_RELEASE === "1" ? 145000 : 45000),
       });
+      if (response.status === 409 && (await response.json()).detail === "PLAN_MODEL_CHANGED") {
+        setNextModel((await readPlanState(planUrl, AbortSignal.timeout(8000))).next_model);
+        setModeChanged(true);
+        return;
+      }
       if (!response.ok) throw new Error();
       setPlan(await response.json());
       setSupplementOpen(false); setContextDismissed(false);
@@ -74,6 +91,13 @@ export function PersonalizedPlan({ report, locale, messages }: { report: Report;
   return <section id="personalized-plan" className="surface grid gap-5 border-primary/25 p-5 sm:p-7">
     <div className="flex flex-wrap justify-between gap-3"><h2 className="section-heading">{messages.personalizedNextStep}</h2><Link className="text-sm text-primary underline" href="/learning-profile">{messages.knowledgeTitle}</Link></div>
     <p className="text-sm leading-7 text-muted-foreground">{messages.planIntro}</p>
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+      <span className="break-all" data-testid="next-plan-mode">
+        {messages.nextPlanMode} · {nextModel ? messages.planModes[nextModel.mode] : messages.planModeUnknown}
+        {nextModel?.model && " · " + nextModel.model}
+      </span>
+      <Link className="text-primary underline" href="/ai-settings">{messages.aiSettings.title}</Link>
+    </div>
     <label className="grid gap-2 text-sm">{messages.planAnchor}
       <select className="min-w-0 w-full rounded-xl border border-border bg-background p-3" value={anchor} disabled={pending || loading} onChange={(e) => { setAnchor(e.target.value); setPlan(null); setReason(""); setSupplementOpen(false); setContextDismissed(false); }}>
         {report.items.map((item, i) => <option key={item.question_id} value={item.question_id}>{i + 1}. {item.prompt[locale].slice(0, 70)}</option>)}
@@ -82,13 +106,16 @@ export function PersonalizedPlan({ report, locale, messages }: { report: Report;
     <label className="grid gap-2 text-sm">{messages.studentReason}
       <textarea className="min-h-24 rounded-xl border border-border bg-background p-3 leading-7" maxLength={400} value={reason} disabled={pending || loading} onChange={(e) => setReason(e.target.value)} />
     </label>
-    <Button disabled={pending || loading || !anchor} onClick={() => generate()}>{pending ? messages.planningLocally : messages.generateLearningPlan}</Button>
+    <Button disabled={pending || loading || !anchor || !nextModel} onClick={() => generate()}>{pending && nextModel ? messages.planGenerating[nextModel.mode] : messages.generateLearningPlan}</Button>
     {pending && <p role="status" className="text-xs text-muted-foreground">{messages.planWaitNote}</p>}
+    {modeChanged && <p role="status" className="text-sm text-muted-foreground">{messages.planModeChanged}</p>}
     {plan && <div className="grid gap-4 rounded-xl border border-border p-4" data-testid="saved-learning-plan">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="text-xl font-semibold" data-testid="plan-action">{plan.run.decision.action === "review" && !plan.run.retrieval.lesson_url && plan.run.retrieval.answer_review_url ? messages.reviewCurrentExplanation : messages.teachingActivities[plan.run.decision.action]}</h3>
         <span className="module-badge" data-testid="plan-source">{plan.run.decision_source === "cloud_model" ? messages.cloudModelAdvice : plan.run.decision_source === "local_model" ? messages.localModelAdvice : messages.explicitRuleFallback}</span>
       </div>
+      {nextModel && plan.run.model_mode !== nextModel.mode &&
+        <p className="text-xs text-muted-foreground" data-testid="plan-prior-mode">{messages.planPriorMode}</p>}
       <p className="text-sm leading-7">{plan.run.decision.reason[locale]}</p>
       <div className="rounded-xl bg-muted/20 p-3 text-sm leading-7">
         <strong>{messages.possibleLearningIssue}</strong><p>{plan.run.decision.hypothesis[locale]}</p>

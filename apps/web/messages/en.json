@@ -395,7 +395,12 @@
   "planAnchor": "Choose the question to plan from",
   "studentReason": "Optional: why did you choose that answer?",
   "generateLearningPlan": "Generate learning plan",
-  "planningLocally": "Generating a local plan…",
+  "nextPlanMode": "Next generation",
+  "planModeUnknown": "Mode unavailable",
+  "planModes": {"DEMO": "Offline rules", "LOCAL": "Local model", "API": "OpenRouter cloud model"},
+  "planGenerating": {"DEMO": "Preparing the next activity…", "LOCAL": "Generating with the local model…", "API": "Generating with OpenRouter…"},
+  "planModeChanged": "AI settings changed. Check the mode above, then generate again.",
+  "planPriorMode": "This plan was saved in a different mode. Generate again to use the mode above.",
   "planWaitNote": "Reviewing your practice records. Please wait.",
   "teachingActivities": {
     "foundation": "Revisit foundations",

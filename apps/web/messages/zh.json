@@ -395,7 +395,12 @@
   "planAnchor": "针对哪道题安排下一步",
   "studentReason": "可选：当时为什么这样选？",
   "generateLearningPlan": "生成学习计划",
-  "planningLocally": "正在生成本地计划…",
+  "nextPlanMode": "下次生成使用",
+  "planModeUnknown": "暂未确认模式",
+  "planModes": {"DEMO": "离线规则", "LOCAL": "本地模型", "API": "OpenRouter 云端模型"},
+  "planGenerating": {"DEMO": "正在安排下一步…", "LOCAL": "正在使用本地模型生成…", "API": "正在调用 OpenRouter 生成…"},
+  "planModeChanged": "AI 设置已变化。请确认上方模式，再点生成。",
+  "planPriorMode": "这份计划是在另一种模式下保存的。重新生成会使用上方显示的模式。",
   "planWaitNote": "正在分析你的作答记录，请稍候。",
   "teachingActivities": {
     "foundation": "补基础",

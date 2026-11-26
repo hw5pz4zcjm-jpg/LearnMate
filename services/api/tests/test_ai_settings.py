@@ -69,7 +69,22 @@ def test_connect_enable_advice_and_clear_on_identity_switch(open_settings, monke
         assert teacher.get(PATH).json()["mode"] == "configured"
 
         session, question = completed_round(student)
-        plan = post(student, f"/api/sessions/{session}/learning-plan", question_id=question,
+        plan_path = f"/api/sessions/{session}/learning-plan"
+        # A saved plan must keep its source when the next mode changes.
+        post(student, PATH, mode="rules")
+        saved_rule = post(student, plan_path, question_id=question).json()
+        assert saved_rule["run"]["decision_source"] == "rule_fallback"
+        assert post(student, PATH + "/test", provider="openrouter", api_key=KEY, model=MODEL).json()["status"] == "ready"
+        post(student, PATH, mode="cloud")
+        state = student.get(plan_path + "/state").json()
+        assert state["next_model"] == {"mode": "API", "model": MODEL}
+        assert state["saved_plan"]["id"] == saved_rule["id"]
+        assert state["saved_plan"]["run"]["model_mode"] == "DEMO"
+        missed = post(student, plan_path, question_id=question,
+                      expected_model={"mode": "DEMO", "model": ""})
+        assert missed.status_code == 409 and missed.json()["detail"] == "PLAN_MODEL_CHANGED"
+        assert requests == ["ConnectionTest", "ConnectionTest"]
+        plan = post(student, plan_path, question_id=question, expected_model=state["next_model"],
                     student_reason="private reason").json()
         assert plan["run"]["decision_source"] == "cloud_model"
         assert plan["run"]["model_name"] == ACTUAL
@@ -84,14 +99,14 @@ def test_connect_enable_advice_and_clear_on_identity_switch(open_settings, monke
         evidence = insight["advice"]["recommendations"][0]["evidence_ids"][0]
         profile = teacher.get(teacher_path + "/profile").json()
         assert any(item["id"] == evidence for skill in profile["skills"] for item in skill["mistakes"])
-        assert requests == ["ConnectionTest", "PersonalizedDecision", "ConnectionTest", "BoundTeachingAdvice"]
+        assert requests == ["ConnectionTest", "ConnectionTest", "PersonalizedDecision", "ConnectionTest", "BoundTeachingAdvice"]
 
         rate_limited = True
         fallback = post(student, f"/api/sessions/{session}/learning-plan", question_id=question,
                         student_reason="private reason", retry_model=True).json()
         assert fallback["run"]["decision_source"] == "rule_fallback"
         assert fallback["run"]["recommendation_assessment"]["confidence"] == "unknown"
-        assert len(requests) == 5
+        assert len(requests) == 6
 
         student_token = student.cookies[COOKIE]
         login(student, "student-b")
