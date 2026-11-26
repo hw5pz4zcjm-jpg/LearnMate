@@ -43,13 +43,20 @@ test("enable Doubao in the cloud settings after confirming the Ark trial", async
   await page.goto("/ai-settings");
   await page.getByRole("combobox", { name: "AI 模式" }).selectOption("cloud");
   await page.getByRole("combobox", { name: "云端供应商" }).selectOption("doubao");
-  const model = "doubao-seed-2-0-lite-260428";
-  await expect(page.getByLabel("模型 ID", { exact: true })).toHaveValue(model);
+  const modelField = page.getByLabel("模型 ID", { exact: true });
+  await expect(modelField).toHaveValue("doubao-seed-2-0-lite-260428");
+  const model = "doubao-seed-2-1-lite-260915";
+  await modelField.fill(model);
   const key = page.getByLabel("API 密钥", { exact: true });
   await key.fill("fixture-only-key");
   const submit = page.getByRole("button", { name: "验证并启用云端" });
   await expect(submit).toBeDisabled();
   await page.getByRole("checkbox", { name: /安心体验模式/ }).check();
+  await page.route("**/api/ai-settings/test", async (route) => {
+    await route.fulfill({ json: { status: "ark_model_not_open", model } });
+  }, { times: 1 });
+  await submit.click();
+  await expect(page.getByRole("status")).toContainText("方舟报告该模型未开通");
   await page.route("**/api/ai-settings/test", async (route) => {
     expect(route.request().postDataJSON()).toEqual({
       provider: "doubao", model, api_key: "fixture-only-key", activate: true, safe_trial_confirmed: true,

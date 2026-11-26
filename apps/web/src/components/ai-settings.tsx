@@ -42,7 +42,17 @@ export function AISettings({ initial, messages }: { initial: View; messages: Mes
         }),
         signal: AbortSignal.timeout(20000),
       });
-      if (response.status === 422) { setNotice(isDoubao ? messages.invalidArkInput : messages.invalidInput); return; }
+      if (response.status === 422) {
+        if (!isDoubao) { setNotice(messages.invalidInput); return; }
+        const { detail } = await response.json();
+        switch (detail) {
+          case "ARK_INVALID_MODEL_ID": setNotice(messages.invalidArkModel); break;
+          case "ARK_TRIAL_REQUIRED": setNotice(messages.arkTrialRequired); break;
+          case "ARK_INVALID_KEY": setNotice(messages.invalidArkKey); break;
+          default: setNotice(messages.invalidArkInput);
+        }
+        return;
+      }
       if (response.status === 409) { setNotice(messages.testAgain); return; }
       if (!response.ok) throw new Error();
       const result: Result = await response.json();
@@ -115,9 +125,13 @@ export function AISettings({ initial, messages }: { initial: View; messages: Mes
       </div>
       <label className="grid gap-2 text-sm">
         {messages.model}
-        <input className={field} maxLength={160} value={model} disabled={pending}
+        <input className={field} list={isDoubao ? "ark-text-models" : undefined} maxLength={160} value={model} disabled={pending}
           onChange={(event) => { setModel(event.target.value); setSafeTrial(false); setTest(null); setNotice(""); }} />
       </label>
+      {isDoubao && <datalist id="ark-text-models">
+        <option value={providers.doubao.model} />
+        <option value="doubao-seed-2-1-lite-260915" />
+      </datalist>}
       <p className="text-xs text-muted-foreground">{isDoubao ? messages.arkModelHint : messages.modelHint}</p>
       <label className="grid gap-2 text-sm">
         {messages.key}

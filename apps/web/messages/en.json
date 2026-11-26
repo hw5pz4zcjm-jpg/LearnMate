@@ -426,7 +426,7 @@
     "getKey": "Get an API key",
     "model": "Model ID",
     "modelHint": "Use openrouter/free or enter an OpenRouter model ID ending in :free.",
-    "arkModelHint": "Defaults to Doubao Seed Lite. You can enter another supported Doubao Seed 2.0 or 2.1 text model ID from Ark.",
+    "arkModelHint": "Enter the model value from Ark’s quick integration example, such as doubao-seed-2-1-lite-260915.",
     "arkManagement": "Ark model management",
     "arkTrialConfirm": "I enabled Safe Experience Mode in Ark for this model",
     "arkTrialHint": "Check the selected model’s trial status and balance in Ark before confirming here.",
@@ -440,6 +440,9 @@
     "testAgain": "The session or settings changed. Verify again.",
     "invalidInput": "Enter a valid key and free model ID.",
     "invalidArkInput": "Enter a valid Ark key and Doubao text model ID, and confirm Safe Experience Mode.",
+    "invalidArkKey": "Paste the Ark API key alone. Remove Bearer, quotes, and any command text.",
+    "invalidArkModel": "Enter an Ark Model ID such as doubao-seed-2-1-lite-260915.",
+    "arkTrialRequired": "Confirm Safe Experience Mode for the selected model in Ark, then check the box here.",
     "working": "Working…",
     "unavailable": "Could not reach the service. Try again.",
     "results": {
@@ -455,7 +458,10 @@
       "timed_out": "The cloud request timed out. You can retry or switch to the local model.",
       "unavailable": "The free endpoint is unavailable. Check your connection or try a different free model.",
       "invalid_response": "The model did not return a usable structured result. Try another model.",
-      "trial_exhausted": "Volcano Ark has paused trial access for this model. Check the model quota and status in the Ark console."
+      "trial_exhausted": "Volcano Ark has paused trial access for this model. Check the model quota and status in the Ark console.",
+      "ark_model_not_open": "Ark reports that this model is not activated. Check its activation and trial status in the current project.",
+      "ark_model_id_denied": "Ark blocked Model ID access for this account. Check model permissions for the current project and API key.",
+      "ark_request_rejected": "Ark rejected the inference request parameters. Check the model’s Chat API and JSON output support in Ark."
     }
   },
   "explicitRuleFallback": "Rule fallback",

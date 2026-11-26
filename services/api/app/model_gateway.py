@@ -20,6 +20,7 @@ CloudProvider = Literal["openrouter", "doubao"]
 CloudFailure = Literal[
     "rejected", "account_blocked", "limited", "minute_limit", "daily_limit", "provider_throttled",
     "no_endpoint", "incompatible", "timed_out", "unavailable", "invalid_response", "trial_exhausted",
+    "ark_model_not_open", "ark_model_id_denied", "ark_request_rejected",
 ]
 
 
@@ -236,9 +237,17 @@ class DoubaoGateway(CloudGateway):
     origin = ARK_ORIGIN
 
     def _classify_error(self, status: int, error: dict) -> CloudFailure:
-        if status == 429 and error.get("code") == "SetLimitExceeded":
+        code = error.get("code")
+        if status == 429 and code == "SetLimitExceeded":
             return "trial_exhausted"
-        return super()._classify_error(status, error)
+        if status == 404 and code == "ModelNotOpen":
+            return "ark_model_not_open"
+        if status == 404 and code == "InvalidEndpointOrModel.ModelIDAccessDisabled":
+            return "ark_model_id_denied"
+        failure = super()._classify_error(status, error)
+        if status in (400, 422) and failure == "unavailable":
+            return "ark_request_rejected"
+        return failure
 
     def json_completion[T: BaseModel](
         self, messages: list[dict[str, str]], schema: type[T], limit: int, *, validate=lambda _result: True, timeout: float = 8,

@@ -1,6 +1,7 @@
 import json
 
 import httpx
+import pytest
 from fastapi.testclient import TestClient
 from test_learning import ORIGIN, login, post
 from test_learning_plans import completed_round
@@ -164,7 +165,7 @@ def test_basic_json_does_not_pass_the_plan_probe(client, monkeypatch):
 
 def test_doubao_uses_the_verified_session_for_advice(open_settings, monkeypatch):  # noqa: F811
     app = create_app(open_settings)
-    model = "doubao-seed-2-0-lite-260428"
+    model = "doubao-seed-2-1-lite-260915"
     config = {"provider": "doubao", "model": model, "api_key": KEY, "activate": True}
     phrase = {"en": "Practice this skill again.", "zh": "再练一次这个知识点。"}
     calls = []
@@ -202,9 +203,12 @@ def test_doubao_uses_the_verified_session_for_advice(open_settings, monkeypatch)
     with TestClient(app, base_url=ORIGIN) as student, TestClient(app, base_url=ORIGIN) as teacher:
         login(student, "student-a")
         login(teacher, "teacher")
-        assert post(student, PATH + "/test", **config).status_code == 422
+        assert post(student, PATH + "/test", **config).json()["detail"] == "ARK_TRIAL_REQUIRED"
         assert post(student, PATH + "/test", **{**config, "model": "https://example.invalid"},
-                    safe_trial_confirmed=True).status_code == 422
+                    safe_trial_confirmed=True).json()["detail"] == "ARK_INVALID_MODEL_ID"
+        invalid_key = post(student, PATH + "/test", **{**config, "api_key": "Bearer " + KEY}, safe_trial_confirmed=True)
+        assert invalid_key.status_code == 422 and invalid_key.json()["detail"] == "ARK_INVALID_KEY"
+        assert KEY not in invalid_key.text
         assert not calls
         response = post(student, PATH + "/test", **config, safe_trial_confirmed=True)
         assert response.json() == {"status": "ready", "model": model}
@@ -233,3 +237,29 @@ def test_doubao_uses_the_verified_session_for_advice(open_settings, monkeypatch)
         assert fallback.json()["run"]["cloud_failure"] == "trial_exhausted"
         assert fallback.json()["run"]["decision_source"] == "rule_fallback"
         assert KEY not in fallback.text and len(calls) == 5
+
+
+@pytest.mark.parametrize(("http_status", "code", "expected"), [
+    (404, "ModelNotOpen", "ark_model_not_open"),
+    (404, "InvalidEndpointOrModel.ModelIDAccessDisabled", "ark_model_id_denied"),
+    (400, "InvalidParameter.UnsupportedParameter", "ark_request_rejected"),
+    (401, "AuthenticationError", "rejected"),
+])
+def test_ark_probe_explains_failure_without_showing_upstream_text(client, monkeypatch, caplog, http_status, code, expected):
+    login(client, "student-a")
+    post(client, PATH, mode="rules")
+    calls = []
+
+    def ark(url, **_options):
+        calls.append(url)
+        return httpx.Response(http_status, json={"error": {"code": code, "message": KEY}})
+
+    monkeypatch.setattr(httpx, "post", ark)
+    model = "doubao-seed-2-1-lite-260915"
+    with caplog.at_level("INFO", logger="uvicorn.error"):
+        failed = post(client, PATH + "/test", provider="doubao", model=model, api_key=KEY,
+                      activate=True, safe_trial_confirmed=True)
+    assert failed.json() == {"status": expected, "model": model}
+    assert KEY not in failed.text and KEY not in caplog.text
+    assert expected in caplog.text and len(calls) == 1
+    assert client.get(PATH).json()["mode"] == "rules"

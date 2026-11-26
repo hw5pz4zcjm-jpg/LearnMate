@@ -1,6 +1,7 @@
 """Loopback demo settings. Credentials stay in memory under the login token digest."""
 
 from dataclasses import dataclass
+from logging import getLogger
 from threading import Lock
 from time import monotonic
 from typing import Literal
@@ -27,6 +28,7 @@ from app.model_gateway import (
 from app.personalized_graph import probe_cloud_plan
 
 router = APIRouter(prefix="/api/ai-settings", tags=["AI settings"])
+logger = getLogger("uvicorn.error")
 Mode = Literal["configured", "rules", "cloud"]
 
 
@@ -172,16 +174,20 @@ async def test_connection(_user: CurrentUser, request: Request, response: Respon
         if len(raw) > 4096:
             raise ValueError
         config = CloudInput.model_validate_json(raw)
-        key = config.api_key.get_secret_value()
-        if not 8 <= len(key) <= 512 or not key.isascii() or any(not char.isprintable() or char.isspace() for char in key):
-            raise ValueError
-        if config.provider == "doubao":
-            if not config.safe_trial_confirmed or not DOUBAO_MODEL.fullmatch(config.model):
-                raise ValueError
-        elif config.model != FREE_MODEL and not FREE_VARIANT.fullmatch(config.model):
-            raise ValueError
     except ValueError:
-        raise HTTPException(422, "Enter a valid API key and eligible model, and confirm trial mode if required") from None
+        raise HTTPException(422, "Enter a valid API key and model") from None
+
+    key = config.api_key.get_secret_value()
+    is_doubao = config.provider == "doubao"
+    if not 8 <= len(key) <= 512 or not key.isascii() or any(not char.isprintable() or char.isspace() for char in key):
+        raise HTTPException(422, "ARK_INVALID_KEY" if is_doubao else "Enter a valid OpenRouter key")
+    if is_doubao:
+        if not DOUBAO_MODEL.fullmatch(config.model):
+            raise HTTPException(422, "ARK_INVALID_MODEL_ID")
+        if not config.safe_trial_confirmed:
+            raise HTTPException(422, "ARK_TRIAL_REQUIRED")
+    elif config.model != FREE_MODEL and not FREE_VARIANT.fullmatch(config.model):
+        raise HTTPException(422, "Enter a valid OpenRouter free model")
 
     store: SessionAI = request.app.state.ai_settings
     with store.lock:
@@ -192,8 +198,10 @@ async def test_connection(_user: CurrentUser, request: Request, response: Respon
         serial = selection.probe_serial
     gateway = cloud_gateway(request, VerifiedCloud(config))
     demo = await run_in_threadpool(probe_cloud_plan, gateway)
+    if is_doubao:
+        logger.info("Ark plan verification: model=%s result=%s", config.model, gateway.failure if demo.degraded else "ready")
     if demo.degraded:
-        return TestResult(status=gateway.failure)
+        return TestResult(status=gateway.failure, model=config.model if is_doubao else None)
     if config.provider == "openrouter" and config.model == FREE_MODEL and FREE_VARIANT.fullmatch(gateway.actual_model):
         config = config.model_copy(update={"model": gateway.actual_model})
     verified = VerifiedCloud(config, gateway.used_json_object)

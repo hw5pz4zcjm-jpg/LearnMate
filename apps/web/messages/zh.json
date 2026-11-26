@@ -426,7 +426,7 @@
     "getKey": "获取 API 密钥",
     "model": "模型 ID",
     "modelHint": "可使用 openrouter/free，或填写以 :free 结尾的 OpenRouter 模型 ID。",
-    "arkModelHint": "默认使用豆包 Seed Lite。也可填写方舟开通管理中支持的豆包 Seed 2.0 或 2.1 文本模型 ID。",
+    "arkModelHint": "填写方舟快速接入示例中 model 的值，例如 doubao-seed-2-1-lite-260915。",
     "arkManagement": "方舟开通管理",
     "arkTrialConfirm": "我已在火山方舟为所选模型开启「安心体验模式」",
     "arkTrialHint": "请先在方舟确认所选模型的试用状态和余量，再在这里勾选。",
@@ -440,6 +440,9 @@
     "testAgain": "会话或设置已变化，请重新验证。",
     "invalidInput": "请输入有效的密钥和免费模型 ID。",
     "invalidArkInput": "请输入有效的方舟密钥和豆包文本模型 ID，并确认安心体验模式已开启。",
+    "invalidArkKey": "API 密钥栏只粘贴方舟密钥本身，请去掉 Bearer、引号及其他命令内容。",
+    "invalidArkModel": "请输入方舟 Model ID，例如 doubao-seed-2-1-lite-260915。",
+    "arkTrialRequired": "请在方舟确认当前模型的安心体验模式，再勾选确认。",
     "working": "正在处理…",
     "unavailable": "暂时无法连接服务，请重试。",
     "results": {
@@ -455,7 +458,10 @@
       "timed_out": "云端请求超时，可以重试或切回本机模型。",
       "unavailable": "免费服务暂不可用，请检查网络或换一个免费模型。",
       "invalid_response": "模型未返回可用的结构化结果，请换一个模型。",
-      "trial_exhausted": "火山方舟已暂停该模型的试用调用。请在方舟开通管理查看额度和状态。"
+      "trial_exhausted": "火山方舟已暂停该模型的试用调用。请在方舟开通管理查看额度和状态。",
+      "ark_model_not_open": "方舟报告该模型未开通。请确认当前项目中这个确切模型的开通和试用状态。",
+      "ark_model_id_denied": "方舟禁止此账号按 Model ID 调用。请检查当前项目和 API Key 的模型访问权限。",
+      "ark_request_rejected": "方舟拒绝了这次推理请求的参数。请核对该模型在方舟是否支持 Chat API 和 JSON 输出。"
     }
   },
   "explicitRuleFallback": "规则降级",
