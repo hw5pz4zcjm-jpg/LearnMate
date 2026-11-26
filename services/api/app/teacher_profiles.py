@@ -10,10 +10,11 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field, create_model
 from sqlalchemy import text
 
+from app.ai_settings import selected_advice_gateway
 from app.curriculum import load_catalog, module_url
 from app.identity import CurrentUser, Database, require_role, verify_origin
 from app.knowledge import KnowledgeState, Preferences, preferences
-from app.personalized_routes import personal_gateway
+from app.model_gateway import OpenRouterGateway
 from app.question_bank import LocalizedContent, LocalizedText
 from app.remediation import MODULE_SKILLS
 
@@ -36,7 +37,7 @@ class TeachingAdvice(BaseModel):
 class TeacherInsight(BaseModel):
     id: UUID
     created_at: datetime
-    source: Literal["local_model", "record_summary"]
+    source: Literal["local_model", "cloud_model", "record_summary"]
     model_name: str
     model_revision: str
     advice: TeachingAdvice
@@ -166,7 +167,7 @@ def fingerprint(profile, gateway):
 def read_profile(handle: str, db: Database, user: CurrentUser, request: Request):
     student = target_student(db, user, handle)
     profile = student_profile(db, student)
-    current_key = fingerprint(profile, personal_gateway(request.app.state.settings))
+    current_key = fingerprint(profile, selected_advice_gateway(request))
     row = db.execute(text("""
         SELECT fingerprint,payload FROM teacher_insights WHERE teacher_id=:t AND student_id=:s
         ORDER BY (fingerprint=:f) DESC,created_at DESC,id DESC LIMIT 1
@@ -184,7 +185,7 @@ def generate_insight(handle: str, db: Database, user: CurrentUser, request: Requ
     db.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(:key,0))"),
                {"key": f"teacher-insight:{user.id}:{student['id']}"})
     profile = student_profile(db, student)
-    gateway = personal_gateway(request.app.state.settings)
+    gateway = selected_advice_gateway(request)
     key = fingerprint(profile, gateway)
     cached = db.scalar(text("SELECT payload FROM teacher_insights WHERE teacher_id=:t AND student_id=:s AND fingerprint=:f"),
                        {"t": user.id, "s": student["id"], "f": key})
@@ -194,7 +195,17 @@ def generate_insight(handle: str, db: Database, user: CurrentUser, request: Requ
     if not focus:
         raise HTTPException(409, "No evidence-based concerns yet; collect independent practice first")
     advice = None
-    if gateway.settings.model_mode == "LOCAL":
+    cloud = isinstance(gateway, OpenRouterGateway)
+    if gateway.settings.model_mode == "LOCAL" or cloud:
+        original_ids = {}
+        if cloud:
+            # Replace saved attempt IDs with aliases before sending evidence.
+            for item in focus:
+                aliases = {actual: f"e{len(original_ids) + i + 1}" for i, actual in enumerate(item["evidence_ids"])}
+                original_ids.update({alias: actual for actual, alias in aliases.items()})
+                item["evidence_ids"] = list(aliases.values())
+                for entry in [*item["mistakes"], *item["observations"]]:
+                    entry["id"] = aliases[entry["id"]]
         ids = tuple({e for f in focus for e in f["evidence_ids"]})
         item_schema = create_model("BoundTeachingRecommendation", __base__=TeachingRecommendation,
             skill=(Literal[tuple(f["skill"] for f in focus)], Field(...)),
@@ -213,7 +224,13 @@ def generate_insight(handle: str, db: Database, user: CurrentUser, request: Requ
             "describe misconceptions as possibilities. Do not invent exercises, scores, or links."},
             {"role": "user", "content": json.dumps({"preferences": profile.preferences.model_dump(), "focus": focus}, ensure_ascii=False)}]
         advice = gateway.json_completion(messages, schema, 500, validate=lambda r: valid_advice(r, focus), timeout=13)
-    source = "local_model" if advice else "record_summary"
+        if cloud:
+            for item in focus:
+                item["evidence_ids"] = [original_ids[key] for key in item["evidence_ids"]]
+            if advice:
+                for item in advice.recommendations:
+                    item.evidence_ids = [original_ids[key] for key in item.evidence_ids]
+    source = ("cloud_model" if cloud else "local_model") if advice else "record_summary"
     if advice is None:
         advice = TeachingAdvice(summary=LocalizedText(en="Review these skills using the saved practice evidence.", zh="建议优先跟进以下知识点，并结合已保存错题确认理解。"),
             recommendations=[TeachingRecommendation(skill=f["skill"], evidence_ids=f["evidence_ids"][:3],
@@ -222,7 +239,8 @@ def generate_insight(handle: str, db: Database, user: CurrentUser, request: Requ
                 steps=[LocalizedText(en="Ask the learner to explain the reasoning in the cited answer, then revisit the related concept.", zh="请学生解释所列答案的思路，再回顾对应概念。"),
                        LocalizedText(en="Use a different question in this skill to check understanding without hints.", zh="用同知识点的另一道题，在无提示情况下检查理解。")]) for f in focus])
     insight = TeacherInsight(id=uuid4(), created_at=datetime.now(timezone.utc), source=source,
-        model_name=gateway.settings.model_name, model_revision=gateway.settings.model_revision, advice=advice,
+        model_name=gateway.actual_model if cloud else gateway.settings.model_name,
+        model_revision=gateway.settings.model_revision, advice=advice,
         stale=fingerprint(student_profile(db, student), gateway) != key)
     db.execute(text("""INSERT INTO teacher_insights(id,teacher_id,student_id,fingerprint,payload)
         VALUES (:id,:t,:s,:f,CAST(:p AS jsonb))"""),

@@ -8,6 +8,8 @@ from sqlalchemy import text
 from sqlalchemy.exc import OperationalError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.ai_settings import SessionAI
+from app.ai_settings import router as ai_settings_router
 from app.config import Settings
 from app.content import router as content_router
 from app.db import make_engine
@@ -55,6 +57,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="LearnMate", version=VERSION, lifespan=lifespan)
     app.state.settings = settings
     app.state.engine = engine
+    app.state.ai_settings = SessionAI()
 
     @app.exception_handler(OperationalError)
     async def database_unavailable(_request: Request, _exc: OperationalError):
@@ -84,6 +87,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return Health(version=VERSION, model=settings.model_mode, database="ready")
 
     app.include_router(router)
+    app.include_router(ai_settings_router)
     app.include_router(content_router)
     app.include_router(learning_router)
     app.include_router(practice_router)

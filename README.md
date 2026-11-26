@@ -72,6 +72,10 @@ uv run --directory services/api --locked python -m app.question_bank ../../.data
 
 ## 本地练习与模型模式
 
+本机登录后从首页进入「AI 设置」可在当前登录会话切换本机模型、离线规则与免费云端 API。免费云端目前接入 OpenRouter。使用 `openrouter/free` 或填入带 `:free` 的模型 ID，再输入自己的密钥，测试连接通过后点击「应用模式」。连接测试只发送示例。启用后，显式生成个性化计划或教师建议会发送必要的课程和选择题证据，用户填入的思路及简答正文保留本机。密钥只保留在后端会话内存，登出、切换身份或 API 重启清除。遇到限流与结构校验失败显示规则降级。
+
+接入说明见 [OpenRouter 免费路由](https://openrouter.ai/docs/guides/routing/routers/free-router)。费用控制见 [OpenRouter 提供商路由](https://openrouter.ai/docs/guides/routing/provider-selection)。
+
 现有本地配置可在项目根目录的 `.env` 加入 `LEARNMATE_TEST_PRACTICE_ENABLED=true`，运行迁移后重启 API。从学生工作台选择主题，再点击「开始练习」。练习页显示题目来源，支持提示、提交、查看反馈、继续下一题和学习历史。预制测试题独立于正式题库，明确显示「测试题 · DEMO」。
 
 默认 `LEARNMATE_MODEL_MODE=DEMO`，短答按离线 rubric 规则评分。配置本机 Ollama 时，可设模式为 `LOCAL`，再指定 `LEARNMATE_MODEL_URL=http://127.0.0.1:11434` 与已安装的 `LEARNMATE_MODEL_NAME`。此配置用于正式题库短答，测试题保持离线。API 模式另需服务地址、模型、服务端密钥及实际使用授权。模型不可用时最多尝试两次后标注离线降级。

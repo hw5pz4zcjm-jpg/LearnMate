@@ -56,7 +56,7 @@ export function TeacherStudentProfile({ profile, locale, messages }: { profile: 
     <section className="surface grid gap-4 p-5 sm:p-7" aria-label={messages.teachingGuidance}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="section-heading">{messages.teachingGuidance}</h2>
-        {insight && <span className="module-badge" data-testid="teacher-insight-source">{insight.source === "local_model" ? messages.localModelAdvice : messages.recordBasedSummary}</span>}
+        {insight && <span className="module-badge" data-testid="teacher-insight-source">{insight.source === "cloud_model" ? messages.cloudModelAdvice : insight.source === "local_model" ? messages.localModelAdvice : messages.recordBasedSummary}</span>}
       </div>
       <p className="text-sm leading-7 text-muted-foreground">{messages.teacherGuidanceIntro}</p>
       {insight?.stale && <p role="status" className="text-sm text-primary">{messages.teacherInsightStale}</p>}

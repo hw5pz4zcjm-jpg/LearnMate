@@ -69,11 +69,13 @@ def verify_origin(request: Request) -> None:
 def revoke_cookie_session(db: Session, request: Request, now: datetime) -> None:
     token = request.cookies.get(COOKIE)
     if token:
+        token_digest = digest(token)
         db.execute(
             update(AuthSession)
-            .where(AuthSession.token_digest == digest(token), AuthSession.revoked_at.is_(None))
+            .where(AuthSession.token_digest == token_digest, AuthSession.revoked_at.is_(None))
             .values(revoked_at=now)
         )
+        request.app.state.ai_settings.discard(token_digest)
 
 
 def active_user(db: Database, request: Request) -> User:

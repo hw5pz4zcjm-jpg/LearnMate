@@ -1,0 +1,123 @@
+import json
+
+import httpx
+from fastapi.testclient import TestClient
+from test_learning import ORIGIN, login, post
+from test_learning_plans import completed_round
+from test_open_practice import open_settings  # noqa: F401
+
+from app.identity import COOKIE, digest
+from app.main import create_app
+
+PATH = "/api/ai-settings"
+KEY = "fixture-only-key"
+MODEL = "openrouter/free"
+ACTUAL = "mock/vendor-model:free"
+
+
+def test_connect_enable_advice_and_clear_on_identity_switch(open_settings, monkeypatch):  # noqa: F811
+    app = create_app(open_settings)
+    requests = []
+    rate_limited = False
+    phrase = {"en": "Try another exercise in the same skill.", "zh": "试做一道相同知识点的题。"}
+
+    def provider(url, **options):
+        payload = options["json"]
+        assert url == "https://openrouter.ai/api/v1/chat/completions"
+        assert payload["model"] == MODEL and options["headers"] == {"Authorization": "Bearer " + KEY}
+        assert payload["provider"]["max_price"] == {"prompt": 0, "completion": 0, "request": 0}
+        assert payload["provider"]["data_collection"] == "deny"
+        assert not options["follow_redirects"] and options["timeout"] <= 15
+        assert KEY not in str(payload) and "private reason" not in str(payload)
+        name = payload["response_format"]["json_schema"]["name"]
+        requests.append(name)
+        if rate_limited:
+            return httpx.Response(429, request=httpx.Request("POST", url))
+        if name == "ConnectionTest":
+            assert len(payload["messages"]) == 1 and "Connectivity check" in payload["messages"][0]["content"]
+            result = {"ok": True}
+        else:
+            data = json.loads(payload["messages"][-1]["content"])
+            if name == "PersonalizedDecision":
+                assert data["student_reason"] == "" and "last_seen" not in data["student"]
+                result = {"action": "similar", "candidate_id": data["candidates"][0]["id"],
+                          "reason": phrase, "hypothesis": phrase, "evidence_ids": [e["id"] for e in data["evidence"]],
+                          "self_assessment": {"confidence": "low", "reason": phrase}}
+            else:
+                focus = data["focus"][0]
+                assert name == "BoundTeachingAdvice" and "student-a" not in str(data)
+                assert all(key.startswith("e") for key in focus["evidence_ids"])
+                result = {"summary": phrase, "recommendations": [{"skill": focus["skill"], "reason": phrase,
+                          "steps": [phrase], "evidence_ids": focus["evidence_ids"][:1]}]}
+        return httpx.Response(200, request=httpx.Request("POST", url), json={
+            "model": ACTUAL, "choices": [{"message": {"content": json.dumps(result)}}],
+        })
+
+    monkeypatch.setattr(httpx, "post", provider)
+    with TestClient(app, base_url=ORIGIN) as student, TestClient(app, base_url=ORIGIN) as teacher:
+        assert student.get(PATH).status_code == 401
+        login(student, "student-a")
+        login(teacher, "teacher")
+        assert post(student, PATH, mode="cloud").status_code == 409
+        assert post(student, PATH + "/test", provider="openrouter", api_key=KEY, model="paid/model").status_code == 422
+        assert not requests
+        tested = post(student, PATH + "/test", provider="openrouter", api_key=KEY, model=MODEL)
+        assert tested.json() == {"status": "ready", "model": ACTUAL}
+        assert student.get(PATH).json()["mode"] == "configured"
+        assert post(student, PATH, mode="cloud").json()["mode"] == "cloud"
+        assert KEY not in student.get(PATH).text
+        assert teacher.get(PATH).json()["mode"] == "configured"
+
+        session, question = completed_round(student)
+        plan = post(student, f"/api/sessions/{session}/learning-plan", question_id=question,
+                    student_reason="private reason").json()
+        assert plan["run"]["decision_source"] == "cloud_model"
+        assert plan["run"]["model_name"] == ACTUAL
+        assert plan["run"]["recommendation_assessment"]["source"] == "model_self_assessment"
+        assert plan["run"]["context"]["student_reason"] == "private reason"
+
+        assert post(teacher, PATH + "/test", provider="openrouter", api_key=KEY, model=MODEL).json()["status"] == "ready"
+        post(teacher, PATH, mode="cloud")
+        teacher_path = "/api/teacher/students/student-a"
+        insight = post(teacher, teacher_path + "/insight").json()
+        assert insight["source"] == "cloud_model" and insight["model_name"] == ACTUAL
+        evidence = insight["advice"]["recommendations"][0]["evidence_ids"][0]
+        profile = teacher.get(teacher_path + "/profile").json()
+        assert any(item["id"] == evidence for skill in profile["skills"] for item in skill["mistakes"])
+        assert requests == ["ConnectionTest", "PersonalizedDecision", "ConnectionTest", "BoundTeachingAdvice"]
+
+        rate_limited = True
+        fallback = post(student, f"/api/sessions/{session}/learning-plan", question_id=question,
+                        student_reason="private reason", retry_model=True).json()
+        assert fallback["run"]["decision_source"] == "rule_fallback"
+        assert fallback["run"]["recommendation_assessment"]["confidence"] == "unknown"
+        assert len(requests) == 5
+
+        student_token = student.cookies[COOKIE]
+        login(student, "student-b")
+        assert digest(student_token) not in app.state.ai_settings.selections
+        assert student.get(PATH).json()["mode"] == "configured"
+        assert teacher.get(PATH).json()["mode"] == "cloud"
+        assert post(teacher, "/api/auth/logout").status_code == 204
+        assert not app.state.ai_settings.selections
+
+
+def test_failed_or_malformed_connection_does_not_enable_cloud(client, monkeypatch):
+    login(client, "student-a")
+    assert client.post(PATH, headers={"Origin": "http://example.invalid"}, json={"mode": "rules"}).status_code == 403
+    payload = {"provider": "openrouter", "api_key": {"private": KEY}, "model": MODEL}
+    malformed = post(client, PATH + "/test", **payload)
+    assert malformed.status_code == 422 and KEY not in malformed.text
+
+    calls = []
+
+    def limited(url, **kwargs):
+        calls.append(url)
+        return httpx.Response(429, request=httpx.Request("POST", url), json={"error": KEY})
+
+    monkeypatch.setattr(httpx, "post", limited)
+    assert post(client, PATH + "/test", provider="openrouter", api_key=KEY, model=MODEL).json()["status"] == "limited"
+    assert len(calls) == 1
+    assert post(client, PATH, mode="cloud").status_code == 409
+    assert post(client, PATH, mode="rules").json()["mode"] == "rules"
+    assert post(client, PATH, mode="configured").json()["mode"] == "configured"

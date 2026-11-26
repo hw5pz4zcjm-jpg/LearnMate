@@ -48,7 +48,7 @@ export function StudyDashboard({ home, messages }: { home: Home; messages: Messa
       })}</div>
     </section>
     {home.latest_plan && <section className="surface grid gap-4 p-5 sm:p-6" aria-label={messages.savedLearningPlan}>
-      <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="section-heading">{messages.savedLearningPlan}</h2><span className="module-badge">{home.latest_plan.source === "local_model" ? messages.localModelAdvice : messages.explicitRuleFallback}</span></div>
+      <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="section-heading">{messages.savedLearningPlan}</h2><span className="module-badge">{home.latest_plan.source === "cloud_model" ? messages.cloudModelAdvice : home.latest_plan.source === "local_model" ? messages.localModelAdvice : messages.explicitRuleFallback}</span></div>
       <div className="grid gap-2"><h3 className="font-semibold">{messages.teachingActivities[home.latest_plan.action]}</h3><p className="text-sm leading-7 text-muted-foreground">{home.latest_plan.reason}</p></div>
       <div className="flex flex-wrap items-center justify-between gap-3"><span className="text-xs text-muted-foreground">{home.latest_plan.executed ? messages.planAlreadyUsed : messages.planReadyToReview}</span><Link href={home.latest_plan.url} className="text-sm text-primary underline">{messages.openSavedPlan} ↗</Link></div>
     </section>}

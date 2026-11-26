@@ -32,7 +32,7 @@ class StudyAction(BaseModel):
 class SavedPlanPreview(BaseModel):
     id: UUID
     action: Activity
-    source: Literal["local_model", "rule_fallback"]
+    source: Literal["local_model", "cloud_model", "rule_fallback"]
     reason: str
     url: str
     executed: bool

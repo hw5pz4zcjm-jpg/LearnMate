@@ -87,7 +87,7 @@ export function PersonalizedPlan({ report, locale, messages }: { report: Report;
     {plan && <div className="grid gap-4 rounded-xl border border-border p-4" data-testid="saved-learning-plan">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="text-xl font-semibold" data-testid="plan-action">{plan.run.decision.action === "review" && !plan.run.retrieval.lesson_url && plan.run.retrieval.answer_review_url ? messages.reviewCurrentExplanation : messages.teachingActivities[plan.run.decision.action]}</h3>
-        <span className="module-badge" data-testid="plan-source">{plan.run.decision_source === "local_model" ? messages.localModelAdvice : messages.explicitRuleFallback}</span>
+        <span className="module-badge" data-testid="plan-source">{plan.run.decision_source === "cloud_model" ? messages.cloudModelAdvice : plan.run.decision_source === "local_model" ? messages.localModelAdvice : messages.explicitRuleFallback}</span>
       </div>
       <p className="text-sm leading-7">{plan.run.decision.reason[locale]}</p>
       <div className="rounded-xl bg-muted/20 p-3 text-sm leading-7">
@@ -108,11 +108,11 @@ export function PersonalizedPlan({ report, locale, messages }: { report: Report;
         <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">{messages.recommendationMethod}</summary><p className="mt-2">{messages.recommendationProbabilityLimit}</p></details>
       </div>}
       <Button disabled={executing || pending} onClick={execute}>{executing ? messages.practiceLoading : plan.run.decision.action === "clarify" ? messages.recommendBeforeClarifying : messages.executeLearningPlan}</Button>
-      {plan.run.degraded && !plan.retry_requested && plan.run.model_mode === "LOCAL" && <Button variant="outline" disabled={pending || executing} onClick={() => generate(true)}>{messages.retryLocalPlan}</Button>}
+      {plan.run.degraded && !plan.retry_requested && plan.run.model_mode !== "DEMO" && <Button variant="outline" disabled={pending || executing} onClick={() => generate(true)}>{messages.retryLocalPlan}</Button>}
       <details className="text-xs leading-6">
         <summary className="cursor-pointer text-muted-foreground">{messages.planDecisionRecord}</summary>
         <div className="mt-3 grid gap-3">
-          <p>{plan.run.decision_source === "local_model" ? plan.run.model_name : messages.explicitRuleFallback} · {plan.run.model_mode}</p>
+          <p>{plan.run.decision_source !== "rule_fallback" ? plan.run.model_name : messages.explicitRuleFallback} · {plan.run.model_mode}</p>
           <p className="break-all text-muted-foreground">{plan.run.model_revision}</p>
           <p>{messages.estimatedMastery} · {(plan.run.context.student.mastery * 100).toFixed(1)}%</p>
           <p>{messages.knowledgeAssumptions}</p>

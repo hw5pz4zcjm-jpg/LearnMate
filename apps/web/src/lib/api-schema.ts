@@ -106,6 +106,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ai-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Settings */
+        get: operations["read_settings_api_ai_settings_get"];
+        put?: never;
+        /** Select Settings */
+        post: operations["select_settings_api_ai_settings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai-settings/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Test Connection */
+        post: operations["test_connection_api_ai_settings_test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/topics": {
         parameters: {
             query?: never;
@@ -709,6 +744,20 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AISettingsView */
+        AISettingsView: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "configured" | "rules" | "cloud";
+            /** Model */
+            model: string;
+            /** Local Model */
+            local_model?: string | null;
+            /** Provider */
+            provider?: "openrouter" | null;
+        };
         /** AttemptResult */
         AttemptResult: {
             /** Explanation */
@@ -1376,7 +1425,7 @@ export interface components {
              * Decision Source
              * @enum {string}
              */
-            decision_source: "local_model" | "rule_fallback";
+            decision_source: "local_model" | "cloud_model" | "rule_fallback";
             /** Degraded */
             degraded: boolean;
             /**
@@ -1943,7 +1992,7 @@ export interface components {
              * Source
              * @enum {string}
              */
-            source: "local_model" | "rule_fallback";
+            source: "local_model" | "cloud_model" | "rule_fallback";
             /** Reason */
             reason: string;
             /** Url */
@@ -1955,6 +2004,14 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** SelectionInput */
+        SelectionInput: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "configured" | "rules" | "cloud";
         };
         /** SessionReview */
         SessionReview: {
@@ -2199,7 +2256,7 @@ export interface components {
              * Source
              * @enum {string}
              */
-            source: "local_model" | "record_summary";
+            source: "local_model" | "cloud_model" | "record_summary";
             /** Model Name */
             model_name: string;
             /** Model Revision */
@@ -2317,6 +2374,16 @@ export interface components {
             reason: components["schemas"]["LocalizedText"];
             /** Steps */
             steps: components["schemas"]["LocalizedText"][];
+        };
+        /** TestResult */
+        TestResult: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "rejected" | "limited" | "unavailable" | "invalid_response";
+            /** Model */
+            model?: string | null;
         };
         /** TopicStatus */
         TopicStatus: {
@@ -2499,6 +2566,96 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Progress"];
+                };
+            };
+        };
+    };
+    read_settings_api_ai_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AISettingsView"];
+                };
+            };
+        };
+    };
+    select_settings_api_ai_settings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SelectionInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AISettingsView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    test_connection_api_ai_settings_test_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Provider
+                     * @constant
+                     */
+                    provider: "openrouter";
+                    /** Model */
+                    model: string;
+                    /**
+                     * Api Key
+                     * Format: password
+                     */
+                    api_key: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestResult"];
                 };
             };
         };

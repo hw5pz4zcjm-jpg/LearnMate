@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field, create_model
 
 from app.course import Evidence
 from app.knowledge import KnowledgeState, Preferences
-from app.model_gateway import ModelGateway, ModelMode
+from app.model_gateway import ModelGateway, ModelMode, OpenRouterGateway
 from app.question_bank import LocalizedText, Topic
 
 Activity = Literal["foundation", "similar", "advance", "review", "clarify"]
@@ -78,7 +78,7 @@ class PlanRun(BaseModel):
     context: StudentContext
     retrieval: Retrieval
     decision: TeachingDecision
-    decision_source: Literal["local_model", "rule_fallback"]
+    decision_source: Literal["local_model", "cloud_model", "rule_fallback"]
     degraded: bool
     model_mode: ModelMode
     model_name: str
@@ -152,8 +152,7 @@ def retrieve_evidence(state: TeachingState):
 
 def diagnose_plan(state: TeachingState):
     context, pool, gateway = state["context"], state["pool"], state["gateway"]
-    # No paid provider is initiated by this feature.
-    if gateway.settings.model_mode != "LOCAL":
+    if gateway.settings.model_mode != "LOCAL" and not isinstance(gateway, OpenRouterGateway):
         return {"decision": None, "trace": [*state["trace"], "diagnose_plan"]}
     ids = tuple(c.id for c in pool.candidates) + (None,)
     schema = create_model("PersonalizedDecision", __base__=TeachingDecision,
@@ -161,6 +160,9 @@ def diagnose_plan(state: TeachingState):
                           action=(Literal[tuple(available_actions(context, pool))], Field(...)),
                           self_assessment=(ModelAssessment, Field(...)))
     data = context.model_dump(mode="json")
+    if isinstance(gateway, OpenRouterGateway):
+        data["student_reason"] = ""
+        data["student"].pop("last_seen", None)
     data["evidence"] = [{"id": e.id, "body": e.body[:500], "source": e.source_url} for e in pool.evidence]
     data["candidates"] = [{**c.model_dump(), "prompt": c.prompt[:360]} for c in pool.candidates]
     data["lesson_available"] = bool(pool.lesson_url)
@@ -204,17 +206,19 @@ def validate_plan(state: TeachingState):
         action = "similar" if candidate else "review" if pool.lesson_url or pool.answer_review_url else "foundation" if pool.foundation_url else "clarify"
         decision = TeachingDecision(
             action=action, candidate_id=candidate.id if candidate else None,
-            reason=LocalizedText(en="The local model did not return a usable plan. This is an explicit rule fallback.",
-                                 zh="本地模型未返回可用计划；当前使用明确标记的规则备用安排。"),
+            reason=LocalizedText(en="A model plan is unavailable. Practice rules selected this activity.",
+                                 zh="当前没有可用的模型计划，以下活动由练习规则选出。"),
             hypothesis=LocalizedText(en="There is insufficient model evidence for a specific diagnosis.",
                                      zh="目前没有足够的模型依据作出具体错因诊断。"),
             evidence_ids=[e.id for e in pool.evidence],
         )
     gateway = state["gateway"]
+    cloud = isinstance(gateway, OpenRouterGateway)
     return {"run": PlanRun(
         context=context, retrieval=pool, decision=decision,
-        decision_source="local_model" if successful else "rule_fallback", degraded=not successful,
-        model_mode=gateway.settings.model_mode, model_name=gateway.settings.model_name,
+        decision_source=("cloud_model" if cloud else "local_model") if successful else "rule_fallback",
+        degraded=not successful, model_mode=gateway.settings.model_mode,
+        model_name=gateway.actual_model if cloud else gateway.settings.model_name,
         model_revision=gateway.settings.model_revision,
         trace=[*state["trace"], "validate_plan"],
     )}
@@ -222,7 +226,7 @@ def validate_plan(state: TeachingState):
 
 def assess_recommendation(state: TeachingState):
     run = state["run"]
-    subjective = run.decision.self_assessment if run.decision_source == "local_model" else None
+    subjective = run.decision.self_assessment if not run.degraded else None
     confidence = subjective.confidence if subjective else "unknown"
     assessment = RecommendationAssessment(
         confidence=confidence, source="model_self_assessment" if subjective else "unavailable",

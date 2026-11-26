@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text
 
+from app.ai_settings import selected_advice_gateway
 from app.identity import CurrentUser, Database, require_role, verify_origin
 from app.knowledge import (
     PARAMETER_VERSION,
@@ -17,7 +18,6 @@ from app.knowledge import (
     backfill,
     preferences,
 )
-from app.model_gateway import ModelGateway
 from app.personalized_context import learner_context, retrieve_context
 from app.personalized_graph import PLAN_VERSION, Candidate, PlanRun, run_plan
 from app.practice import bank_questions, check_student, get_session, session_questions
@@ -77,20 +77,6 @@ def save_preferences(payload: Preferences, db: Database, user: CurrentUser):
     return payload
 
 
-def personal_gateway(settings, *, is_test: bool = False) -> ModelGateway:
-    if is_test:
-        return ModelGateway(settings.model_copy(update={"model_mode": "DEMO"}))
-    if settings.personalization_model_url:
-        return ModelGateway(settings.model_copy(update={
-            "model_mode": "LOCAL", "model_url": settings.personalization_model_url,
-            "model_name": settings.personalization_model_name,
-            "model_revision": settings.personalization_model_revision,
-        }))
-    if settings.model_mode != "LOCAL":
-        return ModelGateway(settings.model_copy(update={"model_mode": "DEMO"}))
-    return ModelGateway(settings)
-
-
 def owned_plan(db: Database, user: CurrentUser, plan_id: UUID, *, lock: bool = False):
     require_role(user, "student")
     row = db.execute(text("SELECT * FROM learning_plans WHERE id=:id AND user_id=:u" + (" FOR UPDATE" if lock else "")),
@@ -134,7 +120,7 @@ def generate_plan(session_id: UUID, payload: PlanRequest, db: Database, user: Cu
     if original is None or record is None:
         raise HTTPException(422, "Choose a saved question from this round")
     prefs = preferences(db, user.id)
-    gateway = personal_gateway(settings, is_test=source["bank_version"] == TEST_VERSION)
+    gateway = selected_advice_gateway(request, is_test=source["bank_version"] == TEST_VERSION)
     activity = list(db.scalars(text("SELECT id FROM attempts WHERE user_id=:u ORDER BY created_at,id"), {"u": user.id}))
     active = db.execute(text("SELECT id,question_id FROM learning_sessions WHERE user_id=:u AND question_id IS NOT NULL ORDER BY id"), {"u": user.id}).mappings().all()
     states = db.execute(text("SELECT * FROM knowledge_states WHERE user_id=:u ORDER BY skill"), {"u": user.id}).mappings().all()
