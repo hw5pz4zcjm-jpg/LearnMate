@@ -1,6 +1,6 @@
 # LearnMate 开发交接
 
-更新于 2026-11-26（北京时间）。当前分支 `main`。最新内容扩容见文末：1341道去重学习题、61份课程原文、2797个可检索段落。CH‑02 的人工审核独立待办，后续工程工作继续按既定授权推进。
+更新于 2026-11-26（北京时间）。当前分支 `main`。用户明确要求暂停，等待其重新开始指令；当前正式发布包未完成，详细恢复入口见文末。已有学习应用与内容扩容保持可用。CH‑02 的人工审核独立待办。
 
 ## 本轮成果与证据
 
@@ -246,7 +246,7 @@ LangGraph新增assess_recommendation第五节点，模型一次返回活动和lo
 
 本轮功能提交d49350d（recommend before optional clarification and disclose assessment uncertainty）。personalized-learning增量已同步，原要求与Purpose保留；归档openspec/changes/archive/2026-11-26-ch-03-recommend-before-clarify，20项主规格严格校验通过。仅CH-02人审6/8仍未归档。后续提交仅保存本段与归档，不重复产品测试。
 
-## 2026-11-26 学习资料与题库扩容（当前续工入口）
+## 2026-11-26 学习资料与题库扩容
 
 用户要求只丰富可学习内容。本轮HF固定版本中英文正文16→61份（新增45），可检索原文859→2797段；包括数据集操作、FAISS语义检索、WordPiece、Unigram、分词器训练、Token分类与训练调试。原十模块、20份讲义和43道双语检测题保持冻结。官方中英第一章目录不同，逐语言选择有效正文，排除英语独立测验。下载脚本核对固定提交Git blob及SHA-256，导入继续核对SHA-256。
 
@@ -259,3 +259,23 @@ LangGraph新增assess_recommendation第五节点，模型一次返回活动和lo
 扩容前备份backups/learnmate-20261126-115551-81380666.dump；扩容后backups/learnmate-20261126-120057-3fef3d01.dump（3589393字节，PGDMP检查通过）。D盘实际余约71.7GiB，不做数据清理。内容来源与许可详见datasets/MANIFEST.md和docs/OPEN_BANK.md。体验http://127.0.0.1:3100/question-bank；原文从课程→课程资料→查看全部原始资料进入。
 
 后续只需完成真实教师复核与学生效果验证；不把工程完成冒充人审或真实教学效果。CH-02原人审仍6/8。功能提交e92fee3，本轮OpenSpec ch-02-expand-learning-content的两个新增要求同步至course-reading及extended-question-bank，保留原Purpose和全部既有要求；归档路径openspec/changes/archive/2026-11-26-ch-02-expand-learning-content。续工先读本节及最新git log，避免重复已通过测试。
+
+## 2026-11-26 正式发布包：用户要求暂停（当前恢复入口）
+
+状态：用户说“先暂停记忆目前进度，等会我会给你重新开始指令”。立即暂停，不自动继续、不安排重试或定时恢复；只有用户重新开始后继续。既有Web/API/数据库/8086模型不停止、不删改。正式发布ZIP尚未生成，不可声称已经交付。
+
+已批准目标：Windows x64接收者只准备Docker Desktop，解压离线基础包即可启动生产Web/API/独立PostgreSQL，附完整源码、课程题库、许可、SHA-256、启动/停止与中文说明；可选独立4B CPU AI包，基础模式明确DEMO。不打包个人学习记录/.env，不用付费API，不公开发布。端口默认3100、验收用3310，内部网络禁止外连，独立命名卷保留记录。继续沿用用户减少重复验证、自动批准普通开发的偏好。
+
+本轮OpenSpec为openspec/changes/ch-05-portable-release，proposal/design/specs/tasks齐全，严格校验已通过，5项任务未标完成。唯一改动能力为local-demo-release的3个ADDED要求；specs指令rules未配置，后续归档复用已读取规则。计划docs/superpowers/plans/2026-11-26-portable-release.md。CH-02人审6/8继续单独待办，不误归档。
+
+已保存代码：services/api/app/release_init.py（启动先检查HF/BANKING77离线文件及哈希，迁移并复用既有导入器，事务幂等）；tests/test_release_init.py；.dockerignore白名单；release/Dockerfile.api、Dockerfile.web、compose.yaml；apps/web/next.config.ts仅LEARNMATE_STANDALONE=1启用standalone。课程快照和上游实际在datasets/curriculum、datasets/upstream，已修正最初误写的两个COPY。
+
+验证：先RED缺模块，随后发布离线数据检查pytest 3/3通过（正常、缺失、篡改且不得联网），Ruff针对新Python两文件通过。API镜像已实际构建成功learnmate-api:release-candidate，image inspect ID为sha256:ed4c74fef48d0a0e8411ed9788440a7613503acc4c4cea8f303819e04a08946c；日志.cache/release-api-build.log和.cache/release-api-build-error.log。尚未构建Web镜像，未运行发布Compose、启动/停止/打包脚本和真实用户流程；不得把3项小测试视作发布验收完成。
+
+已下载固定基础镜像python:3.12.16-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64和node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c。官方模型server-b12651标签不存在；已查询官方server多平台清单，选Linux amd64固定ghcr.io/ggml-org/llama.cpp:server@sha256:8088e24a4a458a35eea1b6b9e9c333876da2a0cf4c77ca8e79fcab7cc4a097c8（不冒充b12651）。后台pull进程23048按暂停要求停止，镜像尚未完整生成，下载层保留；下次先inspect再决定是否重启同一固定pull。日志.cache/release-model-pull*.log。API构建进程19584在暂停前已自然完成，无后台本轮任务需继续。
+
+可选权重复用.cache/models/qwen3-4b-instruct-2507-q4_k_m.gguf；固定来源、2497281120字节及SHA见datasets/personalization-model.json。计划模型容器CPU、私网端口8080，不映射宿主，不影响正在运行的Windows GPU模型。需实际CPU推理验证并说明速度；模型包生成尚未开始。
+
+恢复后的下一步：先git status/log、Docker镜像及C/D剩余空间；不要重跑已通过无关测试。构建Web候选镜像，再实现release/Common.ps1、Start/Stop脚本、cmd入口和Build-Release.ps1，白名单输出releases目录并加入.gitignore；生成源码ZIP、镜像tar、清单。先在路径含空格的新目录、3310端口、独立项目名与卷验收：空白学生/1341题/61资料/10模块、答题报告、隔离、持久化、损坏包拒绝/端口冲突，浏览器只跑相关项；完成可选CPU AI真实验证。一次只读审查后提交交付物信息、同步规格归档。未测试的Compose/镜像配置可能仍有问题，应以真实启动结果修复，禁止假报成功。
+
+空间初查D约71.65GiB、C约10.03GiB空闲；Docker已有其他活跃项目，不做全局prune、删卷或目录清理。源码WIP与本节一并提交，准确提交号用git log -1获取。之前稳定功能提交e92fee3、归档5a9a359，供核对；不回滚覆盖用户文件。

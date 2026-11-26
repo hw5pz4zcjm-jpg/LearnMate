@@ -1,0 +1,86 @@
+x-api: &api
+  image: learnmate-api:${LEARNMATE_RELEASE_TAG:?Release tag is required}
+  platform: linux/amd64
+  pull_policy: never
+  environment: &api-env
+    LEARNMATE_DATABASE_URL: postgresql://learnmate:${RELEASE_DB_PASSWORD:?Database password is required}@db:5432/learnmate
+    LEARNMATE_WEB_ORIGIN: http://127.0.0.1:${WEB_PORT:-3100}
+    LEARNMATE_DEMO_ENABLED: "true"
+    LEARNMATE_TEST_PRACTICE_ENABLED: "false"
+    LEARNMATE_MODEL_MODE: ${MODEL_MODE:-DEMO}
+    LEARNMATE_MODEL_PROTOCOL: openai-compatible
+    LEARNMATE_MODEL_URL: http://model:8080/v1
+    LEARNMATE_MODEL_NAME: learnmate-personalizer
+    LEARNMATE_MODEL_REVISION: a06e946bb6b655725eafa393f4a9745d460374c9
+    LEARNMATE_PERSONALIZATION_MODEL_URL: http://model:8080/v1
+    LEARNMATE_PERSONALIZATION_MODEL_NAME: learnmate-personalizer
+    LEARNMATE_PERSONALIZATION_MODEL_REVISION: a06e946bb6b655725eafa393f4a9745d460374c9
+  networks: [private]
+services:
+  db:
+    image: pgvector/pgvector:pg17@sha256:ac08538c6f8b9904c33c8224c5e5706dbe760aca29db1d096972b4052c22a75d
+    platform: linux/amd64
+    pull_policy: never
+    environment:
+      POSTGRES_USER: learnmate
+      POSTGRES_PASSWORD: ${RELEASE_DB_PASSWORD:?Database password is required}
+      POSTGRES_DB: learnmate
+    volumes: [learning-data:/var/lib/postgresql/data]
+    networks: [private]
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U learnmate -d learnmate"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  init:
+    <<: *api
+    command: [python, -m, app.release_init]
+    environment:
+      <<: *api-env
+      LEARNMATE_MODEL_MODE: DEMO
+    depends_on:
+      db: {condition: service_healthy}
+  api:
+    <<: *api
+    restart: unless-stopped
+    depends_on:
+      init: {condition: service_completed_successfully}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=2)"]
+      interval: 3s
+      timeout: 4s
+      retries: 30
+  web:
+    image: learnmate-web:${LEARNMATE_RELEASE_TAG:?Release tag is required}
+    platform: linux/amd64
+    pull_policy: never
+    environment:
+      LEARNMATE_API_ORIGIN: http://api:8000
+    ports: ["127.0.0.1:${WEB_PORT:-3100}:3100"]
+    networks: [private]
+    restart: unless-stopped
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3100/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 4s
+      retries: 30
+  model:
+    image: ghcr.io/ggml-org/llama.cpp:server@sha256:8088e24a4a458a35eea1b6b9e9c333876da2a0cf4c77ca8e79fcab7cc4a097c8
+    platform: linux/amd64
+    pull_policy: never
+    profiles: [ai]
+    command: ["--model", /models/qwen3-4b-instruct-2507-q4_k_m.gguf, "--host", "0.0.0.0", "--port", "8080", "--alias", learnmate-personalizer, "--ctx-size", "4096", "--parallel", "1", "--threads", "4", "--n-gpu-layers", "0"]
+    volumes:
+      - type: bind
+        source: ./models
+        target: /models
+        read_only: true
+    networks: [private]
+    restart: unless-stopped
+networks:
+  private: {internal: true}
+volumes:
+  learning-data:

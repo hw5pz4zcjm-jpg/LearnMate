@@ -6,6 +6,7 @@ loadEnvConfig(resolve(process.cwd(), "../.."));
 const apiOrigin = process.env.LEARNMATE_API_ORIGIN ?? "http://127.0.0.1:8000";
 
 export default {
+  ...(process.env.LEARNMATE_STANDALONE === "1" ? { output: "standalone" as const } : {}),
   agentRules: false,
   devIndicators: false,
   async rewrites() {
