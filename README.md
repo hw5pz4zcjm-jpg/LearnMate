@@ -8,6 +8,8 @@ LearnMate 是本地启动的中英文 NLP 学习网页。Web 使用 Next.js，AP
 
 ## Windows 本地启动
 
+若仅需运行课程演示，使用预构建便携发布包即可。接收者从 Docker Desktop 启动 Linux 容器后，解压并双击启动器。详见 [发布包快速开始](release/START-HERE.md)。由维护者在已具备课程缓存与模型文件的干净源码检出运行 `pwsh -NoProfile -File scripts/Build-Release.ps1 -IncludeAi`，生成包和 SHA-256 清单。
+
 使用 Node.js 24、npm、uv、Python 3.12 和 Docker Desktop。从仓库根目录执行以下步骤。若需要修改数据库密码或端口，请同步更新 `LEARNMATE_DATABASE_URL`。浏览器使用 `127.0.0.1`，与演示登录的来源配置保持一致。
 
 ```powershell

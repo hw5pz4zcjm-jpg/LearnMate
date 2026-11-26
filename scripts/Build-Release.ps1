@@ -1,6 +1,6 @@
 # Requires PowerShell 7, Git and a Linux amd64 Docker engine. Run from a clean checkout.
 [CmdletBinding()]
-param([switch] $IncludeAi, [switch] $UseCandidateImages)
+param([switch] $IncludeAi)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -41,11 +41,7 @@ try {
     New-Item -ItemType Directory -Path $out, $base | Out-Null
 
     foreach ($service in @('api', 'web')) {
-        if ($UseCandidateImages) {
-            Invoke-Docker tag "learnmate-${service}:release-candidate" "learnmate-${service}:$tag"
-        } else {
-            Invoke-Docker build --platform linux/amd64 --provenance=false -f "release/Dockerfile.$service" -t "learnmate-${service}:$tag" .
-        }
+        Invoke-Docker build --platform linux/amd64 --provenance=false -f "release/Dockerfile.$service" -t "learnmate-${service}:$tag" .
     }
     $databaseImage = 'pgvector/pgvector:pg17@sha256:ac08538c6f8b9904c33c8224c5e5706dbe760aca29db1d096972b4052c22a75d'
     & docker.exe image inspect $databaseImage --format '{{.Id}}' 2>$null | Out-Null
@@ -91,7 +87,9 @@ try {
         Invoke-Docker save --platform linux/amd64 --output (Join-Path $model 'model-image.tar') "learnmate-model:$tag"
         Copy-Item -LiteralPath 'release/AI-NOTICES.md', 'release/llama.cpp-LICENSE.txt' -Destination $model
         Copy-Item -LiteralPath 'datasets/open-bank/licenses/Apache-2.0.txt' -Destination (Join-Path $model 'Qwen-Apache-2.0.txt')
-        Copy-Item -LiteralPath 'datasets/personalization-model.json' -Destination $model
+        $modelMeta.runtime = 'llama.cpp b12723 Linux amd64 CPU'
+        $modelMeta | ConvertTo-Json -Depth 4 |
+            Set-Content -LiteralPath (Join-Path $model 'personalization-model.json') -Encoding utf8NoBOM
         $modelFiles = Get-ChildItem -LiteralPath $model -File | ForEach-Object { 'models/' + $_.Name }
         $modelRoot = Split-Path -Parent $model
         Write-Manifest (Join-Path $model 'model-release.json') $modelRoot $modelFiles @("learnmate-model:$tag")

@@ -15,8 +15,8 @@ Test-Docker
 $state = Read-ReleaseState -Create -Port $Port
 $requestedPort = if ($Port) { $Port } else { $state.port }
 Initialize-Compose $manifest $state $Ai.IsPresent
-$mapping = & docker.exe @ComposeArgs port web 3100 2>$null
-if ($LASTEXITCODE -ne 0 -or $mapping -notcontains "127.0.0.1:$requestedPort") {
+$mapping = Invoke-DockerProbe @ComposeArgs port web 3100
+if ($mapping -notcontains "127.0.0.1:$requestedPort") {
     $probe = New-Object Net.Sockets.TcpListener([Net.IPAddress]::Loopback, $requestedPort)
     try { $probe.Start() }
     catch { throw "Port $requestedPort is busy. Use Start-LearnMate.cmd -Port 3310 or choose another free port." }
@@ -34,8 +34,8 @@ try {
         $deadline = [DateTime]::UtcNow.AddSeconds(120)
         $modelReady = $false
         do {
-            $probeModel = & docker.exe @ComposeArgs exec -T api python -c "import json,urllib.request; assert 'learnmate-personalizer' in [m['id'] for m in json.load(urllib.request.urlopen('http://127.0.0.1:8080/v1/models',timeout=2))['data']]" 2>$null
-            $modelReady = $LASTEXITCODE -eq 0
+            $probeModel = Invoke-DockerProbe @ComposeArgs exec -T api python -c "import json,urllib.request; assert 'learnmate-personalizer' in [m['id'] for m in json.load(urllib.request.urlopen('http://127.0.0.1:8080/v1/models',timeout=2))['data']]; print('ready')"
+            $modelReady = $probeModel -contains 'ready'
             if (!$modelReady) { Start-Sleep -Seconds 2 }
         } until ($modelReady -or [DateTime]::UtcNow -ge $deadline)
         if (!$modelReady) { throw 'Local model failed to start. Run docker logs on the LearnMate model container for details.' }

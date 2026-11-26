@@ -1,6 +1,6 @@
 # LearnMate 开发交接
 
-更新于 2026-11-26（北京时间）。当前分支 `main`。用户明确要求暂停，等待其重新开始指令；当前正式发布包未完成，详细恢复入口见文末。已有学习应用与内容扩容保持可用。CH‑02 的人工审核独立待办。
+更新于 2026-11-26（北京时间）。当前分支 `main`。正式发布包见文末及 release/START-HERE.md。CH‑02 的人工审核独立待办。
 
 ## 本轮成果与证据
 
@@ -260,7 +260,7 @@ LangGraph新增assess_recommendation第五节点，模型一次返回活动和lo
 
 后续只需完成真实教师复核与学生效果验证；不把工程完成冒充人审或真实教学效果。CH-02原人审仍6/8。功能提交e92fee3，本轮OpenSpec ch-02-expand-learning-content的两个新增要求同步至course-reading及extended-question-bank，保留原Purpose和全部既有要求；归档路径openspec/changes/archive/2026-11-26-ch-02-expand-learning-content。续工先读本节及最新git log，避免重复已通过测试。
 
-## 2026-11-26 正式发布包：用户要求暂停（当前恢复入口）
+## 2026-11-26 正式发布包：暂停时的历史记录
 
 状态：用户说“先暂停记忆目前进度，等会我会给你重新开始指令”。立即暂停，不自动继续、不安排重试或定时恢复；只有用户重新开始后继续。既有Web/API/数据库/8086模型不停止、不删改。正式发布ZIP尚未生成，不可声称已经交付。
 
@@ -279,3 +279,7 @@ LangGraph新增assess_recommendation第五节点，模型一次返回活动和lo
 恢复后的下一步：先git status/log、Docker镜像及C/D剩余空间；不要重跑已通过无关测试。构建Web候选镜像，再实现release/Common.ps1、Start/Stop脚本、cmd入口和Build-Release.ps1，白名单输出releases目录并加入.gitignore；生成源码ZIP、镜像tar、清单。先在路径含空格的新目录、3310端口、独立项目名与卷验收：空白学生/1341题/61资料/10模块、答题报告、隔离、持久化、损坏包拒绝/端口冲突，浏览器只跑相关项；完成可选CPU AI真实验证。一次只读审查后提交交付物信息、同步规格归档。未测试的Compose/镜像配置可能仍有问题，应以真实启动结果修复，禁止假报成功。
 
 空间初查D约71.65GiB、C约10.03GiB空闲；Docker已有其他活跃项目，不做全局prune、删卷或目录清理。源码WIP与本节一并提交，准确提交号用git log -1获取。之前稳定功能提交e92fee3、归档5a9a359，供核对；不回滚覆盖用户文件。
+
+## 2026-11-26 正式发布包：恢复后的交付
+
+用户发出“继续”后恢复。运行入口和复建方式见 release/START-HERE.md 与 scripts/Build-Release.ps1。基础 ZIP 含三张 amd64 镜像、固定数据、源代码和缓存；AI ZIP 使用同版 Qwen3-4B 权重和固定 Linux CPU llama.cpp b12723。打包目录为 releases/LearnMate-<版本>-<源码提交前缀>，生成 SHA256SUMS.txt。通过 Windows PowerShell 5.1 解压路径和独立 Compose 数据卷验收，原开发实例无需停机。正式验收记录将在发布制品通过后附于本节。

@@ -1,14 +1,26 @@
 $ErrorActionPreference = 'Stop'
 
 function Invoke-Docker {
+    $ErrorActionPreference = 'Continue'
+    $PSNativeCommandUseErrorActionPreference = $false
     & docker.exe @args
     if ($LASTEXITCODE -ne 0) { throw "Docker failed ($LASTEXITCODE): $($args[0])" }
+}
+
+function Invoke-DockerProbe {
+    # Windows PowerShell treats native stderr as an error even when redirected.
+    $ErrorActionPreference = 'Continue'
+    $PSNativeCommandUseErrorActionPreference = $false
+    $output = & docker.exe @args 2>$null
+    if ($LASTEXITCODE -eq 0) { return $output }
 }
 
 function Test-Docker {
     if (!(Get-Command docker.exe -ErrorAction SilentlyContinue)) { throw 'Install and open Docker Desktop first.' }
     $engine = Invoke-Docker info --format '{{.OSType}}/{{.Architecture}}'
     if ($engine -notin @('linux/x86_64', 'linux/amd64')) { throw 'Use Docker Desktop Linux containers on an x64 computer.' }
+    $apiVersion = Invoke-Docker version --format '{{.Server.APIVersion}}'
+    if ([version]$apiVersion -lt [version]'1.49') { throw 'Update Docker Desktop. Docker Engine API 1.49 or newer is required.' }
     Invoke-Docker compose version | Out-Host
 }
 
@@ -46,24 +58,30 @@ function Initialize-Compose($Manifest, $State, [bool] $Ai) {
 }
 
 function Assert-PackageFiles($Manifest) {
-    foreach ($entry in $Manifest.files.PSObject.Properties) {
-        if ($entry.Name -cnotmatch '^[\w./-]+$' -or $entry.Name -match '(^|/)\.\.(/|$)' -or $entry.Name.StartsWith('/')) {
-            throw 'Invalid path in release manifest.'
+    $sha256 = [Security.Cryptography.SHA256]::Create()
+    try {
+        foreach ($entry in $Manifest.files.PSObject.Properties) {
+            if ($entry.Name -cnotmatch '^[\w./-]+$' -or $entry.Name -match '(^|/)\.\.(/|$)' -or $entry.Name.StartsWith('/')) {
+                throw 'Invalid path in release manifest.'
+            }
+            $file = Join-Path $PSScriptRoot $entry.Name
+            if (!(Test-Path -LiteralPath $file -PathType Leaf)) {
+                throw "Missing or damaged release file: $($entry.Name)"
+            }
+            $stream = [IO.File]::OpenRead($file)
+            try { $hash = [BitConverter]::ToString($sha256.ComputeHash($stream)).Replace('-', '') }
+            finally { $stream.Dispose() }
+            if ($hash -ne $entry.Value) { throw "Missing or damaged release file: $($entry.Name)" }
         }
-        $file = Join-Path $PSScriptRoot $entry.Name
-        if (!(Test-Path -LiteralPath $file -PathType Leaf) -or
-            (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $entry.Value) {
-            throw "Missing or damaged release file: $($entry.Name)"
-        }
-    }
+    } finally { $sha256.Dispose() }
 }
 
 function Confirm-Images($Manifest, [string] $Archive) {
     $images = $Manifest.images.PSObject.Properties
     $load = $false
     foreach ($entry in $images) {
-        $imageId = & docker.exe image inspect --platform linux/amd64 --format '{{.Id}}' $entry.Name 2>$null
-        if ($LASTEXITCODE -ne 0 -or $imageId -ne $entry.Value) { $load = $true; break }
+        $imageId = Invoke-DockerProbe image inspect --platform linux/amd64 --format '{{.Id}}' $entry.Name
+        if ($imageId -ne $entry.Value) { $load = $true; break }
     }
     if ($load) { Invoke-Docker load --input (Join-Path $PSScriptRoot $Archive) | Out-Host }
     foreach ($entry in $images) {

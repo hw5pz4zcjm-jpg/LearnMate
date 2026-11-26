@@ -1,6 +1,6 @@
 # LearnMate 快速开始
 
-1. 在 Windows x64 电脑安装并打开 [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/)，使用 Linux 容器模式。
+1. 在 Windows x64 电脑安装并打开最新版 Docker Desktop，使用 Linux 容器模式。使用现有版本时，Docker Engine API 需为 1.49 或更新。 [Docker Desktop 安装说明](https://docs.docker.com/desktop/setup/install/windows-install/)
 2. 将 `LearnMate-Windows-x64.zip` 完整解压到一个可写目录。双击 `Start-LearnMate.cmd`。首次会导入镜像、创建独立数据库和写入课程数据。
 3. 浏览器打开 [LearnMate](http://127.0.0.1:3100)。选择学生 A、学生 B 或教师。双击 `Stop-LearnMate.cmd` 停止服务，下次从同一目录启动可以继续使用原来的学习记录。
 
@@ -14,4 +14,6 @@ Docker Desktop 就绪后，基础包包含启动所需的镜像和学习数据�
 
 归档的 SHA-256 见同批交付的 `SHA256SUMS.txt`。收到包后可以用 PowerShell 的 `Get-FileHash` 核对。启动脚本也会检查包内文件和镜像。可审阅源码和可重建的课程缓存放在 `source.zip`。可在其中查看 `datasets/MANIFEST.md`、各题许可及项目交接记录。
 
-如果启动窗口报错，确认 Docker Desktop 已就绪并查看窗口末尾的诊断。中文界面请使用启动器给出的 `127.0.0.1` 地址，以匹配本地演示登录来源。
+如果 Windows 将 ZIP 标为来自互联网，请先核对 SHA-256，再在可信 ZIP 的「属性」中选择「解除锁定」后重新解压。启动入口仅对自己的 PowerShell 进程使用 RemoteSigned，学校或单位管理的脚本策略仍会生效。
+
+如果启动窗口报错，确认 Docker Desktop 已就绪并查看窗口末尾的诊断。请使用启动器给出的 `127.0.0.1` 地址，以匹配本地演示登录来源。
