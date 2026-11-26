@@ -334,3 +334,10 @@ LangGraph新增assess_recommendation第五节点，模型一次返回活动和lo
 官方模型 `doubao-seed-2-1-lite-260915` 同时支持 Responses 和 Chat API。本机到方舟的无凭据请求返回 401，确认网络可达。旧日志记录到输入 422 与进入验证后的 200，但无法回溯具体方舟状态。新增方舟模型建议、密钥和模型 ID 等输入提示，以及方舟未开通、模型 ID 权限限制和参数拒绝的固定分类。日志只记录通过格式校验的模型 ID 和结果类别。仍使用原来的合成计划及校验。
 
 后端 22/22、浏览器 3/3、Ruff、ESLint、TypeScript 通过。本机 API 已重载。测试使用替身，没有持真实密钥发出推理请求。下一步在本机设置选择与方舟一样的模型 ID，使用新密钥点击验证。OpenSpec 为 ch-03-ark-failure-diagnostics。
+
+
+## 2026-11-26 Windows 云端发布包
+
+交付 `releases/LearnMate-0.1.0-4416b925/LearnMate-Cloud-Windows-x64.zip`（351059769 字节），源码提交 `4416b925`，同目录有 SHA256SUMS.txt 与快速开始。包内只有 API、Web、PostgreSQL/pgvector 三个镜像和公共数据。默认离线规则，AI 设置可选豆包与 OpenRouter。启动需要 Windows x64、已运行 Docker Desktop（Linux 容器）。从干净源码检出使用 `pwsh -NoProfile -File scripts/Build-Release.ps1` 重建。
+
+带空格的新目录从 ZIP 导入镜像并通过 Windows 启动入口运行，3100 占用后自动切至 3101，31.7 秒就绪。确认仅 Web 发布回环端口，API 的实际 GET 连通 OpenRouter（200）与方舟（无凭据 401）。打包 API 与独立数据库中用替身跑通两个供应商的计划验证和正式推荐，未发送带真实密钥的推理。浏览器验证 390px 双语、两家供应商和输入报错。启动验收覆盖课程原文、整轮评分、学生隔离、教师 A/B/C DEMO 与停止重启后成绩保留。另有后端测试 25/25、Compose 配置、TypeScript 和 ESLint 通过。接收者在 AI 设置填写自己的密钥验证实际推理。之前的发布包保留。OpenSpec 为 ch-05-cloud-windows-release。
