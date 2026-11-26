@@ -429,6 +429,8 @@
     "test": "测试连接",
     "apply": "应用模式",
     "applied": "已更新本次登录的 AI 模式。",
+    "cloudApplied": "OpenRouter 已启用。直接返回报告，无需重新选择登录身份。",
+    "returnToReport": "返回答题报告",
     "testAgain": "连接测试已失效，请重新输入密钥并测试。",
     "invalidInput": "请输入有效的密钥和免费模型 ID。",
     "working": "正在处理…",
@@ -437,6 +439,9 @@
       "ready": "连接测试通过，点击「应用模式」即可启用。",
       "rejected": "OpenRouter 拒绝了此密钥或访问请求。",
       "limited": "免费额度暂不可用，或已触发限流。",
+      "no_endpoint": "OpenRouter 未找到符合当前模型和要求的免费端点。可换一个 :free 模型，或切回本机模型。",
+      "incompatible": "可用端点不支持所需的输出格式。请尝试其他 :free 模型。",
+      "timed_out": "云端请求超时，可以重试或切回本机模型。",
       "unavailable": "免费服务暂不可用，请检查网络或换一个免费模型。",
       "invalid_response": "模型未返回可用的结构化结果，请换一个免费模型。"
     }

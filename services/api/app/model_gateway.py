@@ -1,4 +1,6 @@
+import json
 import re
+from time import monotonic
 from typing import Literal
 from urllib.parse import urlsplit
 
@@ -12,6 +14,21 @@ ModelIssue = Literal["missing_key_point", "unsupported_claim", "ambiguous"]
 FREE_ORIGIN = "https://openrouter.ai/api/v1"
 FREE_MODEL = "openrouter/free"
 FREE_VARIANT = re.compile(r"[a-zA-Z0-9_-]{1,50}/[a-zA-Z0-9_.-]{1,100}:free")
+OpenRouterFailure = Literal["rejected", "limited", "no_endpoint", "incompatible", "timed_out", "unavailable", "invalid_response"]
+
+
+def provider_failure(status: int, message: str = "") -> OpenRouterFailure:
+    if status in (401, 403):
+        return "rejected"
+    if status in (402, 429):
+        return "limited"
+    if status == 404:
+        return "no_endpoint"
+    if status in (408, 504):
+        return "timed_out"
+    if status in (400, 422) and any(term in message.lower() for term in ("response_format", "json_schema", "structured output")):
+        return "incompatible"
+    return "unavailable"
 
 
 class RubricAssessment(BaseModel):
@@ -95,7 +112,41 @@ class OpenRouterGateway(ModelGateway):
     def __init__(self, settings: Settings):
         super().__init__(settings)
         self.actual_model = settings.model_name
-        self.failure: Literal["rejected", "limited", "unavailable", "invalid_response"] = "unavailable"
+        self.failure: OpenRouterFailure = "unavailable"
+
+    def _request(self, payload: dict, timeout: float) -> dict | None:
+        key = self.settings.model_key
+        if key is None:
+            return None
+        try:
+            response = httpx.post(
+                FREE_ORIGIN + "/chat/completions",
+                headers={"Authorization": "Bearer " + key.get_secret_value()}, json=payload,
+                timeout=timeout, follow_redirects=False,
+            )
+        except httpx.TimeoutException:
+            self.failure = "timed_out"
+            return None
+        except httpx.HTTPError:
+            self.failure = "unavailable"
+            return None
+        try:
+            body = response.json()
+        except ValueError:
+            body = None
+        error = body.get("error") if isinstance(body, dict) else None
+        if not response.is_success or isinstance(error, dict):
+            status = response.status_code
+            if response.is_success:
+                code = error.get("code")
+                status = code if type(code) is int else 500
+            message = error.get("message", "") if isinstance(error, dict) else ""
+            self.failure = provider_failure(status, message if isinstance(message, str) else "")
+            return None
+        if isinstance(body, dict):
+            return body
+        self.failure = "invalid_response"
+        return None
 
     def json_completion[T: BaseModel](
         self, messages: list[dict[str, str]], schema: type[T], limit: int, *, validate=lambda _result: True, timeout: float = 8,
@@ -104,34 +155,36 @@ class OpenRouterGateway(ModelGateway):
         if (self.settings.model_url != FREE_ORIGIN or not self.settings.model_key
                 or (model != FREE_MODEL and not FREE_VARIANT.fullmatch(model))):
             return None
-        try:
-            response = httpx.post(
-                FREE_ORIGIN + "/chat/completions",
-                headers={"Authorization": "Bearer " + self.settings.model_key.get_secret_value()},
-                json={"model": model, "messages": messages, "max_tokens": limit, "temperature": 0,
-                      "response_format": {"type": "json_schema", "json_schema": {
-                          "name": schema.__name__, "schema": schema.model_json_schema(),
-                      }},
-                      "provider": {"max_price": {"prompt": 0, "completion": 0, "request": 0},
-                                   "data_collection": "deny", "require_parameters": True}},
-                timeout=timeout, follow_redirects=False,
-            )
-            response.raise_for_status()
-            body = response.json()
-            result = schema.model_validate_json(body["choices"][0]["message"]["content"])
-            if validate(result):
-                returned_model = body.get("model")
-                if isinstance(returned_model, str) and re.fullmatch(r"[\w./:-]{1,160}", returned_model):
-                    self.actual_model = returned_model
-                return result
-        except httpx.HTTPStatusError as error:
-            status = error.response.status_code
-            self.failure = "rejected" if status in (401, 403) else "limited" if status in (402, 429) else "unavailable"
-            return None
-        except httpx.HTTPError:
-            self.failure = "unavailable"
-            return None
-        except (IndexError, KeyError, TypeError, ValueError):
-            pass
-        self.failure = "invalid_response"
+        output_schema = schema.model_json_schema()
+        payload = {"model": model, "messages": messages, "max_tokens": limit, "temperature": 0,
+                   "response_format": {"type": "json_schema", "json_schema": {
+                       "name": schema.__name__, "schema": output_schema,
+                   }},
+                   "provider": {"max_price": {"prompt": 0, "completion": 0, "request": 0},
+                                "data_collection": "deny", "require_parameters": True}}
+        deadline = monotonic() + timeout
+        for attempt in range(2):
+            remaining = deadline - monotonic()
+            if remaining <= 0.5:
+                self.failure = "timed_out"
+                break
+            if attempt:
+                payload = {**payload, "response_format": {"type": "json_object"},
+                           "messages": [{"role": "system", "content": "Return one JSON object matching this schema: "
+                                         + json.dumps(output_schema, ensure_ascii=False)}, *messages]}
+            body = self._request(payload, remaining)
+            if body is not None:
+                try:
+                    result = schema.model_validate_json(body["choices"][0]["message"]["content"])
+                    if validate(result):
+                        returned_model = body.get("model")
+                        if (isinstance(returned_model, str) and "/" in returned_model
+                                and re.fullmatch(r"[\w./:-]{1,160}", returned_model)):
+                            self.actual_model = returned_model
+                        return result
+                except (IndexError, KeyError, TypeError, ValueError):
+                    pass
+                self.failure = "invalid_response"
+            if self.failure not in {"no_endpoint", "incompatible", "invalid_response"}:
+                break
         return None

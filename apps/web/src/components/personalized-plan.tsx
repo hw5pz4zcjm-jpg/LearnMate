@@ -96,7 +96,7 @@ export function PersonalizedPlan({ report, locale, messages }: { report: Report;
         {messages.nextPlanMode} · {nextModel ? messages.planModes[nextModel.mode] : messages.planModeUnknown}
         {nextModel?.model && " · " + nextModel.model}
       </span>
-      <Link className="text-primary underline" href="/ai-settings">{messages.aiSettings.title}</Link>
+      <Link className="text-primary underline" href={"/ai-settings?from=" + encodeURIComponent("/practice/" + report.id + "/results")}>{messages.aiSettings.title}</Link>
     </div>
     <label className="grid gap-2 text-sm">{messages.planAnchor}
       <select className="min-w-0 w-full rounded-xl border border-border bg-background p-3" value={anchor} disabled={pending || loading} onChange={(e) => { setAnchor(e.target.value); setPlan(null); setReason(""); setSupplementOpen(false); setContextDismissed(false); }}>
@@ -116,6 +116,9 @@ export function PersonalizedPlan({ report, locale, messages }: { report: Report;
       </div>
       {nextModel && plan.run.model_mode !== nextModel.mode &&
         <p className="text-xs text-muted-foreground" data-testid="plan-prior-mode">{messages.planPriorMode}</p>}
+      {plan.run.cloud_failure && <p className="text-sm text-muted-foreground" data-testid="plan-cloud-failure">
+        {messages.aiSettings.results[plan.run.cloud_failure]}
+      </p>}
       <p className="text-sm leading-7">{plan.run.decision.reason[locale]}</p>
       <div className="rounded-xl bg-muted/20 p-3 text-sm leading-7">
         <strong>{messages.possibleLearningIssue}</strong><p>{plan.run.decision.hypothesis[locale]}</p>

@@ -1454,6 +1454,8 @@ export interface components {
              * @enum {string}
              */
             decision_source: "local_model" | "cloud_model" | "rule_fallback";
+            /** Cloud Failure */
+            cloud_failure?: ("rejected" | "limited" | "no_endpoint" | "incompatible" | "timed_out" | "unavailable" | "invalid_response") | null;
             /** Degraded */
             degraded: boolean;
             /**
@@ -2290,6 +2292,8 @@ export interface components {
              * @enum {string}
              */
             source: "local_model" | "cloud_model" | "record_summary";
+            /** Cloud Failure */
+            cloud_failure?: ("rejected" | "limited" | "no_endpoint" | "incompatible" | "timed_out" | "unavailable" | "invalid_response") | null;
             /** Model Name */
             model_name: string;
             /** Model Revision */
@@ -2410,11 +2414,8 @@ export interface components {
         };
         /** TestResult */
         TestResult: {
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "ready" | "rejected" | "limited" | "unavailable" | "invalid_response";
+            /** Status */
+            status: "ready" | ("rejected" | "limited" | "no_endpoint" | "incompatible" | "timed_out" | "unavailable" | "invalid_response");
             /** Model */
             model?: string | null;
         };

@@ -9,7 +9,12 @@ from pydantic import BaseModel, Field, create_model
 
 from app.course import Evidence
 from app.knowledge import KnowledgeState, Preferences
-from app.model_gateway import ModelGateway, ModelMode, OpenRouterGateway
+from app.model_gateway import (
+    ModelGateway,
+    ModelMode,
+    OpenRouterFailure,
+    OpenRouterGateway,
+)
 from app.question_bank import LocalizedText, Topic
 
 Activity = Literal["foundation", "similar", "advance", "review", "clarify"]
@@ -79,6 +84,7 @@ class PlanRun(BaseModel):
     retrieval: Retrieval
     decision: TeachingDecision
     decision_source: Literal["local_model", "cloud_model", "rule_fallback"]
+    cloud_failure: OpenRouterFailure | None = None
     degraded: bool
     model_mode: ModelMode
     model_name: str
@@ -217,6 +223,7 @@ def validate_plan(state: TeachingState):
     return {"run": PlanRun(
         context=context, retrieval=pool, decision=decision,
         decision_source=("cloud_model" if cloud else "local_model") if successful else "rule_fallback",
+        cloud_failure=gateway.failure if cloud and not successful else None,
         degraded=not successful, model_mode=gateway.settings.model_mode,
         model_name=gateway.actual_model if cloud else gateway.settings.model_name,
         model_revision=gateway.settings.model_revision,

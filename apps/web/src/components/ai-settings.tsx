@@ -53,7 +53,7 @@ export function AISettings({ initial, messages }: { initial: View; messages: Mes
       setActive(await response.json());
       setTest(null);
       setApiKey("");
-      setNotice(messages.applied);
+      setNotice(mode === "cloud" ? messages.cloudApplied : messages.applied);
     } catch { setNotice(messages.unavailable); }
     finally { setPending(false); }
   }

@@ -429,6 +429,8 @@
     "test": "Test connection",
     "apply": "Apply mode",
     "applied": "AI mode updated for this sign-in.",
+    "cloudApplied": "OpenRouter is active. Return to your report without signing in again.",
+    "returnToReport": "Return to practice report",
     "testAgain": "The test expired. Enter the key and test again.",
     "invalidInput": "Enter a valid key and free model ID.",
     "working": "Working…",
@@ -437,6 +439,9 @@
       "ready": "Connection tested. Apply to start using the cloud model.",
       "rejected": "OpenRouter rejected this key or access.",
       "limited": "The free quota is unavailable or rate limited.",
+      "no_endpoint": "OpenRouter found no free endpoint matching this model and the current requirements. Try another :free model or switch to the local model.",
+      "incompatible": "The available endpoint did not support the requested output format. Try another :free model.",
+      "timed_out": "The cloud request timed out. You can retry or switch to the local model.",
       "unavailable": "The free endpoint is unavailable. Check your connection or try a different free model.",
       "invalid_response": "This model did not return a usable structured response. Try a different free model."
     }

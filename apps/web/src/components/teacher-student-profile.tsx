@@ -62,6 +62,7 @@ export function TeacherStudentProfile({ profile, locale, messages }: { profile: 
       {insight?.stale && <p role="status" className="text-sm text-primary">{messages.teacherInsightStale}</p>}
       <Button disabled={pending || !focus.length} onClick={generate}>{pending ? messages.generatingTeacherGuidance : insight?.stale ? messages.updateTeacherGuidance : messages.generateTeacherGuidance}</Button>
       {error && <p role="alert" className="text-sm text-primary">{messages.teacherGuidanceUnavailable}</p>}
+      {insight?.cloud_failure && <p className="text-sm text-muted-foreground">{messages.aiSettings.results[insight.cloud_failure]}</p>}
       {insight && <div className="grid gap-4" data-testid="teacher-insight">
         <p className="text-sm leading-7">{insight.advice.summary[locale]}</p>
         {insight.advice.recommendations.map((item) => <article key={item.skill} className="grid gap-3 rounded-xl border border-border p-4">

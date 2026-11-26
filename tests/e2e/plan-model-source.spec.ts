@@ -37,4 +37,10 @@ test("a mode change requires confirmation and the old plan keeps its source", as
   await expect(page.getByTestId("plan-source")).toHaveText("规则降级");
   await expect(page.getByTestId("plan-prior-mode")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.getByRole("link", { name: "AI 设置", exact: true }).click();
+  await expect(page.getByRole("link", { name: "返回答题报告", exact: true }))
+    .toHaveAttribute("href", "/practice/" + session.id + "/results#personalized-plan");
+  await page.getByRole("link", { name: "返回答题报告", exact: true }).click();
+  await expect(page.getByTestId("next-plan-mode")).toContainText("本地模型");
+  await expect(page.getByTestId("plan-source")).toHaveText("规则降级");
 });

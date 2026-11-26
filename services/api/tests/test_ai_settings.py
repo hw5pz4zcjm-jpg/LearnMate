@@ -105,6 +105,7 @@ def test_connect_enable_advice_and_clear_on_identity_switch(open_settings, monke
         fallback = post(student, f"/api/sessions/{session}/learning-plan", question_id=question,
                         student_reason="private reason", retry_model=True).json()
         assert fallback["run"]["decision_source"] == "rule_fallback"
+        assert fallback["run"]["cloud_failure"] == "limited"
         assert fallback["run"]["recommendation_assessment"]["confidence"] == "unknown"
         assert len(requests) == 6
 

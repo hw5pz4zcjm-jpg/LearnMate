@@ -14,7 +14,7 @@ from app.ai_settings import selected_advice_gateway
 from app.curriculum import load_catalog, module_url
 from app.identity import CurrentUser, Database, require_role, verify_origin
 from app.knowledge import KnowledgeState, Preferences, preferences
-from app.model_gateway import OpenRouterGateway
+from app.model_gateway import OpenRouterFailure, OpenRouterGateway
 from app.question_bank import LocalizedContent, LocalizedText
 from app.remediation import MODULE_SKILLS
 
@@ -38,6 +38,7 @@ class TeacherInsight(BaseModel):
     id: UUID
     created_at: datetime
     source: Literal["local_model", "cloud_model", "record_summary"]
+    cloud_failure: OpenRouterFailure | None = None
     model_name: str
     model_revision: str
     advice: TeachingAdvice
@@ -239,6 +240,7 @@ def generate_insight(handle: str, db: Database, user: CurrentUser, request: Requ
                 steps=[LocalizedText(en="Ask the learner to explain the reasoning in the cited answer, then revisit the related concept.", zh="请学生解释所列答案的思路，再回顾对应概念。"),
                        LocalizedText(en="Use a different question in this skill to check understanding without hints.", zh="用同知识点的另一道题，在无提示情况下检查理解。")]) for f in focus])
     insight = TeacherInsight(id=uuid4(), created_at=datetime.now(timezone.utc), source=source,
+        cloud_failure=gateway.failure if cloud and advice is None else None,
         model_name=gateway.actual_model if cloud else gateway.settings.model_name,
         model_revision=gateway.settings.model_revision, advice=advice,
         stale=fingerprint(student_profile(db, student), gateway) != key)

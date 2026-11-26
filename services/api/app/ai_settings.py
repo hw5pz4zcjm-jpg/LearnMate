@@ -16,6 +16,7 @@ from app.model_gateway import (
     FREE_ORIGIN,
     FREE_VARIANT,
     ModelGateway,
+    OpenRouterFailure,
     OpenRouterGateway,
 )
 
@@ -35,7 +36,7 @@ class ConnectionTest(BaseModel):
 
 
 class TestResult(BaseModel):
-    status: Literal["ready", "rejected", "limited", "unavailable", "invalid_response"]
+    status: Literal["ready"] | OpenRouterFailure
     model: str | None = None
 
 
@@ -103,7 +104,7 @@ def personal_gateway(settings, *, is_test: bool = False) -> ModelGateway:
 def cloud_gateway(request: Request, config: CloudInput) -> OpenRouterGateway:
     return OpenRouterGateway(request.app.state.settings.model_copy(update={
         "model_mode": "API", "model_url": FREE_ORIGIN, "model_name": config.model,
-        "model_key": config.api_key, "model_revision": "openrouter-free",
+        "model_key": config.api_key, "model_revision": "openrouter-free-v2",
     }))
 
 
