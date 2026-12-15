@@ -1,10 +1,10 @@
 # Content license
 
 This applies to the question bank under `src/content/` (questions, explanations, figures).
-Source code is MIT-licensed — see [LICENSE](LICENSE).
+Source code is MIT-licensed — see [LICENSE](https://github.com/mtoan651/ml-recall/blob/75dab4b8e0f0d65fff03404744ec45f0df7bc756/LICENSE).
 
 Every question records its origin in `source.id`, which points to an entry in
-[`src/content/sources.yaml`](src/content/sources.yaml) with that source's license.
+[`src/content/sources.yaml`](sources.yaml) with that source's license.
 
 - **Original questions** (`source.id: original`) — © 2026 Toan M. Dinh, licensed under
   [Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)](https://creativecommons.org/licenses/by-sa/4.0/).

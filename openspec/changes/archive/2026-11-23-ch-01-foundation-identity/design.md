@@ -2,7 +2,7 @@
 
 ## Context
 
-项目当前只有解压文档、Git 与 OpenSpec。实际仓库为 `D:\LearnMaterepo\repo`。本阶段以 [PROJECT_SPEC.md](../../../docs/PROJECT_SPEC.md) 第 6 节 CH‑01 为准。
+项目当前只有解压文档、Git 与 OpenSpec。实际仓库为 `D:\LearnMaterepo\repo`。本阶段以 [PROJECT_SPEC.md](../../../../docs/PROJECT_SPEC.md) 第 6 节 CH‑01 为准。
 
 ## Goals / Non-Goals
 

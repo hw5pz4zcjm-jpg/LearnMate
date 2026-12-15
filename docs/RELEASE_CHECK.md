@@ -1,5 +1,7 @@
 # LearnMate 本地发布验收
 
+> 以下记录保留 2026-11-23 的测试条件和结果。当前 Windows 发布包及源码版本见[版本记录](../CHANGELOG.md)。当前课程包含 61 份资料和 10 个模块，共 1,341 道练习题，详见[数据清单](../datasets/MANIFEST.md)。
+
 日期为 2026-11-23（北京时间）。验收使用 Windows 本地 Next.js、FastAPI、PostgreSQL/pgvector 和 llama.cpp CPU。Web 地址为 http://127.0.0.1:3100。全部服务仅监听回环地址。
 
 ## 测试结果

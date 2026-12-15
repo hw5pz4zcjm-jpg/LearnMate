@@ -126,7 +126,15 @@ def main():
     OPEN_ROOT.mkdir(parents=True, exist_ok=True)
     for name in ("LICENSE-CONTENT.md", "THIRD_PARTY_NOTICES.md", "src/content/sources.yaml"):
         target = OPEN_ROOT / Path(name).name
-        shutil.copyfile(CACHE / name, target)
+        if name.endswith(".md"):
+            # Preserve the upstream notices and adapt links to our flat, case-sensitive layout.
+            notice = (CACHE / name).read_bytes()
+            notice = notice.replace(b"](LICENSE)", f"]({REPOSITORY}/blob/{REVISION}/LICENSE)".encode())
+            notice = notice.replace(b"](src/content/sources.yaml)", b"](sources.yaml)")
+            notice = notice.replace(b"](LICENSES/", b"](licenses/")
+            target.write_bytes(notice)
+        else:
+            shutil.copyfile(CACHE / name, target)
     license_dir = OPEN_ROOT / "licenses"
     license_dir.mkdir(exist_ok=True)
     shutil.copyfile(CACHE / "LICENSES/Apache-2.0.txt", license_dir / "Apache-2.0.txt")

@@ -9,7 +9,7 @@ pinned in `src/content/sources.yaml`.
 
 End-of-chapter quizzes from <https://github.com/huggingface/course>.
 Licensed under the Apache License, Version 2.0 — full text in
-[LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt).
+[LICENSES/Apache-2.0.txt](licenses/Apache-2.0.txt).
 
 ## Hugging Face Deep RL, AI Agents, Audio and MCP courses — `hf-deep-rl-course`, `hf-agents-course`, `hf-audio-course`, `hf-mcp-course`
 
@@ -17,14 +17,14 @@ Quizzes from <https://github.com/huggingface/deep-rl-class>,
 <https://github.com/huggingface/agents-course>,
 <https://github.com/huggingface/audio-transformers-course> and
 <https://github.com/huggingface/mcp-course>. Licensed under the Apache License, Version 2.0 —
-full text in [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt).
+full text in [LICENSES/Apache-2.0.txt](licenses/Apache-2.0.txt).
 
 ## Build a Large Language Model (From Scratch) — `llms-from-scratch`
 
 Code from <https://github.com/rasbt/LLMs-from-scratch> (Copyright 2023-2026 Sebastian Raschka),
 adapted into code-reading questions: short excerpts, shortened or with changed inputs (the book's
 text is not used). Licensed under the Apache License, Version 2.0 — full text in
-[LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt).
+[LICENSES/Apache-2.0.txt](licenses/Apache-2.0.txt).
 
 ## Hands-On Machine Learning notebooks — `handson-ml3`
 
@@ -40,7 +40,7 @@ scikit-learn).
 
 Exercises and tutorial notebooks from <https://github.com/Kaggle/learntools> (the Kaggle Learn
 courses), © Kaggle, licensed under the Apache License, Version 2.0 — full text in
-[LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt). Taken from the repository only.
+[LICENSES/Apache-2.0.txt](licenses/Apache-2.0.txt). Taken from the repository only.
 
 ## AI for Beginners — `ms-ai-for-beginners`
 
