@@ -341,3 +341,9 @@ LangGraph新增assess_recommendation第五节点，模型一次返回活动和lo
 交付 `releases/LearnMate-0.1.0-4416b925/LearnMate-Cloud-Windows-x64.zip`（351059769 字节），源码提交 `4416b925`，同目录有 SHA256SUMS.txt 与快速开始。包内只有 API、Web、PostgreSQL/pgvector 三个镜像和公共数据。默认离线规则，AI 设置可选豆包与 OpenRouter。启动需要 Windows x64、已运行 Docker Desktop（Linux 容器）。从干净源码检出使用 `pwsh -NoProfile -File scripts/Build-Release.ps1` 重建。
 
 带空格的新目录从 ZIP 导入镜像并通过 Windows 启动入口运行，3100 占用后自动切至 3101，31.7 秒就绪。确认仅 Web 发布回环端口，API 的实际 GET 连通 OpenRouter（200）与方舟（无凭据 401）。打包 API 与独立数据库中用替身跑通两个供应商的计划验证和正式推荐，未发送带真实密钥的推理。浏览器验证 390px 双语、两家供应商和输入报错。启动验收覆盖课程原文、整轮评分、学生隔离、教师 A/B/C DEMO 与停止重启后成绩保留。另有后端测试 25/25、Compose 配置、TypeScript 和 ESLint 通过。接收者在 AI 设置填写自己的密钥验证实际推理。之前的发布包保留。OpenSpec 为 ch-05-cloud-windows-release。
+
+## 2026-12-15 Public repository
+
+Base 9c59ee4. Documentation commit 6c418fc adds the English overview, Chinese guide, three demo screenshots, MIT license, content notices, community guides and link checker. A separate workflow runs the same offline selection as the local checks. The application and question/answer data are unchanged. No inference calls were made.
+
+Local verification passed for 12 offline tests, Ruff, ESLint, TypeScript and 53 relative documentation links. Docker was unavailable for a new integration run. The Windows ZIP from 4416b925 passed SHA-256 and CRC verification. Keep historical figures tied to their test dates. Next, check the GitHub Actions run and release assets. CH-02 still needs independent human review.
